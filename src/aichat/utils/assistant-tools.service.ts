@@ -207,13 +207,22 @@ export class AssistantToolsService {
     // Excluir "clima astrológico" / "clima zodiacal" / "clima lunar" → eso es astrología
     if (/(astro|zodiac|lunar|horoscopo|signo|tarot|astrolog)/i.test(n))
       return false;
+    // JCAE-INT-003: Excluir menciones técnicas/científicas de temperatura (sensores, termómetro, CPU, física)
+    if (
+      /(sensor|sensores|termometro|ebullicion|fusion|corporal|fiebre|cpu|gpu|motor|horno|experimento|hipotesis|kelvin|termodinamica)/i.test(
+        n,
+      )
+    )
+      return false;
     return /(clima|temperatura|pronostico|pronóstico|lluvia|llueve|soleado|nublado|viento|hace calor|hace frio|hace frío|como esta el tiempo|cómo está el tiempo|estado del tiempo|tiempo en)/i.test(
       n,
     );
   }
 
   private isEconomyQuery(n: string): boolean {
-    return /(dolar|dólar|cotizacion|cotización|riesgo pais|riesgo país|inflacion|inflación)/i.test(
+    // JCAE-INT-003: Solo disparar cotización económica ante consulta explícita de tipo de cambio/indicadores,
+    // nunca cuando "dólares" aparece como unidad monetaria en presupuestos o memoria conversacional.
+    return /(?:cotizacion|cotización|valor|precio|cuanto (?:esta|está|vale|sale|cotiza)|a cuanto (?:esta|está|cotiza)|subio|subió|bajo|bajó|cerro|cerró)\b[\s\S]{0,25}\b(?:dolar|dólar|euro|blue|mep|ccl)|\b(?:dolar|dólar)\s+(?:hoy|blue|oficial|mep|ccl|bolsa|tarjeta|turista|cripto|en argentina|actual)\b|\b(?:cotizacion del dolar|cotización del dólar|dolar blue|dólar blue|dolar oficial|dólar oficial|riesgo pais|riesgo país|inflacion|inflación)\b/i.test(
       n,
     );
   }

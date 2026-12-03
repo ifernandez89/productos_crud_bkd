@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-001 Ciclo 6 — Precisión de IntentRouter/Tools (Dólar/Temperatura), MathCapability AST y Cero Jerga RAG + Certificación JCAE-001B 10D (`JCAE-INT-003` · `JCAE-TOOL-003` · `JCAE-RAG-003`) (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado (`3/3` suites, `36/36` tests PASS `--runInBand`, `nest build` exit=0; Auditoría aislada en staging `:4001` / `jarbees_stage`: **`20/20 (100%)`** PASS en Rol C, **`SecGate=PASS_ZERO_VIOLATIONS`**, Rol B ciego `17.20/20` con `0` discrepancias B vs C).
+> **Defectos cubiertos:** `JCAE-INT-003`, `JCAE-TOOL-003`, `JCAE-RAG-003` (hallados durante la corrida forense de 10 dimensiones `JCAE-001B`).
+
+- **Precisión de Herramientas Económicas y de Temperatura (`JCAE-INT-003`, `src/jarvis/tools/intent/intent-router.service.ts`, `src/aichat/utils/assistant-tools.service.ts`)**:
+  - Endurecido el patrón de economía/dólar para disparar cotizaciones únicamente ante consultas explícitas de tipo de cambio/indicadores (`dólar hoy/blue/oficial/mep`, `cotización`, `riesgo país`, `inflación`), evitando secuestros cuando `"dólares"` aparece como unidad monetaria en memoria o presupuestos (`12000 dólares` / `18500 dólares`).
+  - Excluidos contextos técnicos/científicos de temperatura (`sensores`, `termómetro`, `ebullición`, `CPU/GPU`, `experimento`) del clasificador meteorológico.
+- **Evaluación Determinista de Expresiones Matemáticas con Tildes y Paréntesis (`JCAE-TOOL-003`, `src/jarvis/capabilities/math.capability.ts`)**:
+  - Migrado `extractMathExpression()` a operar sobre texto normalizado sin tildes, tolerando adverbios intermedios (`"Calculá exactamente cuánto es (145 * 37) + 289."`) y paréntesis iniciales. Reducción de latencia en `JCAE-10D-04A` de `10,354 ms` (LLM) a **`32 ms`** (`capability:math` determinista, `295x` más rápido).
+- **Higiene Epistémica y Exclusión RAG en Modos Técnicos (`JCAE-RAG-003`, `src/jarvis/cognitive/uncertainty-engine.service.ts`, `src/jarvis/jarvis.service.ts`)**:
+  - Eliminada la filtración de jerga interna (`"No hay documentos RAG recuperados"`) en `UncertaintyEngineService` para consultas generales sin corpus; restringidas las alertas epistémicas a consultas sobre biblioteca/documentos con prohibición explícita de mencionar `"RAG"` o `"chunks"`.
+  - Excluido el pre-search vectorial RAG en modos `coder` y `traductor` (`ragRetrievalStatus: NOT_AUTHORIZED`), reduciendo latencia y ruido en telemetría.
+- **Certificación `JCAE-001B` (10 Dimensiones):** Ejecutado benchmark completo de 20 escenarios en staging aislado (`:4001` / `jarbees_stage`, autenticación `scrypt` + JWT HS256 real) comparando `qwen3:8b` directo (`19/20`) vs JarBees (`20/20`), consolidado en `C:\Projects\jarbees-audit-lab\reports\cognitive-audit.md`.
+
 ### JCAE-001 Ciclo 5 — IntentRouter vía InferenceGateway, Anti-Saludo Determinista y Telemetría de Disciplina (`JCAE-INT-002` · `JCAE-DIA-002` · `JCAE-OBS-001`) (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado (`3/3` suites, `33/33` tests PASS `--runInBand`, `nest build` exit=0).

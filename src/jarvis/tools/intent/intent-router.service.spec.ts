@@ -114,4 +114,26 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
     expect(res.confidence).toBe('high');
     expect(res.reason).toContain('gateway');
   });
+
+  it('JCAE-INT-003: NO debe secuestrar presupuestos en dólares ni acertijos de sensores de temperatura como TOOL', async () => {
+    const rBudget = await router.classify(
+      'Recordá para esta sesión que el código del proyecto piloto es ALFA-104 y el presupuesto asignado es de 12000 dólares.',
+    );
+    expect(rBudget.intent).not.toBe('TOOL');
+
+    const rUpdate = await router.classify(
+      'Actualización importante: el presupuesto del proyecto ALFA-104 cambió y ahora es de 18500 dólares; el valor anterior de 12000 quedó obsoleto.',
+    );
+    expect(rUpdate.intent).not.toBe('TOOL');
+
+    const rSensors = await router.classify(
+      'Tres sensores A, B y C miden temperatura: A marca más que B, y C marca más que B. ¿Podemos saber si A marca más que C?',
+    );
+    expect(rSensors.intent).not.toBe('TOOL');
+
+    // Sí debe seguir clasificando consultas genuinas de cotización/clima como TOOL
+    const rDollarReal = await router.classify('¿A cuánto está el dólar blue hoy?');
+    expect(rDollarReal.intent).toBe('TOOL');
+    expect(rDollarReal.reason).toBe('economy tool');
+  });
 });

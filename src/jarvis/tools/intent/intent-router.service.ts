@@ -343,11 +343,18 @@ export class IntentRouterService {
         n,
       ) &&
       !/(astr|zodiac|lunar|horoscopo|signo)/i.test(n) &&
+      !/(sensor|sensores|termometro|ebullicion|fusion|corporal|fiebre|cpu|gpu|motor|horno|experimento|hipotesis|kelvin|termodinamica)/i.test(
+        n,
+      ) &&
       !this.isExplanatoryQuery(n)
     ) {
       return { intent: 'TOOL', confidence: 'high', reason: 'weather tool' };
     }
-    if (/(dolar|cotizacion del dolar|riesgo pais|inflacion|blue)/i.test(n)) {
+    if (
+      /(?:cotizacion|valor|precio|cuanto (?:esta|vale|sale|cotiza)|a cuanto (?:esta|cotiza)|subio|bajo|cerro)\b[\s\S]{0,25}\b(?:dolar|euro|blue|mep|ccl)|\bdolar\s+(?:hoy|blue|oficial|mep|ccl|bolsa|tarjeta|turista|cripto|en argentina|actual)\b|\b(?:cotizacion del dolar|dolar blue|dolar oficial|riesgo pais|inflacion)\b/i.test(
+        n,
+      )
+    ) {
       return { intent: 'TOOL', confidence: 'high', reason: 'economy tool' };
     }
     if (

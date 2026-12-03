@@ -379,8 +379,15 @@ export class JarvisService {
         options.mode === 'búsqueda rag' ||
         /^(?:rag|busqueda rag|búsqueda rag)$/i.test(options.mode || '');
 
+      const isTechnicalNonRagMode =
+        options.mode === 'coder' ||
+        options.mode === 'code' ||
+        options.mode === 'traductor' ||
+        options.mode === 'translate';
+
       const ragExcluded =
         !useDocuments ||
+        isTechnicalNonRagMode ||
         contextPlan.sources.rag === 'EXCLUDED' ||
         Boolean(contextPlan.exclusions?.excludeDocuments);
 
@@ -416,7 +423,9 @@ export class JarvisService {
       const historyAuthorized =
         contextPlan.sources.conversationHistory !== 'EXCLUDED';
       const effectiveMaxHistory = historyAuthorized
-        ? (options.maxHistoryMessages || 16)
+        ? typeof options.maxHistoryMessages === 'number'
+          ? options.maxHistoryMessages
+          : 16
         : 0;
 
       let ragRetrievalStatus: RagRetrievalStatus = ragAuthorized

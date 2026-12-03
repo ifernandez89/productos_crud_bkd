@@ -245,23 +245,34 @@ export class MathCapability implements ICapability<MathResultData> {
   }
 
   private extractMathExpression(raw: string, n: string): string | null {
-    // 1. Extraer patrones directos como "cuánto es X * Y" o "calcula X + Y"
-    const prefixMatch = raw.match(
-      /(?:cuanto\s+es|calcula(?:r|me)?|cual\s+es\s+el\s+resultado\s+de)\s+[:=]?\s*([0-9\s\+\-\*\/\^\%\(\)\.\,a-zA-Z]+)/i,
+    // 1. Extraer patrones directos sobre texto normalizado (sin tildes) permitiendo adverbios como "exactamente"
+    const prefixMatch = n.match(
+      /(?:(?:calcula(?:r|me)?\s+(?:(?:exactamente|rapido|por\s+favor)\s+)*)?(?:cuanto\s+es|cual\s+es\s+el\s+resultado\s+de|el\s+valor\s+de)|calcula(?:r|me)?(?:\s+(?:exactamente|rapido|por\s+favor))*)\s*[:=]?\s*([0-9\s\+\-\*\/\^\%\(\)\.\,a-zA-Z]+)/i,
     );
     if (prefixMatch && prefixMatch[1]) {
-      const candidate = prefixMatch[1].replace(/[\?¿\!\;].*$/, '').trim();
-      if (candidate.length > 0 && /\d/.test(candidate)) {
+      const candidate = prefixMatch[1]
+        .replace(/[\?¿\!\;].*$/, '')
+        .replace(/[\.\,]+$/, '')
+        .trim();
+      const identifiers = candidate.match(/[a-zA-Z]+/g) || [];
+      const allIdentsAllowed = identifiers.every((id) => {
+        const l = id.toLowerCase();
+        return ALLOWED_FUNCTIONS.has(l) || ALLOWED_CONSTANTS.has(l);
+      });
+      if (candidate.length > 0 && /\d/.test(candidate) && allIdentsAllowed) {
         return candidate;
       }
     }
 
-    // 2. Extraer expresión que contenga números y operadores
+    // 2. Extraer expresión que contenga números, paréntesis opcionales y operadores aritméticos
     const mathMatch = raw.match(
-      /(?:[a-zA-Z_]+\s*\()?[0-9]+(?:\.[0-9]+)?\s*[\+\-\*\/\^%]\s*[0-9\s\+\-\*\/\^\%\(\)\.\,a-zA-Z_]+/,
+      /(?:[a-zA-Z_]+\s*\()?\s*\(*\s*[0-9]+(?:\.[0-9]+)?[\s\)]*[\+\-\*\/\^%][\s0-9\+\-\*\/\^\%\(\)\.\,]*/,
     );
     if (mathMatch) {
-      return mathMatch[0].replace(/[\?¿\!\;].*$/, '').trim();
+      return mathMatch[0]
+        .replace(/[\?¿\!\;].*$/, '')
+        .replace(/[\.\,]+$/, '')
+        .trim();
     }
 
     return null;

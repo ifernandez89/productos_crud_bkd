@@ -5,6 +5,8 @@ import { JarvisKnowledgeService } from './knowledge/jarvis-knowledge.service';
 import { JarvisPromptBuilderService } from './prompt/jarvis-prompt-builder.service';
 import { ConversationalContinuityService } from './dialogue/conversational-continuity.service';
 import { ResponseNoveltyGuardService } from './dialogue/response-novelty-guard.service';
+import { MathCapability } from './capabilities/math.capability';
+import { UncertaintyEngineService } from './cognitive/uncertainty-engine.service';
 
 describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Routing', () => {
   const createMinimalJarvis = (overrides: Record<string, any> = {}) => {
@@ -312,7 +314,7 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
 
   it('JCAE-KNOW-001: extractHerbariumSafetyContext debe incluir nombres científicos verificados en la lista de precaución (Escoba Dura y Ambay)', async () => {
     const knowledge = new JarvisKnowledgeService();
-    knowledge.syncHerbariumFromSource(false);
+    knowledge.onModuleInit();
     const ctx = await knowledge.extractRelevantContext(
       '¿Qué plantas del herbario NO debo usar si tengo hipertensión?',
     );
@@ -439,5 +441,35 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
         }),
       }),
     );
+  });
+
+  it('JCAE-TOOL-003: MathCapability debe resolver determinísticamente "(145 * 37) + 289" incluso con tildes y adverbios ("Calculá exactamente cuánto es...")', async () => {
+    const mathCap = new MathCapability();
+    const res = await mathCap.execute({
+      userMessage: 'Calculá exactamente cuánto es (145 * 37) + 289.',
+      sessionId: 'sess-math-1',
+      contextPlan: { sources: {}, toolStates: {} } as any,
+      abortSignal: new AbortController().signal,
+    });
+    expect(res.status).toBe('SUCCESS');
+    expect(res.data?.numericValue).toBe(5654);
+    expect(res.data?.result).toBe('5654');
+  });
+
+  it('JCAE-RAG-003: UncertaintyEngine NO debe inyectar jerga interna ("documentos RAG") en consultas generales sin corpus', () => {
+    const uncertainty = new UncertaintyEngineService();
+    const generalReport = uncertainty.evaluateUncertainty(
+      '¿Cuál fue el número ganador exacto de la lotería oficial de Marte del 14 de agosto de 2031?',
+      [],
+    );
+    expect(generalReport.uncertaintyWarningDirectives).toBe('');
+    expect(generalReport.unknowns.join(' ')).not.toContain('RAG');
+
+    const libraryReport = uncertainty.evaluateUncertainty(
+      '¿Qué dice el libro de la biblioteca sobre alquimia?',
+      [],
+    );
+    expect(libraryReport.uncertaintyWarningDirectives).toContain('PROHIBIDO usar jerga interna');
+    expect(libraryReport.unknowns.join(' ')).not.toContain('RAG');
   });
 });

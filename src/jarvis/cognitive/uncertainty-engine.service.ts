@@ -36,13 +36,21 @@ export class UncertaintyEngineService {
         userQuery,
       );
 
+    const asksLocalLibraryOrDocs =
+      /\b(biblioteca|documento|documentos|libro|libros|pdf|archivo|archivos|herbario|minsal|corpus|manual)\b/i.test(
+        userQuery,
+      );
+
     if (retrievedChunks.length === 0) {
       if (isMathOrDeterministic || isAutobiographicalMemory) {
         confidenceScore = 95; // Operaciones deterministas y consultas de memoria episódica PostgreSQL no dependen de RAG documental
-      } else {
+      } else if (asksLocalLibraryOrDocs) {
         confidenceScore = Math.min(confidenceScore, 40);
-        unknowns.push('No hay documentos RAG recuperados para fundamentar esta respuesta.');
-        riskFactors.push('Posible dependencia exclusiva del conocimiento preentrenado del LLM.');
+        unknowns.push('No se encontraron fragmentos locales específicos para esta consulta.');
+        riskFactors.push('Posible dependencia del conocimiento general del modelo.');
+      } else {
+        // JCAE-RAG-003: Consultas generales o de razonamiento no requieren documentos locales; no degradar ni inyectar jerga RAG
+        confidenceScore = Math.max(confidenceScore, 75);
       }
     } else if (retrievedChunks.length < 3) {
       confidenceScore = Math.min(confidenceScore, 65);
@@ -56,17 +64,17 @@ export class UncertaintyEngineService {
 
     const queryLower = userQuery.toLowerCase();
     if (queryLower.includes('futuro') || queryLower.includes('predicción') || queryLower.includes('tendencia')) {
-      unknowns.push('Evolución tecnológica futura no respaldada por datos presentes.');
+      unknowns.push('Evolución futura no verificable en el presente.');
     }
     if (queryLower.includes('costo') || queryLower.includes('precio') || queryLower.includes('adopción')) {
-      unknowns.push('Variables económicas o cuantitativas no verificadas en el corpus.');
+      unknowns.push('Variables económicas o cuantitativas no verificadas en fuentes locales.');
     }
 
     const uncertaintyScore = Math.max(0, 100 - confidenceScore);
 
     let uncertaintyWarningDirectives = '';
-    if (confidenceScore < 60) {
-      uncertaintyWarningDirectives = `\n[ALERTA DE INCERTIDUMBRE (Certidumbre: ${confidenceScore}%)]: Aclara explícitamente en la respuesta que existen incertidumbres o falta de documentos respaldatorios sobre: ${unknowns.join('; ')}.\n`;
+    if (confidenceScore < 60 && unknowns.length > 0) {
+      uncertaintyWarningDirectives = `\n[CALIBRACIÓN EPISTÉMICA (Certidumbre: ${confidenceScore}%)]: Respondé con honestidad y sin inventar datos sobre: ${unknowns.join('; ')}. PROHIBIDO usar jerga interna del sistema como "documentos RAG" o "chunks" en tu respuesta al usuario.\n`;
     }
 
     return {
