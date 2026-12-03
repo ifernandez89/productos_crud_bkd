@@ -149,8 +149,13 @@ export class IntentRouterService {
       return { intent: 'REPEAT', confidence: 'high', reason: 'repeat keyword' };
     }
 
-    // CALENDAR — alta confianza
+    // CALENDAR — alta confianza (excluir si es redacción explícita de correo/email con destinatario)
+    const isExplicitEmailDraft =
+      /\b(redacta(?:r)?|escribi(?:r)?|envia(?:r)?|manda(?:r)?|borrador)\b[\s\S]{0,40}\b(correo|email|mail)\b/i.test(
+        n,
+      ) && /[\w.@+-]+@[\w.]+/.test(n);
     if (
+      !isExplicitEmailDraft &&
       /(calendario|agenda|reunion|citas|que tengo hoy|que tengo mañana|eventos de hoy|eventos proximos|agendar|agendame)/i.test(
         n,
       )
@@ -187,13 +192,45 @@ export class IntentRouterService {
       return { intent: 'TASKS', confidence: 'high', reason: 'tasks keyword' };
     }
 
-    // GMAIL — alta confianza
+    // GMAIL — alta confianza (JCAE-INT-001: exigir intención real de correo/buzón y excluir consultas de código/regex)
+    const isCodeOrTechEmailMention =
+      /\b(typescript|javascript|python|sql|html|css|regex|expresion regular|funcion|function|codigo|code|script|clase|interfaz|validar|valide|validacion|dto|schema|formulario|input|campo|unittest|test unitario|algoritmo|arquitectura|microservicio)\b/i.test(
+        n,
+      );
+    const hasExplicitGmailOrMailbox =
+      /\b(gmail|bandeja de entrada|mi bandeja|correos? de hoy|correos? importantes?|correos? recibidos?|mensajes? recibidos?|busca(?:r|me)? en mi correo|revisa(?:r)? (?:mi |los )?correos?|leer (?:mis |los )?correos?|mis correos?|mi correo|mis emails?|mis mails?)\b/i.test(
+        n,
+      );
+    const hasEmailActionIntent =
+      /\b(revisa(?:r)?|lee(?:r)?|mostra(?:r|me)?|lista(?:r)?|busca(?:r|me)?|redacta(?:r)?|escribi(?:r)?|envia(?:r)?|manda(?:r)?|crea(?:r)?|tengo|recibi|llegaron)\b[\s\S]{0,40}\b(correos?|emails?|mails?|borrador(?:es)?\s+de\s+(?:correo|email|mail)|draft\s+(?:de\s+)?(?:correo|email|mail))\b/i.test(
+        n,
+      ) ||
+      /\b(borrador|redacta(?:r)?|escribi(?:r)?)\b[\s\S]{0,40}\b(?:a|para)\s+[\w.@+-]+@[\w.]+/i.test(
+        n,
+      );
+
     if (
-      /(correo|email|mail|gmail|bandeja|mensaje recibido|correos de hoy|correos importantes|borrador|draft|busca en mi correo)/i.test(
+      hasExplicitGmailOrMailbox ||
+      (hasEmailActionIntent && !isCodeOrTechEmailMention)
+    ) {
+      return { intent: 'GMAIL', confidence: 'high', reason: 'gmail keyword' };
+    }
+
+    // Consultas explícitas de generación/análisis de código → LOCAL (alta confianza)
+    if (
+      isCodeOrTechEmailMention &&
+      /\b(escribi|crea|genera|implementa|refactoriza|programa|hace|armame|dame|explica|debuggea|corregi)\b/i.test(
+        n,
+      ) &&
+      !/\b(gmail|google drive|google calendar|youtube|busca en internet|busca en la web)\b/i.test(
         n,
       )
     ) {
-      return { intent: 'GMAIL', confidence: 'high', reason: 'gmail keyword' };
+      return {
+        intent: 'LOCAL',
+        confidence: 'high',
+        reason: 'code generation/technical query',
+      };
     }
 
     // DRIVE — alta confianza

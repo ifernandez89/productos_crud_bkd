@@ -1067,7 +1067,12 @@ export class JarvisService {
       }
 
       // ── 9. Ejecutar Google Calendar ────────────────────────────────────────
-      if (intent.intent === 'CALENDAR') {
+      const isCodeGenerationTurn =
+        options.mode === 'coder' ||
+        options.mode === 'code' ||
+        contextPlan.policyReason === 'PURE_CODE_GENERATION';
+
+      if (intent.intent === 'CALENDAR' && !isCodeGenerationTurn) {
         const calContext = await this.googleCalendar.getUpcomingEvents();
         if (calContext) {
           toolsUsed.push('google_calendar');
@@ -1082,14 +1087,18 @@ export class JarvisService {
             undefined,
             mode,
             retrievedChunksList,
-            undefined,
+            options.mode,
             intent,
+            ragRetrievalStatus,
+            memoryAuthorized,
+            ragAuthorized,
+            effectiveMaxHistory,
           );
         }
       }
 
       // ── 10. Ejecutar Google Tasks ──────────────────────────────────────────
-      if (intent.intent === 'TASKS') {
+      if (intent.intent === 'TASKS' && !isCodeGenerationTurn) {
         const tasksContext = await this.googleTasks.getPendingTasks();
         if (tasksContext) {
           toolsUsed.push('google_tasks');
@@ -1104,14 +1113,21 @@ export class JarvisService {
             undefined,
             mode,
             retrievedChunksList,
-            undefined,
+            options.mode,
             intent,
+            ragRetrievalStatus,
+            memoryAuthorized,
+            ragAuthorized,
+            effectiveMaxHistory,
           );
         }
       }
 
       // ── 11. Ejecutar Gmail ─────────────────────────────────────────────────
-      if (intent.intent === 'GMAIL') {
+      if (
+        intent.intent === 'GMAIL' &&
+        (!isCodeGenerationTurn || /\bgmail\b/i.test(userMessage))
+      ) {
         const n = userMessage.toLowerCase();
         let gmailContext: string;
 
@@ -1158,13 +1174,17 @@ export class JarvisService {
           undefined,
           mode,
           retrievedChunksList,
-          undefined,
+          options.mode,
           intent,
+          ragRetrievalStatus,
+          memoryAuthorized,
+          ragAuthorized,
+          effectiveMaxHistory,
         );
       }
 
       // ── 12. Ejecutar Google Drive ──────────────────────────────────────────
-      if (intent.intent === 'DRIVE') {
+      if (intent.intent === 'DRIVE' && !isCodeGenerationTurn) {
         const n = userMessage.toLowerCase();
         let driveContext: string;
 
@@ -1200,13 +1220,17 @@ export class JarvisService {
           undefined,
           mode,
           retrievedChunksList,
-          undefined,
+          options.mode,
           intent,
+          ragRetrievalStatus,
+          memoryAuthorized,
+          ragAuthorized,
+          effectiveMaxHistory,
         );
       }
 
       // ── 13. Ejecutar YouTube ───────────────────────────────────────────────
-      if (intent.intent === 'YOUTUBE') {
+      if (intent.intent === 'YOUTUBE' && !isCodeGenerationTurn) {
         const videoId = this.youtubeService.extractVideoId(userMessage);
         let ytContext: string;
 
@@ -1255,8 +1279,12 @@ export class JarvisService {
           undefined,
           mode,
           retrievedChunksList,
-          undefined,
+          options.mode,
           intent,
+          ragRetrievalStatus,
+          memoryAuthorized,
+          ragAuthorized,
+          effectiveMaxHistory,
         );
       }
 
@@ -1316,8 +1344,12 @@ export class JarvisService {
             undefined,
             mode,
             retrievedChunksList,
-            undefined,
+            options.mode,
             intent,
+            ragRetrievalStatus,
+            memoryAuthorized,
+            ragAuthorized,
+            effectiveMaxHistory,
           );
         }
         return await this.respondWithLLM(
@@ -1331,8 +1363,12 @@ export class JarvisService {
           undefined,
           mode,
           retrievedChunksList,
-          undefined,
+          options.mode,
           intent,
+          ragRetrievalStatus,
+          memoryAuthorized,
+          ragAuthorized,
+          effectiveMaxHistory,
         );
       }
 
@@ -1356,8 +1392,12 @@ export class JarvisService {
             prefetchedRagContext,
             mode,
             retrievedChunksList,
-            undefined,
+            options.mode,
             intent,
+            ragRetrievalStatus,
+            memoryAuthorized,
+            ragAuthorized,
+            effectiveMaxHistory,
           );
         }
 
@@ -1409,8 +1449,12 @@ export class JarvisService {
             prefetchedRagContext,
             mode,
             retrievedChunksList,
-            undefined,
+            options.mode,
             intent,
+            ragRetrievalStatus,
+            memoryAuthorized,
+            ragAuthorized,
+            effectiveMaxHistory,
           );
         }
         if (mode !== 'OFFLINE' && triggerWebSearch) {
@@ -1431,8 +1475,12 @@ export class JarvisService {
               prefetchedRagContext,
               mode,
               retrievedChunksList,
-              undefined,
+              options.mode,
               intent,
+              ragRetrievalStatus,
+              memoryAuthorized,
+              ragAuthorized,
+              effectiveMaxHistory,
             );
           }
         }
@@ -1471,8 +1519,12 @@ export class JarvisService {
             prefetchedRagContext,
             mode,
             retrievedChunksList,
-            undefined,
+            options.mode,
             intent,
+            ragRetrievalStatus,
+            memoryAuthorized,
+            ragAuthorized,
+            effectiveMaxHistory,
           );
         }
         if (triggerWebSearch) {
@@ -1508,8 +1560,12 @@ export class JarvisService {
               prefetchedRagContext,
               mode,
               retrievedChunksList,
-              undefined,
+              options.mode,
               intent,
+              ragRetrievalStatus,
+              memoryAuthorized,
+              ragAuthorized,
+              effectiveMaxHistory,
             );
           }
 

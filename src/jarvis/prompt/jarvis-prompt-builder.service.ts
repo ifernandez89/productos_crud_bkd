@@ -125,14 +125,13 @@ export class JarvisPromptBuilderService {
     if (isCoderMode) {
       systemPrompt = [
         `Tu nombre es: ${identity.name}, Especialista en Desarrollo y Arquitectura de Software (Qwen2.5-Coder).`,
-        `Perfil del usuario: ${profileSummary || 'Desarrollador'}`,
-        `Fecha: ${dateStr}, ${timeStr} hs.`,
+        `Idioma: ${profile.language || 'es-AR'} | Fecha: ${dateStr}, ${timeStr} hs.`,
         '',
         'DIRECTRICES DE CÓDIGO:',
         '1. Responde con código limpio, bien tipado y estructurado.',
         '2. Proporciona explicaciones técnicas precisas y enfocadas a producción.',
         '3. Mantén el contexto técnico de la conversación anterior.',
-        '4. Privacidad: no expongas datos personales del perfil salvo petición expresa.',
+        '4. Privacidad estricta: NUNCA menciones ubicación personal, datos del perfil ni agregues ejemplos de clima o datos personales no solicitados.',
       ].join('\n');
     } else if (isTranslatorMode) {
       systemPrompt = [
@@ -424,7 +423,7 @@ export class JarvisPromptBuilderService {
 
     const webInstruction =
       browserContext || hasWebContext
-        ? '\n\n📌 DATOS EN TIEMPO REAL / HERRAMIENTAS: Integrá los datos en tiempo real (clima, pronóstico, web) provistos arriba para responder con exactitud a las preguntas sobre actualidad o meteorología, complementándolo armónicamente con la memoria del usuario y las directrices del asistente.'
+        ? '\n\n📌 DATOS DE HERRAMIENTAS / TIEMPO REAL: Utilizá los datos provistos arriba solo si responden directamente a la consulta del usuario, sin inventar información ni agregar temas no solicitados.'
         : '';
 
     const docInstruction =

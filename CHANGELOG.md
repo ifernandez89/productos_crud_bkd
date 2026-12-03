@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-001 Ciclo 2 — Erradicación de Falso Positivo `GMAIL`, Propagación de Contexto y Privacidad en Modo Código (`JCAE-INT-001`) (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado (`3/3` suites, `24/24` tests PASS `--runInBand`, `nest build` exit=0).
+
+- **Guardas de Intención (`src/jarvis/tools/intent/intent-router.service.ts`, `intent-router.service.spec.ts`)**:
+  - Endurecida la regla `GMAIL` para exigir intención real de correo/buzón y excluir consultas técnicas o de código (`regex`, `typescript`, `validar`, `borrador de arquitectura`), incorporando además fast-path `LOCAL` para generación de código.
+  - Corregida colisión `CALENDAR` vs `GMAIL` en redacción de correos con asunto que mencione "reunión" (`"Redactá un correo a ... sobre Reunión..."`).
+- **Propagación de Modo/Autorizaciones y Privacidad (`src/jarvis/jarvis.service.ts`, `jarvis-prompt-builder.service.ts`, `core-context.service.ts`)**:
+  - Bloqueado desvío a herramientas Google/YouTube durante turnos explícitos de generación de código (`mode='coder'` o `PURE_CODE_GENERATION`).
+  - Propagados `options.mode`, `ragRetrievalStatus`, `memoryAuthorized`, `ragAuthorized` y `effectiveMaxHistory` en todas las ramas de herramientas de `JarvisService`.
+  - Eliminada la inyección de ubicación física del perfil en `isCoderMode` (`CoreContextService` y `JarvisPromptBuilderService`) y neutralizada la instrucción de clima/web genérica en `webInstruction`.
+
 ### JCAE-001 Ciclo 1 — Sincronización No Destructiva de `TopicSnapshot` en Producción (MEM-001 / `JCAE-MEM-001`) (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado en `jarbees_data` (`54` filas preservadas, `18` columnas activas, `20/20` tests de memoria PASS `--runInBand`).

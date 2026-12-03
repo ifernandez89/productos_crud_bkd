@@ -133,10 +133,15 @@ export class CoreContextService {
       nowTimeStr = now.toTimeString().slice(0, 5);
     }
 
+    const isCoderContext = options?.mode === 'coder' || options?.mode === 'code';
+    const userLine = isCoderContext
+      ? `- Usuario: ${userName} | Zona: ${userTz} | Idioma: ${userLang}`
+      : `- Usuario: ${userName} | Ubicación: ${userLocation} | Zona: ${userTz} | Idioma: ${userLang}`;
+
     const rawLines: string[] = [
       `# ${assistantName} CoreContext (Max 25 Lines)`,
       `- Identidad: ${assistantName} | Orquestador técnico multidisciplinario y especialista de ingeniería.`,
-      `- Usuario: ${userName} | Ubicación: ${userLocation} | Zona: ${userTz} | Idioma: ${userLang}`,
+      userLine,
       `- Anclaje Temporal: ${nowFullDateStr}, ${nowTimeStr} hs (${userTz}) | Año Oficial: ${nowYear}`,
       `- Modo Activo: ${options?.mode || 'auto'}`,
       `## Reglas Permanentes e Invariantes`,

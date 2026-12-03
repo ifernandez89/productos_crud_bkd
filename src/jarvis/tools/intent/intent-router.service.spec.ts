@@ -58,4 +58,31 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
     expect(res.intent).toBe('ASTROLOGY');
     expect(res.confidence).toBe('high');
   });
+
+  it('JCAE-INT-001: NO debe secuestrar consultas de código/regex sobre "email" o "borrador" como GMAIL', async () => {
+    const rCode = await router.classify(
+      'Escribí una función TypeScript corta que valide un email con regex y mencioná un caso borde.',
+    );
+    expect(rCode.intent).toBe('LOCAL');
+    expect(rCode.intent).not.toBe('GMAIL');
+
+    const rDraft = await router.classify(
+      'Armame un borrador de arquitectura para un microservicio en NestJS',
+    );
+    expect(rDraft.intent).not.toBe('GMAIL');
+  });
+
+  it('JCAE-INT-001: SÍ debe seguir clasificando consultas genuinas de Gmail/buzón como GMAIL', async () => {
+    const r1 = await router.classify('Revisá mis correos de hoy en Gmail');
+    expect(r1.intent).toBe('GMAIL');
+    expect(r1.confidence).toBe('high');
+
+    const r2 = await router.classify('Buscá en mi correo facturas de noviembre');
+    expect(r2.intent).toBe('GMAIL');
+    expect(r2.confidence).toBe('high');
+
+    const r3 = await router.classify('Redactá un correo a juan@ejemplo.com sobre Reunión del lunes');
+    expect(r3.intent).toBe('GMAIL');
+    expect(r3.confidence).toBe('high');
+  });
 });
