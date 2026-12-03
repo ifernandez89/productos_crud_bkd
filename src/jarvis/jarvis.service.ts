@@ -919,6 +919,11 @@ export class JarvisService {
               provider: 'capability:math',
               durationMs: Date.now() - startTime,
               success: true,
+              intentClassified: intent.intent,
+              executionTrace: {
+                disciplineMode: options.mode || 'auto',
+                route: 'capability:math',
+              },
             });
             return directAnswer;
           } else {
@@ -1098,6 +1103,11 @@ export class JarvisService {
               provider: 'tool',
               durationMs: Date.now() - startTime,
               success: true,
+              intentClassified: intent.intent,
+              executionTrace: {
+                disciplineMode: options.mode || 'auto',
+                route: 'direct_tool',
+              },
             });
             return finalToolAnswer;
           } else {
@@ -1794,6 +1804,7 @@ export class JarvisService {
       usedMemory,
       usedDocs,
       usedLocalKnowledge,
+      hadPriorAssistantTurn,
     } = await this.jarvisPromptBuilder.buildJarvisContext(
       userMessage,
       sessionId,
@@ -1805,6 +1816,11 @@ export class JarvisService {
       prefetchedRagContext,
       disciplineMode,
       ragRetrievalStatus,
+    );
+
+    const hasPriorAssistantTurn = Boolean(
+      hadPriorAssistantTurn ||
+        (continuityResolution?.currentState.previousOutputs.length ?? 0) > 0,
     );
 
     if (usedMemory) toolsUsed.push('memory');
@@ -1822,14 +1838,12 @@ export class JarvisService {
           )
       : systemPrompt;
 
-    if (continuityResolution) {
-      if (continuityResolution.injectedPromptConstraints.length > 0) {
-        finalSystemPrompt += `\n\n${continuityResolution.injectedPromptConstraints.join('\n')}`;
-      }
-      if (continuityResolution.currentState.previousOutputs.length > 0) {
-        finalSystemPrompt +=
-          '\n\n[CONTINUIDAD DE DIÁLOGO]: La conversación ya está iniciada. NO vuelvas a saludar ("¡Hola!", "¡Hola Ignacio!") ni te presentes de nuevo; respondé directamente a la consulta.';
-      }
+    if (continuityResolution && continuityResolution.injectedPromptConstraints.length > 0) {
+      finalSystemPrompt += `\n\n${continuityResolution.injectedPromptConstraints.join('\n')}`;
+    }
+    if (hasPriorAssistantTurn) {
+      finalSystemPrompt +=
+        '\n\n[CONTINUIDAD DE DIÁLOGO]: La conversación ya está iniciada (incluso si el usuario cambió de tema). NO vuelvas a saludar ("¡Hola!", "¡Hola Ignacio!", "Buenas") ni te presentes de nuevo; respondé directamente a la consulta.';
     }
 
     // ── QICA: Procesamiento cognitivo cuántico-inspirado ──────────────────────
@@ -2067,22 +2081,33 @@ export class JarvisService {
             { role: 'user', content: up2 },
           ],
         });
-        const response2Content = this.formatProviderResponse(
+        const response2Raw = this.formatProviderResponse(
           response2.content,
           provider,
+        );
+        const stripped2 = this.stripRedundantMidSessionGreeting(
+          response2Raw,
+          userMessage,
+          hasPriorAssistantTurn,
         );
         await this.saveAndObserve(
           sessionId,
           userMessage,
-          response2Content,
+          stripped2.text,
           toolsUsed,
           response2,
           startTime,
           100,
           intent,
           retrievedChunks,
+          {
+            disciplineMode: disciplineMode || 'auto',
+            ragRetrievalStatus,
+            continuityTask: continuityResolution?.currentState.activeTask,
+            strippedMidSessionGreeting: stripped2.stripped,
+          },
         );
-        return response2Content;
+        return stripped2.text;
       }
     }
 
@@ -2099,6 +2124,14 @@ export class JarvisService {
       );
     }
 
+    // JCAE-DIA-002: Eliminar determinísticamente saludos redundantes en turnos intermedios de sesión activa
+    const greetingSanitized = this.stripRedundantMidSessionGreeting(
+      finalAnswer,
+      userMessage,
+      hasPriorAssistantTurn,
+    );
+    finalAnswer = greetingSanitized.text;
+
     await this.saveAndObserve(
       sessionId,
       userMessage,
@@ -2109,6 +2142,12 @@ export class JarvisService {
       confidenceScore,
       intent,
       retrievedChunks,
+      {
+        disciplineMode: disciplineMode || 'auto',
+        ragRetrievalStatus,
+        continuityTask: continuityResolution?.currentState.activeTask,
+        strippedMidSessionGreeting: greetingSanitized.stripped,
+      },
     );
     return finalAnswer;
   }
@@ -2310,6 +2349,50 @@ export class JarvisService {
     return scored.sort((a, b) => b.score - a.score).map((item) => item.chunk);
   }
 
+  /**
+   * JCAE-DIA-002: Elimina determinísticamente saludos redundantes al inicio de respuestas
+   * en sesiones ya iniciadas (p. ej. tras un cambio de tema), salvo que el usuario haya saludado.
+   */
+  public stripRedundantMidSessionGreeting(
+    answer: string,
+    userMessage: string,
+    hasPriorAssistantTurn: boolean,
+  ): { text: string; stripped: boolean } {
+    if (!hasPriorAssistantTurn || !answer) {
+      return { text: answer, stripped: false };
+    }
+
+    const userGreeted =
+      /^\s*(?:¡\s*)?(?:hola|buen(?:os|as)\s+(?:d[ií]as?|tardes?|noches?)|buenas|hey|hi|hello|saludos|qu[eé]\s+tal)\b/i.test(
+        userMessage.trim(),
+      );
+    if (userGreeted) {
+      return { text: answer, stripped: false };
+    }
+
+    const trimmed = answer.trimStart();
+    // Sin flag /i en el grupo del nombre para exigir nombre propio capitalizado
+    // y evitar falsos positivos con "Buenas prácticas:" o "Hola mundo!".
+    const greetingPrefixRegex =
+      /^(?:¡\s*)?(?:(?:[Hh][Oo][Ll][Aa]|[Bb][Uu][Ee][Nn](?:[Oo][Ss]|[Aa][Ss])\s+(?:[Dd][iíÍ][Aa][Ss]?|[Tt][Aa][Rr][Dd][Ee][Ss]?|[Nn][Oo][Cc][Hh][Ee][Ss]?)|[Ss][Aa][Ll][Uu][Dd][Oo][Ss])(?:\s+[Dd]e\s+[Nn]uevo)?|[Bb][Uu][Ee][Nn][Aa][Ss])\b(?:(?:,\s*|\s+)(?:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{1,20}))?(?:(?:\s*[!¡.,:;]+(?:\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]+)*)|(?:\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]+)+)(?:\s*[!¡.,:;]*)(?:\r?\n+|\s+)/u;
+
+    const match = trimmed.match(greetingPrefixRegex);
+    if (!match) {
+      return { text: answer, stripped: false };
+    }
+
+    let remainder = trimmed.slice(match[0].length).trimStart();
+    if (remainder.length < 20) {
+      return { text: answer, stripped: false };
+    }
+
+    if (/^[a-záéíóúñü]/.test(remainder)) {
+      remainder = remainder.charAt(0).toUpperCase() + remainder.slice(1);
+    }
+
+    return { text: remainder, stripped: true };
+  }
+
   private async saveAndObserve(
     sessionId: string,
     question: string,
@@ -2320,6 +2403,12 @@ export class JarvisService {
     confidenceScore?: number,
     intent?: any,
     retrievedChunks: any[] = [],
+    traceMeta?: {
+      disciplineMode?: string;
+      ragRetrievalStatus?: string;
+      continuityTask?: string;
+      strippedMidSessionGreeting?: boolean;
+    },
   ): Promise<void> {
     this.continuityService?.recordAssistantOutput(sessionId, answer);
     this.setBoundedMapEntry(this.sessionLastMeta, sessionId, {
@@ -2335,6 +2424,7 @@ export class JarvisService {
         model: response?.model,
         provider: response?.provider,
         latencyMs: response?.latencyMs,
+        ...(traceMeta?.disciplineMode ? { disciplineMode: traceMeta.disciplineMode } : {}),
         ...(confidenceScore !== undefined ? { confidenceScore } : {}),
       },
     });
@@ -2352,7 +2442,7 @@ export class JarvisService {
       answer,
       toolsUsed,
       modelUsed: response?.model || 'unknown',
-      provider: response?.provider || 'ollama',
+      provider: response?.provider || 'llamacpp',
       durationMs: Date.now() - startTime,
       tokensUsed: response?.tokensUsed,
       success: true,
@@ -2370,6 +2460,16 @@ export class JarvisService {
       ragContextUsed: isRag,
       webSearchUsed: isWebSearch,
       dialecticUsed: false,
+      executionTrace: traceMeta
+        ? {
+            disciplineMode: traceMeta.disciplineMode || 'auto',
+            ragRetrievalStatus: traceMeta.ragRetrievalStatus,
+            continuityTask: traceMeta.continuityTask,
+            strippedMidSessionGreeting: Boolean(
+              traceMeta.strippedMidSessionGreeting,
+            ),
+          }
+        : undefined,
     });
 
     if (retrievedChunks && retrievedChunks.length > 0) {

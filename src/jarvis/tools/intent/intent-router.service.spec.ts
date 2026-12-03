@@ -85,4 +85,33 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
     expect(r3.intent).toBe('GMAIL');
     expect(r3.confidence).toBe('high');
   });
+
+  it('JCAE-INT-002: llmClassify() debe priorizar InferenceGateway (llama.cpp) cuando está disponible', async () => {
+    const mockGateway = {
+      generate: jest.fn().mockResolvedValue({
+        content: '<think>analizando</think>LOCAL',
+        model: 'qwen3:8b',
+        provider: 'llamacpp',
+        latencyMs: 45,
+      }),
+    };
+    const gwRouter = new IntentRouterService(
+      undefined,
+      undefined,
+      mockGateway as any,
+    );
+    const res = await (gwRouter as any).llmClassify(
+      'Texto ambiguo de prueba para el clasificador',
+    );
+    expect(mockGateway.generate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        temperature: 0,
+        maxTokens: 32,
+        think: false,
+      }),
+    );
+    expect(res.intent).toBe('LOCAL');
+    expect(res.confidence).toBe('high');
+    expect(res.reason).toContain('gateway');
+  });
 });

@@ -332,4 +332,112 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
     expect(mockConvRepo.deleteSession).toHaveBeenCalledWith('sess-del-1');
     expect(out).toEqual({ success: true, sessionId: 'sess-del-1' });
   });
+
+  it('JCAE-DIA-002: stripRedundantMidSessionGreeting debe limpiar saludos redundantes en sesiones activas sin dañar contenido legítimo', () => {
+    const { service } = createMinimalJarvis();
+
+    const s1 = service.stripRedundantMidSessionGreeting(
+      '¡Hola Ignacio! 😊\n\nUn hecho observable es que el agua hierve a 100 °C al nivel del mar.',
+      'Dame un ejemplo de hecho observable vs hipótesis científica',
+      true,
+    );
+    expect(s1.stripped).toBe(true);
+    expect(s1.text).toBe(
+      'Un hecho observable es que el agua hierve a 100 °C al nivel del mar.',
+    );
+
+    const s2 = service.stripRedundantMidSessionGreeting(
+      'Hola Ignacio, para diferenciar un hecho de una hipótesis veamos un caso simple.',
+      'Dame un ejemplo sencillo',
+      true,
+    );
+    expect(s2.stripped).toBe(true);
+    expect(s2.text).toBe(
+      'Para diferenciar un hecho de una hipótesis veamos un caso simple.',
+    );
+
+    // No debe tocar "Buenas prácticas:" ni "Hola mundo!"
+    const safe1 = service.stripRedundantMidSessionGreeting(
+      'Buenas prácticas: siempre validá entradas externas antes de persistir.',
+      'Dame consejos de seguridad en NestJS',
+      true,
+    );
+    expect(safe1.stripped).toBe(false);
+    expect(safe1.text).toContain('Buenas prácticas:');
+
+    const safe2 = service.stripRedundantMidSessionGreeting(
+      'Hola mundo! Es el ejemplo clásico para verificar un compilador.',
+      '¿Qué es el programa clásico inicial?',
+      true,
+    );
+    expect(safe2.stripped).toBe(false);
+
+    // No debe quitar saludo en turno 1 ni si el usuario saludó
+    const turn1 = service.stripRedundantMidSessionGreeting(
+      '¡Hola Ignacio! 😊\n\nAquí tenés la explicación completa de tu consulta.',
+      'Explicame qué es una hipótesis',
+      false,
+    );
+    expect(turn1.stripped).toBe(false);
+
+    const userGreet = service.stripRedundantMidSessionGreeting(
+      '¡Hola Ignacio! 😊\n\nTodo excelente por acá, ¿en qué trabajamos hoy?',
+      'Hola! ¿Cómo andás?',
+      true,
+    );
+    expect(userGreet.stripped).toBe(false);
+  });
+
+  it('JCAE-DIA-002 & JCAE-OBS-001: respondWithLLM debe limpiar saludo redundante en cambio de tema y persistir disciplineMode en executionTrace', async () => {
+    const { service, mockProvider, mockPromptBuilder, mockAgentRunRepo } =
+      createMinimalJarvis();
+
+    mockPromptBuilder.buildJarvisContext.mockResolvedValueOnce({
+      systemPrompt: 'sys',
+      userPrompt: 'usr',
+      usedMemory: false,
+      usedDocs: false,
+      usedLocalKnowledge: false,
+      hadPriorAssistantTurn: true,
+    });
+    mockProvider.generate.mockResolvedValueOnce({
+      content:
+        '¡Hola Ignacio! 😊\n\nUn hecho observable es medir 25 °C en un termómetro; una hipótesis propone la causa.',
+      model: 'qwen3:8b',
+      provider: 'llamacpp',
+      latencyMs: 320,
+    });
+
+    const answer = await (service as any).respondWithLLM(
+      'Dame un ejemplo sencillo para diferenciar un hecho observable de una hipótesis científica',
+      'sess-topic-switch',
+      'gateway',
+      mockProvider,
+      [],
+      Date.now(),
+      undefined,
+      undefined,
+      'LOCAL_FIRST',
+      [],
+      'chatbot',
+    );
+
+    expect(answer).not.toMatch(/hola/i);
+    expect(answer).toContain('Un hecho observable es medir 25 °C');
+
+    const callArg = mockProvider.generate.mock.calls[0][0];
+    const sysMsg =
+      callArg.messages.find((m: any) => m.role === 'system')?.content || '';
+    expect(sysMsg).toContain('[CONTINUIDAD DE DIÁLOGO]');
+
+    expect(mockAgentRunRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'llamacpp',
+        executionTrace: expect.objectContaining({
+          disciplineMode: 'chatbot',
+          strippedMidSessionGreeting: true,
+        }),
+      }),
+    );
+  });
 });

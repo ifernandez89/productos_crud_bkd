@@ -3,6 +3,7 @@ import axios from 'axios';
 import { resolveIntentModel } from '../../../shared/ollama-config';
 import { DisciplinesCatalogService } from '../../knowledge/disciplines-catalog.service';
 import { CapabilityRegistryService } from '../../config/capability-registry.service';
+import { InferenceGatewayService } from '../../llm/inference-gateway.service';
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 
@@ -49,6 +50,8 @@ export class IntentRouterService {
     private readonly disciplinesCatalog?: DisciplinesCatalogService,
     @Optional()
     private readonly capabilityRegistry?: CapabilityRegistryService,
+    @Optional()
+    private readonly inferenceGateway?: InferenceGatewayService,
   ) {}
 
   // ── API pública ─────────────────────────────────────────────────────────────
@@ -712,19 +715,45 @@ Respondé SOLO con la palabra de la categoría. Sin explicaciones.
 Pregunta: "${message}"
 Categoría:`;
 
-    const response = await axios.post(
-      this.OLLAMA_URL,
-      {
-        model: this.CLASSIFIER_MODEL,
-        prompt,
-        stream: false,
-        options: { temperature: 0, num_predict: 150 }, // thinking models necesitan tokens para cerrar </think>
-        think: false, // desactiva chain-of-thought en phi4-mini-reasoning y qwen3
-      },
-      { timeout: 8_000 },
-    );
+    let rawContent = '';
+    let viaSource: 'gateway' | 'ollama' = 'ollama';
 
-    const raw: string = (response.data?.response ?? '')
+    // JCAE-INT-002: Priorizar InferenceGateway (llama.cpp GPU) para evitar depender de Ollama en clasificación de intención
+    if (this.inferenceGateway) {
+      try {
+        const gwRes = await this.inferenceGateway.generate({
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0,
+          maxTokens: 32,
+          think: false,
+          timeoutMs: 8_000,
+        });
+        rawContent = gwRes?.content ?? '';
+        viaSource = 'gateway';
+      } catch (gwErr: any) {
+        this.logger.warn(
+          `[intent:llm] InferenceGateway falló (${gwErr?.message ?? gwErr}), usando fallback Ollama...`,
+        );
+      }
+    }
+
+    if (!rawContent) {
+      const response = await axios.post(
+        this.OLLAMA_URL,
+        {
+          model: this.CLASSIFIER_MODEL,
+          prompt,
+          stream: false,
+          options: { temperature: 0, num_predict: 150 }, // thinking models necesitan tokens para cerrar </think>
+          think: false, // desactiva chain-of-thought en phi4-mini-reasoning y qwen3
+        },
+        { timeout: 8_000 },
+      );
+      rawContent = response.data?.response ?? '';
+      viaSource = 'ollama';
+    }
+
+    const raw: string = rawContent
       .replace(/<think>[\s\S]*?<\/think>/gi, '') // strip chain-of-thought (phi4-mini, qwen3)
       .trim()
       .toUpperCase();
@@ -747,7 +776,7 @@ Categoría:`;
         return {
           intent: 'SITE_SEARCH',
           confidence: 'high',
-          reason: `LLM classified as SITE_SEARCH & extracted: ${extracted.site}`,
+          reason: `LLM (${viaSource}) classified as SITE_SEARCH & extracted: ${extracted.site}`,
           siteSearch: extracted,
         };
       }
@@ -755,14 +784,14 @@ Categoría:`;
         intent: 'WEB',
         confidence: 'medium',
         reason:
-          'LLM classified as SITE_SEARCH but could not extract details → WEB fallback',
+          `LLM (${viaSource}) classified as SITE_SEARCH but could not extract details → WEB fallback`,
       };
     }
 
     return {
       intent: matched ?? 'WEB', // si el LLM alucina, WEB es el fallback más útil
       confidence: matched ? 'high' : 'low',
-      reason: `LLM classified as: ${raw}`,
+      reason: `LLM (${viaSource}) classified as: ${raw}`,
     };
   }
 

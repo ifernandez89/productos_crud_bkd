@@ -70,6 +70,7 @@ export class JarvisPromptBuilderService {
     usedMemory: boolean;
     usedDocs: boolean;
     usedLocalKnowledge: boolean;
+    hadPriorAssistantTurn: boolean;
   }> {
     const profile = await this.userProfileRepo.getOrCreate();
     const identity = this.jarvisIdentity.getIdentity();
@@ -407,14 +408,18 @@ export class JarvisPromptBuilderService {
 
     const effectiveHistoryLimit =
       typeof maxHistoryMessages === 'number' ? maxHistoryMessages : 16;
+    let hadPriorAssistantTurn = false;
     if (effectiveHistoryLimit > 0) {
       const recentMessages = await this.conversationRepo.getRecentMessages(
         sessionId,
         effectiveHistoryLimit,
       );
       if (recentMessages.length > 1) {
-        const historyText = recentMessages
-          .slice(0, -1)
+        const priorMessages = recentMessages.slice(0, -1);
+        hadPriorAssistantTurn = priorMessages.some(
+          (m) => m.role === 'assistant',
+        );
+        const historyText = priorMessages
           .map(
             (m) => `${m.role === 'user' ? 'Usuario' : 'JarBees'}: ${m.content}`,
           )
@@ -460,6 +465,7 @@ export class JarvisPromptBuilderService {
       usedMemory,
       usedDocs,
       usedLocalKnowledge: Boolean(localKnowledgeCtx),
+      hadPriorAssistantTurn,
     };
   }
 

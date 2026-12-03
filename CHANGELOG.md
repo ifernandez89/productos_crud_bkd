@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-001 Ciclo 5 — IntentRouter vía InferenceGateway, Anti-Saludo Determinista y Telemetría de Disciplina (`JCAE-INT-002` · `JCAE-DIA-002` · `JCAE-OBS-001`) (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado (`3/3` suites, `33/33` tests PASS `--runInBand`, `nest build` exit=0).
+> **Defectos cubiertos:** `JCAE-INT-002`, `JCAE-DIA-002`, `JCAE-OBS-001` + actualización de fallback UI en frontend (`DEFAULT_DISCIPLINES`).
+
+- **Clasificador LLM Unificado sobre GPU (`JCAE-INT-002`, `src/jarvis/tools/intent/intent-router.service.ts`)**:
+  - Inyectado `@Optional() InferenceGatewayService` en `IntentRouterService`: cuando `fastClassify()` tiene baja confianza, `llmClassify()` prioriza `inferenceGateway.generate({ temperature: 0, maxTokens: 32, think: false, timeoutMs: 8000 })` sobre `llama.cpp` en GPU antes de recurrir al fallback heredado de Ollama (`:11434`).
+- **Anti-Saludo Determinista en Sesiones Activas (`JCAE-DIA-002`, `src/jarvis/jarvis.service.ts`, `src/jarvis/prompt/jarvis-prompt-builder.service.ts`)**:
+  - `JarvisPromptBuilderService.buildJarvisContext()` ahora retorna `hadPriorAssistantTurn` a partir del historial persistido en PostgreSQL (resiliente incluso tras reinicios del proceso o cambios bruscos de tema).
+  - Agregada sanitización determinista posgeneración `stripRedundantMidSessionGreeting()` que elimina prefijos redundantes como `"¡Hola Ignacio! 😊"` en turnos intermedios sin saludo del usuario, preservando turno 1, saludos explícitos y frases técnicas como `"Buenas prácticas:"` o `"Hola mundo!"`.
+- **Observabilidad de Disciplina en `AgentRun` (`JCAE-OBS-001`, `src/jarvis/jarvis.service.ts`)**:
+  - Persistido `executionTrace` con `disciplineMode`, `ragRetrievalStatus`, `continuityTask` y `strippedMidSessionGreeting` en `saveAndObserve()`, `capability:math` y `direct_tool`, además de corregir el proveedor fallback de `'ollama'` a `'llamacpp'`.
+- **Regresión automatizada:** Ampliados `src/jarvis/tools/intent/intent-router.service.spec.ts` y `src/jarvis/jcae-001-regression.spec.ts` (`33/33` PASS `--runInBand`).
+
 ### JCAE-001 Ciclo 4 — Continuidad JCA-002 en `JarvisService`, Citas RAG Limpias, Historial `0 || 16`, Binomios Herbario y Limpieza API/Perf (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado (`5/5` suites, `40/40` tests PASS `--runInBand`, `nest build` exit=0).
