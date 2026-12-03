@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### Herbario Oficial (122 → 128 Especies), Guía Clínica "Cuándo NO Usar" & Base Vectorial #263 (2026-11-30)
+
+> **Estado:** ✅ Completado, paridad 100% verificada (128/128 especies, 0 desvíos frente a YAML fuente), `nest build` exit=0 y Jest `--runInBand` PASS (`10/10`).
+> **Fuente Sincronizada:** `G:\Projects2\PlantasMedicinales` (`069cb8e..c7c3f12`, 3 commits: sistema estructurado de seguridad clínica + 6 especies nuevas con fotos WebP).
+> **Nueva Obra Vectorizada en PostgreSQL (`bge-m3`):**
+> - `docId=263`: *Herbario Oficial JarBees (128 Especies): Guía de Seguridad "Cuándo NO Usar", Interacciones y Catálogo Consolidado* (`155/155` chunks, `100%` embeddings, registrado en `library-index.json`, `153` obras totales).
+
+- **Sincronización Esquema v5 & Parser Estructurado (`src/jarvis/knowledge/jarvis-knowledge.service.ts`, `plantas_medicinales.json`)**:
+  - Incorporadas 6 nuevas especies: **Burro** (*Aloysia polystachya*), **Chilca** (*Baccharis salicifolia*), **Gordolobo** (*Verbascum thapsus*), **Santa Rita** (*Bougainvillea spectabilis*), **Tilo** (*Tilia × europaea*) y **Yerba del Pollo** (*Alternanthera pungens*), ampliando descripciones completas hasta 8000 caracteres (incluyendo biología reproductiva y sexado de *Cannabis*).
+  - Parser determinista sin dependencias externas para `nivelRiesgo`, `estadoSeguridad`, `evitarEn` (391 restricciones ordenadas en 14 grupos de riesgo), `interacciones` (55 especies), `polinizadores`, `accionesTerapeuticas` y `fuentes`, más `metadata.resumenSeguridad`.
+- **Motor de Consulta Clínica "Cuándo NO Usar" (`JarvisKnowledgeService`)**:
+  - Nueva estrategia de contexto de seguridad priorizada ante consultas de contraindicaciones/grupos de riesgo/interacciones medicamentosas/revisión pendiente/uso externo, evitando confundir plantas terapéuticas con plantas contraindicadas.
+  - Exclusión de consultas clínicas en `handleListCommand()` para no secuestrar preguntas de seguridad.
+- **Script Reutilizable & Pruebas (`scripts/sync-herbarium-knowledge.ts`, `jarvis-knowledge-herbario.spec.ts`)**:
+  - Pipeline idempotente de sincronización JSON + compilación de compendio Markdown + vectorización `bge-m3` + sembrado de Knowledge Graph + registro en `library-index.json`.
+  - Cobertura de regresión ampliada para las 128 especies, las 6 incorporaciones y los 14 grupos de riesgo.
+
 ### Ampliación Patagónica del Boticario (75 → 122 Plantas sin Duplicados), MINSAL MHT Oficial (103 Especies) & Fix de Cobertura en Parser PDF (2026-11-23)
 
 > **Estado:** ✅ Completado, auditado sin duplicados taxonómicos, verificado con tests Jest (`--runInBand`), `nest build` exit=0 y consulta RAG en vivo.

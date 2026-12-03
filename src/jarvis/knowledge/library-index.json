@@ -4826,6 +4826,93 @@
         "patagonia",
         "monografias"
       ]
+    },
+    {
+      "id": "ref-herbario-seguridad-cuando-no-usar-128",
+      "dbId": 263,
+      "titulo": "Herbario Oficial JarBees (128 Especies): Guía de Seguridad \"Cuándo NO Usar\", Interacciones y Catálogo Consolidado",
+      "tituloAlternativo": "Guía Cuándo NO Usar · Contraindicaciones, Interacciones Medicamentosas y 128 Especies del Herbario (Burro, Chilca, Gordolobo, Santa Rita, Tilo, Yerba del Pollo)",
+      "archivo": "herbario-guia-seguridad-y-catalogo-128-especies.md",
+      "tipo": "guia_referencia",
+      "formato": "md",
+      "autor": "Herbario Oficial JarBees (Repositorio PlantasMedicinales)",
+      "idioma": "es",
+      "escuela": "FITOTERAPIA_SEGURIDAD_CLINICA",
+      "categorias": [
+        "Plantas Medicinales",
+        "plantas medicinales",
+        "herbario",
+        "fitoterapia",
+        "seguridad clínica",
+        "contraindicaciones"
+      ],
+      "conceptosClave": [
+        "cuando no usar",
+        "guia de seguridad",
+        "contraindicaciones",
+        "interacciones medicamentosas",
+        "nivel de riesgo",
+        "riesgo alto",
+        "revision pendiente",
+        "embarazo",
+        "lactancia",
+        "anticoagulantes",
+        "hipertension",
+        "solo uso externo",
+        "burro",
+        "te de burro",
+        "chilca",
+        "gordolobo",
+        "verbasco",
+        "santa rita",
+        "buganvilla",
+        "tilo",
+        "yerba del pollo",
+        "herbario 128 especies"
+      ],
+      "capitulos": [
+        {
+          "numero": 1,
+          "titulo": "Panorama y Estadísticas del Herbario Oficial (128 Especies)",
+          "paginas": "1"
+        },
+        {
+          "numero": 2,
+          "titulo": "Nuevas Especies Incorporadas (Burro, Chilca, Gordolobo, Santa Rita, Tilo, Yerba del Pollo)",
+          "paginas": "2-5"
+        },
+        {
+          "numero": 3,
+          "titulo": "Guía Clínica \"Cuándo NO Usar\" — Contraindicaciones por Grupo de Riesgo (14 Situaciones)",
+          "paginas": "6-18"
+        },
+        {
+          "numero": 4,
+          "titulo": "Matriz de Interacciones Medicamentosas (55 Especies)",
+          "paginas": "19-21"
+        },
+        {
+          "numero": 5,
+          "titulo": "Especies de Riesgo Alto (37) y Revisión Clínica Pendiente (22)",
+          "paginas": "22-24"
+        },
+        {
+          "numero": 6,
+          "titulo": "Índice Consolidado por Acción Terapéutica (128 Especies)",
+          "paginas": "25-28"
+        }
+      ],
+      "embeddings": "ready",
+      "descripcionBreve": "Compendio maestro de seguridad fitoterapéutica y catálogo consolidado del Herbario Oficial JarBees (128 especies): 14 grupos de riesgo (\"Cuándo no usar\"), 55 especies con interacciones medicamentosas, 37 especies de riesgo alto, 22 con revisión clínica pendiente y monografías completas de las 6 nuevas especies.",
+      "tags": [
+        "herbario",
+        "plantas medicinales",
+        "seguridad",
+        "contraindicaciones",
+        "cuando no usar",
+        "interacciones",
+        "fitoterapia"
+      ]
     }
   ],
   "pendientesPorAgregar": [
