@@ -128,7 +128,7 @@ export function getAvailableDisciplines(): SpecialistDescriptor[] {
       name: 'Automático (Router)',
       icon: '🧭',
       category: 'Enrutador',
-      model: resolveIntentModel('llama3.2:3b'),
+      model: resolveOllamaModelName('qwen3:8b'),
       description: 'Detecta y enruta automáticamente la consulta al especialista adecuado.',
       suggestedPrompt: 'Cualquier consulta o tarea...',
       tags: ['auto', 'router', 'inteligente'],

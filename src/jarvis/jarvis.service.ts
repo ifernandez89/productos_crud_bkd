@@ -69,12 +69,15 @@ import { MathCapability } from './capabilities/math.capability';
 import { WebSearchCapability } from './capabilities/web-search.capability';
 import type { MathResultData, WebSearchResultData } from './capabilities/capability.interface';
 import { randomUUID } from 'crypto';
+import { resolveCoderModel } from '../shared/ollama-config';
 
 export interface JarvisQueryResult {
   answer: string;
   sources?: RagEvidenceSource[];
   sessionId?: string;
   mode?: string;
+  model?: string;
+  provider?: string;
 }
 
 export interface JarvisVoiceContext {
@@ -106,6 +109,10 @@ export class JarvisService {
   private readonly capabilityRegistry: CapabilityRegistry;
   private readonly capabilityExecutor: CapabilityExecutor;
   private readonly sessionLastSources = new Map<string, RagEvidenceSource[]>();
+  private readonly sessionLastMeta = new Map<
+    string,
+    { model?: string; provider?: string }
+  >();
 
   constructor(
     private readonly memoryRepo: MemoryRepository,
@@ -200,6 +207,30 @@ export class JarvisService {
     return this.capabilityExecutor;
   }
 
+  private setBoundedMapEntry<T>(
+    map: Map<string, T>,
+    key: string,
+    value: T,
+    maxEntries = 200,
+  ): void {
+    if (map.has(key)) map.delete(key);
+    map.set(key, value);
+    if (map.size > maxEntries) {
+      const oldestKey = map.keys().next().value;
+      if (oldestKey !== undefined) map.delete(oldestKey);
+    }
+  }
+
+  private resolveTargetModelForDiscipline(
+    disciplineMode?: string,
+  ): string | undefined {
+    const clean = (disciplineMode || '').trim().toLowerCase();
+    if (clean === 'coder' || clean === 'code' || clean === 'programacion') {
+      return resolveCoderModel('qwen2.5-coder:7b');
+    }
+    return undefined;
+  }
+
   getLastSourcesForSession(sessionId?: string): RagEvidenceSource[] {
     if (!sessionId) return [];
     return this.sessionLastSources.get(sessionId) || [];
@@ -212,11 +243,14 @@ export class JarvisService {
     const sessionId = options.sessionId || randomUUID();
     const answer = await this.query(userMessage, { ...options, sessionId });
     const sources = this.getLastSourcesForSession(sessionId);
+    const meta = this.sessionLastMeta.get(sessionId);
     return {
       answer,
       sources,
       sessionId,
       mode: options.mode,
+      model: meta?.model,
+      provider: meta?.provider,
     };
   }
 
@@ -227,6 +261,7 @@ export class JarvisService {
     options: JarvisQueryOptions = {},
   ): Promise<string> {
     const sessionId = options.sessionId || randomUUID();
+    this.sessionLastMeta.delete(sessionId);
     const taskSessionId = options.sessionId;
     const useMemory = options.useMemory !== false;
     const useDocuments = options.useDocuments !== false;
@@ -1739,19 +1774,24 @@ export class JarvisService {
         ? Math.min(maxHistoryMessages || 16, 6)
         : maxHistoryMessages || 16;
 
-    const { systemPrompt, userPrompt, usedMemory, usedDocs } =
-      await this.jarvisPromptBuilder.buildJarvisContext(
-        userMessage,
-        sessionId,
-        useMemory,
-        useDocuments,
-        effectiveHistoryForPrompt,
-        webContext,
-        !!webContext,
-        prefetchedRagContext,
-        disciplineMode,
-        ragRetrievalStatus,
-      );
+    const {
+      systemPrompt,
+      userPrompt,
+      usedMemory,
+      usedDocs,
+      usedLocalKnowledge,
+    } = await this.jarvisPromptBuilder.buildJarvisContext(
+      userMessage,
+      sessionId,
+      useMemory,
+      useDocuments,
+      effectiveHistoryForPrompt,
+      webContext,
+      !!webContext,
+      prefetchedRagContext,
+      disciplineMode,
+      ragRetrievalStatus,
+    );
 
     if (usedMemory) toolsUsed.push('memory');
     if (usedDocs) toolsUsed.push('rag');
@@ -1821,6 +1861,8 @@ export class JarvisService {
       isExhaustiveOrComparativeRagQuery(userMessage) ||
       distinctRagDocIds.size >= 2;
 
+    const targetModel = this.resolveTargetModelForDiscipline(disciplineMode);
+
     let response: any;
     try {
       response = await provider.generate({
@@ -1828,6 +1870,7 @@ export class JarvisService {
           { role: 'system', content: finalSystemPrompt },
           { role: 'user', content: userPrompt },
         ],
+        ...(targetModel ? { model: targetModel } : {}),
         ...(needsExtendedOutput ? { maxTokens: 2048 } : {}),
       });
     } catch (genErr: any) {
@@ -1844,6 +1887,7 @@ export class JarvisService {
             },
             { role: 'user', content: userMessage },
           ],
+          ...(targetModel ? { model: targetModel } : {}),
           timeoutMs: 30000,
         });
       } catch (localFallbackErr: any) {
@@ -1892,9 +1936,22 @@ export class JarvisService {
 
     const isAutobiographical =
       this.knowledgeEvolution.isAutobiographicalQuery(userMessage);
+    const isGroundedLocalOrRag =
+      usedDocs ||
+      (retrievedChunks && retrievedChunks.length > 0) ||
+      usedLocalKnowledge;
+    const isTechnicalSpecializedMode =
+      disciplineMode === 'coder' ||
+      disciplineMode === 'code' ||
+      disciplineMode === 'traductor' ||
+      disciplineMode === 'translate';
+    // JCAE-RAG-001: Nunca descartar respuestas fundadas en RAG, Herbario/conocimiento local
+    // ni en modos técnicos especializados mediante web_fallback.
     const isEvasiveResponse =
       !webContext &&
       !isAutobiographical &&
+      !isGroundedLocalOrRag &&
+      !isTechnicalSpecializedMode &&
       this.looksEvasive(response.content) &&
       mode !== 'OFFLINE';
     if (isEvasiveResponse) {
@@ -2118,8 +2175,6 @@ export class JarvisService {
       n.includes('no dispongo de') ||
       n.includes('mis datos no incluyen') ||
       n.includes('te recomiendo buscar') ||
-      n.includes('te recomiendo consultar') ||
-      n.includes('te sugiero consultar') ||
       n.includes('consultá fuentes') ||
       n.includes('visitá el sitio') ||
       n.includes('podés buscar en') ||
@@ -2194,6 +2249,10 @@ export class JarvisService {
     retrievedChunks: any[] = [],
   ): Promise<void> {
     this.continuityService?.recordAssistantOutput(sessionId, answer);
+    this.setBoundedMapEntry(this.sessionLastMeta, sessionId, {
+      model: response?.model || 'unknown',
+      provider: response?.provider || 'llamacpp',
+    });
     await this.conversationRepo.create({
       sessionId,
       role: 'assistant',

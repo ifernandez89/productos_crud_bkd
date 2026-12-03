@@ -69,6 +69,7 @@ export class JarvisPromptBuilderService {
     userPrompt: string;
     usedMemory: boolean;
     usedDocs: boolean;
+    usedLocalKnowledge: boolean;
   }> {
     const profile = await this.userProfileRepo.getOrCreate();
     const identity = this.jarvisIdentity.getIdentity();
@@ -443,7 +444,13 @@ export class JarvisPromptBuilderService {
         ? `${contextParts.join('\n\n')}\n\n### PREGUNTA ACTUAL\n${userMessage}${webInstruction}${docInstruction}${disciplineInstruction}${episodicInstruction}${languageReminder}`
         : userMessage;
 
-    return { systemPrompt, userPrompt, usedMemory, usedDocs };
+    return {
+      systemPrompt,
+      userPrompt,
+      usedMemory,
+      usedDocs,
+      usedLocalKnowledge: Boolean(localKnowledgeCtx),
+    };
   }
 
   // ── Helper parsers ────────────────────────────────────────────────────────

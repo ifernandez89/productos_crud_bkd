@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-001 Ciclo 3 — Protección RAG/Herbario ante `looksEvasive()` y Enrutamiento Real de Modelos (`JCAE-RAG-001` · `JCAE-MOD-001`) (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado (`5/5` tests nuevos en `jcae-001-regression.spec.ts` PASS `--runInBand`, `nest build` exit=0).
+
+- **Protección de Respuestas Fundadas (`JCAE-RAG-001`, `src/jarvis/jarvis.service.ts`, `jarvis-prompt-builder.service.ts`)**:
+  - `buildJarvisContext()` ahora informa `usedLocalKnowledge` además de `usedDocs`.
+  - Deshabilitado el `web_fallback` automático de `isEvasiveResponse` cuando la respuesta se apoya en chunks RAG, conocimiento local (Herbario) o modos técnicos especializados (`coder`, `traductor`), evitando descartar evidencia verificada ante honestidad epistémica.
+  - Eliminadas las frases clínicas responsables `"te recomiendo consultar"` y `"te sugiero consultar"` de `looksEvasive()`.
+- **Enrutamiento Real de Especialistas y Metadatos API (`JCAE-MOD-001`, `jarvis.service.ts`, `jarvis.controller.ts`, `disciplines.ts`)**:
+  - `respondWithLLM()` resuelve y pasa explícitamente el modelo según disciplina (`mode='coder'` → `qwen2.5-coder:7b`; `auto`/`chatbot` → `qwen3:8b`).
+  - `queryDetailed()` y `POST /api/jarbees/query` devuelven ahora `model`, `provider` y `sessionId: result.sessionId` reales.
+  - Actualizada la etiqueta del descriptor `auto` en `src/shared/disciplines.ts` a `qwen3:8b` (eliminando la etiqueta engañosa `llama3.2:3b`).
+
 ### JCAE-001 Ciclo 2 — Erradicación de Falso Positivo `GMAIL`, Propagación de Contexto y Privacidad en Modo Código (`JCAE-INT-001`) (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado (`3/3` suites, `24/24` tests PASS `--runInBand`, `nest build` exit=0).

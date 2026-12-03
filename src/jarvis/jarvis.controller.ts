@@ -637,8 +637,10 @@ export class JarvisController {
     return {
       answer: result.answer,
       sources: result.sources || [],
-      sessionId: body.sessionId,
-      mode: body.mode || body.discipline,
+      sessionId: result.sessionId || body.sessionId,
+      mode: result.mode || body.mode || body.discipline,
+      model: result.model,
+      provider: result.provider,
       lastMessage: result.answer,
     };
   }
