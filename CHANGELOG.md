@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-001 Ciclo 1 — Sincronización No Destructiva de `TopicSnapshot` en Producción (MEM-001 / `JCAE-MEM-001`) (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado en `jarbees_data` (`54` filas preservadas, `18` columnas activas, `20/20` tests de memoria PASS `--runInBand`).
+> **Baseline de referencia:** Tag `jcae-baseline-001` (`49df92d`) + respaldo `pg_dump` congelado.
+
+- **Migración Idempotente MEM-001 (`prisma/migrations/20261203190000_sync_topic_snapshot_mem001/migration.sql`)**:
+  - Resuelto el desfasaje de esquema entre `prisma/schema.prisma` y la base productiva `jarbees_data` que hacía fallar silenciosamente a `KnowledgeEvolutionService` en cada turno (`The column 'existe' does not exist`).
+  - Agregadas de forma idempotente las 8 columnas faltantes (`eventType`, `summary`, `epistemicItems`, `entities`, `agentRunId`, `sourceMessageIds`, `sourceDocIds`, `sourceChunkIds`) y sus índices (`TopicSnapshot_agentRunId_idx`, `TopicSnapshot_eventType_idx`).
+
 ### Herbario Oficial (122 → 128 Especies), Guía Clínica "Cuándo NO Usar" & Base Vectorial #263 (2026-11-30)
 
 > **Estado:** ✅ Completado, paridad 100% verificada (128/128 especies, 0 desvíos frente a YAML fuente), `nest build` exit=0 y Jest `--runInBand` PASS (`10/10`).
