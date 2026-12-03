@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-001 Ciclo 4 — Continuidad JCA-002 en `JarvisService`, Citas RAG Limpias, Historial `0 || 16`, Binomios Herbario y Limpieza API/Perf (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado (`5/5` suites, `40/40` tests PASS `--runInBand`, `nest build` exit=0).
+> **Defectos cubiertos:** `JCAE-DIA-001`, `JCAE-RAG-002`, `JCAE-CTX-001`, `JCAE-KNOW-001`, `JCAE-API-001`, `JCAE-PERF-001`, `JCAE-PRM-001`.
+
+- **Continuidad Conversacional JCA-002 en `JarvisService` (`JCAE-DIA-001`)**:
+  - Invocación activa de `continuityService.resolveTurn()` en `respondWithLLM()`, inyección de directiva anti-repetición de saludos en turnos de seguimiento y validación posgeneración con `contractValidator.validate()` (1 reintento acotado ante violaciones de humor/traducción/acertijos).
+- **Aislamiento de Fuentes RAG y Control de Historial (`JCAE-RAG-002`, `JCAE-CTX-001`, `JCAE-PRM-001`)**:
+  - Limpieza de `sessionLastSources` al inicio de cada `query()` + caché acotado (200 sesiones) y eliminación de log `[intent]` duplicado.
+  - Corregido `maxHistoryMessages || 16` → respeto estricto de `maxHistoryMessages === 0` en `JarvisService` y `JarvisPromptBuilderService`.
+  - Año dinámico (`new Date().getFullYear()`) y desactivación de la regla `"Está PROHIBIDO responder en inglés"` en modo `traductor` o pedidos explícitos de traducción a otro idioma.
+- **Precisión Botánica & Anti-Ruido (`JCAE-KNOW-001`, `src/jarvis/knowledge/jarvis-knowledge.service.ts`)**:
+  - Incluidos los nombres científicos verificados (`*nombreCientifico*`) en todas las listas de `prohibidas` y `precaucion` de la guía *"Cuándo NO usar"* (erradicando la alucinación de binomios en *Escoba Dura* y *Ambay*).
+  - Filtrados términos hipergenéricos (`plantas`, `animales`, `humanos`) en `aplicacion` de `getItemKeywords()` para evitar que `sanaciones_populares.json` (*Abichadura*) inyecte ruido en todas las consultas del Herbario.
+- **API & Rendimiento (`JCAE-API-001`, `JCAE-PERF-001`)**:
+  - Implementada ruta `DELETE /api/jarbees/history?sessionId=...` en `JarvisController` protegida con `SecurityKernelAuthGuard`.
+  - Unificado el alias de modelo en `respondWithAstrologyPrompt()` a `'qwen3:8b'` (sin churn de VRAM) y migrado `updateSessionSummaryIfNeeded()` a ejecución no bloqueante en background vía `InferenceGateway`.
+
 ### JCAE-001 Ciclo 3 — Protección RAG/Herbario ante `looksEvasive()` y Enrutamiento Real de Modelos (`JCAE-RAG-001` · `JCAE-MOD-001`) (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado (`5/5` tests nuevos en `jcae-001-regression.spec.ts` PASS `--runInBand`, `nest build` exit=0).

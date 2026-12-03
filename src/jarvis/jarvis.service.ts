@@ -261,6 +261,7 @@ export class JarvisService {
     options: JarvisQueryOptions = {},
   ): Promise<string> {
     const sessionId = options.sessionId || randomUUID();
+    this.sessionLastSources.delete(sessionId);
     this.sessionLastMeta.delete(sessionId);
     const taskSessionId = options.sessionId;
     const useMemory = options.useMemory !== false;
@@ -493,9 +494,6 @@ export class JarvisService {
         });
         return reply;
       }
-      this.logger.log(
-        `[intent] ${intent.intent} (${intent.confidence}) — ${intent.reason}`,
-      );
 
       // ── 6. RAG pre-search gobernado por ContextSelector (JCA-001 Capa 2) ─────
       let prefetchedRagContext: string | undefined = undefined;
@@ -675,7 +673,12 @@ export class JarvisService {
                 snippet: (c.content || '').slice(0, 300),
               };
             });
-          this.sessionLastSources.set(sessionId, formattedSources);
+          this.setBoundedMapEntry(
+            this.sessionLastSources,
+            sessionId,
+            formattedSources,
+            200,
+          );
 
           const distinctBookTitles = new Set<string>();
           const distinctAuthorNames = new Set<string>();
@@ -846,7 +849,11 @@ export class JarvisService {
           );
         });
 
-        await this.updateSessionSummaryIfNeeded(sessionId);
+        this.updateSessionSummaryIfNeeded(sessionId).catch((err) => {
+      this.logger.warn(
+        `[session:summary] error background: ${err?.message ?? err}`,
+      );
+    });
 
         return dialecticResult.cleanMarkdownAnswer;
       }
@@ -1770,9 +1777,16 @@ export class JarvisService {
     voiceContext?: JarvisVoiceContext,
   ): Promise<string> {
     const effectiveHistoryForPrompt =
-      prefetchedRagContext && prefetchedRagContext.length > 3500
-        ? Math.min(maxHistoryMessages || 16, 6)
-        : maxHistoryMessages || 16;
+      maxHistoryMessages === 0
+        ? 0
+        : prefetchedRagContext && prefetchedRagContext.length > 3500
+          ? Math.min(maxHistoryMessages ?? 16, 6)
+          : (maxHistoryMessages ?? 16);
+
+    // ── JCA-002: Continuidad Conversacional activa en JarvisService (JCAE-DIA-001) ──
+    const continuityResolution = this.continuityService
+      ? this.continuityService.resolveTurn(sessionId, userMessage)
+      : null;
 
     const {
       systemPrompt,
@@ -1807,6 +1821,16 @@ export class JarvisService {
             '3. Usá SOLO los datos del contexto web. PROHIBIDO inventar eventos planetarios, nombres de personas, o fechas que no estén en el texto extraído.',
           )
       : systemPrompt;
+
+    if (continuityResolution) {
+      if (continuityResolution.injectedPromptConstraints.length > 0) {
+        finalSystemPrompt += `\n\n${continuityResolution.injectedPromptConstraints.join('\n')}`;
+      }
+      if (continuityResolution.currentState.previousOutputs.length > 0) {
+        finalSystemPrompt +=
+          '\n\n[CONTINUIDAD DE DIÁLOGO]: La conversación ya está iniciada. NO vuelvas a saludar ("¡Hola!", "¡Hola Ignacio!") ni te presentes de nuevo; respondé directamente a la consulta.';
+      }
+    }
 
     // ── QICA: Procesamiento cognitivo cuántico-inspirado ──────────────────────
     // Saltear en mensajes triviales (saludos, confirmaciones) para no hacer queries innecesarias
@@ -1901,6 +1925,55 @@ export class JarvisService {
       response.content,
       provider,
     );
+
+    // JCA-002: Validación de contrato posgeneración en tareas especializadas (humor, traducción, acertijos)
+    if (
+      this.contractValidator &&
+      continuityResolution &&
+      ['TELL_JOKE', 'TRANSLATE', 'SOLVE_RIDDLE'].includes(
+        continuityResolution.currentState.activeTask,
+      ) &&
+      responseContent.trim().length > 0
+    ) {
+      const contractCheck = this.contractValidator.validate(
+        responseContent,
+        continuityResolution.currentState,
+        userMessage,
+      );
+      if (!contractCheck.isValid) {
+        this.logger.warn(
+          `[jca-002] Violación de contrato (${contractCheck.violationReason}) — regenerando 1 vez con directiva correctiva...`,
+        );
+        const retryDirective = `[CORRECCIÓN OBLIGATORIA DE CONTRATO]: ${contractCheck.violationReason || 'La respuesta anterior no cumplió el contrato de la tarea.'} Corregí y respondé sin repetir salidas previas.`;
+        try {
+          const retryContractRes = await provider.generate({
+            messages: [
+              {
+                role: 'system',
+                content: `${finalSystemPrompt}\n\n${retryDirective}`,
+              },
+              { role: 'user', content: userPrompt },
+            ],
+            ...(contractCheck.suggestedAction === 'REGENERATE_WITH_HIGH_TEMP'
+              ? { temperature: 0.7 }
+              : {}),
+            ...(targetModel ? { model: targetModel } : {}),
+          });
+          const candidate = this.formatProviderResponse(
+            retryContractRes.content,
+            provider,
+          );
+          if (candidate.trim().length > 0) {
+            response = retryContractRes;
+            responseContent = candidate;
+          }
+        } catch (contractRetryErr: any) {
+          this.logger.warn(
+            `[jca-002] Error en reintento de contrato: ${contractRetryErr?.message || contractRetryErr}`,
+          );
+        }
+      }
+    }
 
     // Safeguard: si el LLM devuelve una cadena vacía (por tokens consumidos en think, timeout o contradicción), reintentar sin RAG/directo
     if (!responseContent || responseContent.trim() === '') {
@@ -2107,7 +2180,7 @@ export class JarvisService {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
         ],
-        model: 'qwen3-8b-q4_k_m',
+        model: 'qwen3:8b',
         maxTokens: 1024,
       });
 
@@ -2312,7 +2385,11 @@ export class JarvisService {
       });
     }
 
-    await this.updateSessionSummaryIfNeeded(sessionId);
+    this.updateSessionSummaryIfNeeded(sessionId).catch((err) => {
+      this.logger.warn(
+        `[session:summary] error background: ${err?.message ?? err}`,
+      );
+    });
 
     this.memoryExtractor.extractAndSave(question, sessionId).catch((err) => {
       this.logger.warn(
@@ -2342,8 +2419,7 @@ export class JarvisService {
       .join('\n');
 
     try {
-      const provider = this.providers.get('ollama')!;
-      const response = await provider.generate({
+      const response = await this.inferenceGateway.generate({
         messages: [
           {
             role: 'system',

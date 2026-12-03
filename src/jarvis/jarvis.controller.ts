@@ -598,6 +598,18 @@ export class JarvisController {
   }
 
   @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
+  @Delete('history')
+  @ApiOperation({
+    summary: 'Eliminar historial de mensajes de una sesión',
+  })
+  async clearHistory(@Query('sessionId') sessionId: string) {
+    if (!sessionId) throw new BadRequestException('Se requiere sessionId');
+    await this.conversationRepo.deleteSession(sessionId);
+    return { success: true, sessionId };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
   @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
   @Get('disciplines')
   @ApiOperation({

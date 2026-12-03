@@ -156,7 +156,7 @@ export class JarvisPromptBuilderService {
         `Perfil del usuario: ${profileSummary || 'No hay datos de perfil disponibles.'}`,
         '',
         '⏰ FECHA Y HORA ACTUAL:',
-        `- Año actual: 2026`,
+        `- Año actual: ${new Date().getFullYear()}`,
         `- Fecha completa: ${dateStr}`,
         `- Hora: ${timeStr} hs`,
         '',
@@ -405,21 +405,25 @@ export class JarvisPromptBuilderService {
       contextParts.push(`### RESUMEN DE LA SESIÓN ANTERIOR\n${summary.summary}`);
     }
 
-    const recentMessages = await this.conversationRepo.getRecentMessages(
-      sessionId,
-      maxHistoryMessages || 16,
-    );
-    if (recentMessages.length > 1) {
-      const historyText = recentMessages
-        .slice(0, -1)
-        .map(
-          (m) => `${m.role === 'user' ? 'Usuario' : 'JarBees'}: ${m.content}`,
-        )
-        .join('\n\n');
-      contextParts.push(
-        `### HILO DE LA CONVERSACIÓN PREVIO (CONTEXTO Y MEMORIA DE DIÁLOGO)\n` +
-          `Utilizá el siguiente historial de mensajes anteriores para mantener la coherencia, recordar chistes, datos y responder con exactitud a preguntas de seguimiento:\n\n${historyText}`,
+    const effectiveHistoryLimit =
+      typeof maxHistoryMessages === 'number' ? maxHistoryMessages : 16;
+    if (effectiveHistoryLimit > 0) {
+      const recentMessages = await this.conversationRepo.getRecentMessages(
+        sessionId,
+        effectiveHistoryLimit,
       );
+      if (recentMessages.length > 1) {
+        const historyText = recentMessages
+          .slice(0, -1)
+          .map(
+            (m) => `${m.role === 'user' ? 'Usuario' : 'JarBees'}: ${m.content}`,
+          )
+          .join('\n\n');
+        contextParts.push(
+          `### HILO DE LA CONVERSACIÓN PREVIO (CONTEXTO Y MEMORIA DE DIÁLOGO)\n` +
+            `Utilizá el siguiente historial de mensajes anteriores para mantener la coherencia, recordar chistes, datos y responder con exactitud a preguntas de seguimiento (sin volver a saludar ni repetir "¡Hola!" porque la charla ya está en curso):\n\n${historyText}`,
+        );
+      }
     }
 
     const webInstruction =
@@ -436,8 +440,14 @@ export class JarvisPromptBuilderService {
       ? '\n\n💡 INSTRUCCIÓN DE CONSULTA PANORÁMICA: Brindá una respuesta panorámica, reflexiva, erudita y estructurada del campo del saber consultado, siguiendo las directrices del marco provisto arriba. Respondé con calidez y estilo JARVIS e invitá a elegir qué vertiente profundizar.'
       : '';
 
-    const languageReminder =
-      '\n\n⚠️ INSTRUCCIÓN OBLIGATORIA DE IDIOMA: Respondé 100% EN ESPAÑOL (es-AR). Aunque los fragmentos de la biblioteca o la web presentados arriba estén en inglés u otro idioma, DEBES TRADUCIR TODO Y RESPONDER EN ESPAÑOL. Está PROHIBIDO responder en inglés.';
+    const asksOtherLanguageTranslation =
+      isTranslatorMode ||
+      /\b(?:traduc(?:e|i|ir|ime)|translate)\b[\s\S]{0,40}\b(?:al ingles|al inglés|to english|en ingles|en inglés|al frances|al francés|al aleman|al alemán|al italiano|al portugues|al portugués)\b/i.test(
+        userMessage,
+      );
+    const languageReminder = asksOtherLanguageTranslation
+      ? ''
+      : '\n\n⚠️ INSTRUCCIÓN OBLIGATORIA DE IDIOMA: Respondé 100% EN ESPAÑOL (es-AR). Aunque los fragmentos de la biblioteca o la web presentados arriba estén en inglés u otro idioma, DEBES TRADUCIR TODO Y RESPONDER EN ESPAÑOL. Está PROHIBIDO responder en inglés.';
 
     const userPrompt =
       contextParts.length > 0

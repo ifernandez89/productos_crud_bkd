@@ -1,6 +1,10 @@
 import { getAvailableDisciplines } from '../shared/disciplines';
 import { JarvisService } from './jarvis.service';
 import { JarvisController } from './jarvis.controller';
+import { JarvisKnowledgeService } from './knowledge/jarvis-knowledge.service';
+import { JarvisPromptBuilderService } from './prompt/jarvis-prompt-builder.service';
+import { ConversationalContinuityService } from './dialogue/conversational-continuity.service';
+import { ResponseNoveltyGuardService } from './dialogue/response-novelty-guard.service';
 
 describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Routing', () => {
   const createMinimalJarvis = (overrides: Record<string, any> = {}) => {
@@ -224,5 +228,108 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
     expect(out.sessionId).toBe('generated-uuid-1234');
     expect(out.model).toBe('qwen2.5-coder:7b');
     expect(out.provider).toBe('llamacpp');
+  });
+
+  it('JCAE-RAG-002: sessionLastSources debe limpiarse al iniciar cada nuevo turno para no filtrar citas obsoletas', async () => {
+    const { service } = createMinimalJarvis();
+    (service as any).sessionLastSources.set('sess-stale', [
+      { id: 262, title: 'MINSAL', author: 'MINSAL', category: 'Plantas', page: 1, similarity: 0.9, snippet: '...' },
+    ]);
+    expect(service.getLastSourcesForSession('sess-stale').length).toBe(1);
+
+    const res = await service.queryDetailed('Escribí una función TypeScript simple', {
+      sessionId: 'sess-stale',
+      mode: 'coder',
+    });
+    expect(res.sources).toEqual([]);
+  });
+
+  it('JCAE-DIA-001: JarvisService debe invocar continuityService.resolveTurn() e inyectar directiva anti-saludo en turnos de seguimiento', async () => {
+    const novelty = new ResponseNoveltyGuardService();
+    const continuity = new ConversationalContinuityService(novelty);
+    continuity.recordAssistantOutput('sess-cont', 'Turno previo sobre hipertensión.');
+
+    const { service, mockProvider } = createMinimalJarvis();
+    (service as any).continuityService = continuity;
+
+    await (service as any).respondWithLLM(
+      '¿Y cuál tiene mayor riesgo?',
+      'sess-cont',
+      'gateway',
+      mockProvider,
+      [],
+      Date.now(),
+    );
+
+    const callArg = mockProvider.generate.mock.calls[0][0];
+    const sysMsg = callArg.messages.find((m: any) => m.role === 'system')?.content || '';
+    expect(sysMsg).toContain('[CONTINUIDAD DE DIÁLOGO]');
+    expect(sysMsg).toContain('NO vuelvas a saludar');
+  });
+
+  it('JCAE-CTX-001 & JCAE-PRM-001: PromptBuilder debe respetar maxHistoryMessages=0 y no prohibir inglés en modo traductor', async () => {
+    const mockConvRepo = {
+      getRecentMessages: jest.fn().mockResolvedValue([
+        { role: 'user', content: 'previo' },
+        { role: 'assistant', content: 'resp' },
+      ]),
+    };
+    const pb = new JarvisPromptBuilderService(
+      { getOrCreate: jest.fn().mockResolvedValue({ name: 'Ignacio', language: 'es-AR', timezone: 'America/Argentina/Buenos_Aires', country: 'Argentina', preferences: '{}' }) } as any,
+      { getIdentity: jest.fn().mockReturnValue({ name: 'JarBees', personality: { tone: 'cálido' }, language: 'es-AR', country: 'Argentina' }) } as any,
+      { getCapabilities: jest.fn().mockReturnValue({}) } as any,
+      { findRelevant: jest.fn().mockReturnValue([]) } as any,
+      { get: jest.fn().mockResolvedValue(null) } as any,
+      mockConvRepo as any,
+      {} as any,
+      { search: jest.fn().mockResolvedValue([]) } as any,
+      {} as any,
+      {} as any,
+      { extractRelevantContext: jest.fn().mockResolvedValue(null) } as any,
+      {} as any,
+      {} as any,
+      { formatContextForQuery: jest.fn().mockReturnValue(null) } as any,
+      { formatContextForQuery: jest.fn().mockReturnValue(null) } as any,
+    );
+
+    const resZero = await pb.buildJarvisContext('Hola', 'sess-zero', false, false, 0);
+    expect(mockConvRepo.getRecentMessages).not.toHaveBeenCalled();
+    expect(resZero.systemPrompt).toContain(`Año actual: ${new Date().getFullYear()}`);
+
+    const resTrad = await pb.buildJarvisContext(
+      'Traducí al inglés: Buenos días',
+      'sess-trad',
+      false,
+      false,
+      4,
+      'contexto',
+      true,
+      undefined,
+      'traductor',
+    );
+    expect(resTrad.userPrompt).not.toContain('Está PROHIBIDO responder en inglés');
+  });
+
+  it('JCAE-KNOW-001: extractHerbariumSafetyContext debe incluir nombres científicos verificados en la lista de precaución (Escoba Dura y Ambay)', async () => {
+    const knowledge = new JarvisKnowledgeService();
+    knowledge.syncHerbariumFromSource(false);
+    const ctx = await knowledge.extractRelevantContext(
+      '¿Qué plantas del herbario NO debo usar si tengo hipertensión?',
+    );
+    expect(ctx).not.toBeNull();
+    expect(ctx).toContain('**Escoba Dura** (*Sida rhombifolia*)');
+    expect(ctx).toContain('**Ambay** (*Cecropia');
+    expect(ctx).toContain('**Solupe** (*Ephedra ochreata');
+    expect(ctx).not.toContain('Abichadura');
+  });
+
+  it('JCAE-API-001: JarvisController.clearHistory() debe invocar conversationRepo.deleteSession()', async () => {
+    const mockConvRepo = { deleteSession: jest.fn().mockResolvedValue(undefined) };
+    const ctrl = Object.create(JarvisController.prototype);
+    (ctrl as any).conversationRepo = mockConvRepo;
+
+    const out = await ctrl.clearHistory('sess-del-1');
+    expect(mockConvRepo.deleteSession).toHaveBeenCalledWith('sess-del-1');
+    expect(out).toEqual({ success: true, sessionId: 'sess-del-1' });
   });
 });

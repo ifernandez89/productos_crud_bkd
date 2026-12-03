@@ -1056,6 +1056,14 @@ export class JarvisKnowledgeService implements OnModuleInit {
       if (typeof item[field] === 'string') raw.push(item[field]);
     }
 
+    const genericBroadTargets = new Set([
+      'plantas',
+      'animales',
+      'humanos',
+      'personas',
+      'general',
+    ]);
+
     for (const field of [
       'acciones',
       'afecciones',
@@ -1069,10 +1077,20 @@ export class JarvisKnowledgeService implements OnModuleInit {
       'accionTerapeutica',
       'propiedad',
     ]) {
+      const pushFiltered = (v: unknown) => {
+        if (typeof v !== 'string') return;
+        if (
+          field === 'aplicacion' &&
+          genericBroadTargets.has(this.normalizeText(v))
+        ) {
+          return;
+        }
+        raw.push(v);
+      };
       if (Array.isArray(item[field])) {
-        item[field].forEach((v: any) => typeof v === 'string' && raw.push(v));
-      } else if (typeof item[field] === 'string') {
-        raw.push(item[field]);
+        item[field].forEach(pushFiltered);
+      } else {
+        pushFiltered(item[field]);
       }
     }
 
@@ -1232,10 +1250,18 @@ export class JarvisKnowledgeService implements OnModuleInit {
       const meta = RISK_GROUPS_BY_ID[groupId];
       if (!meta) continue;
 
-      const prohibidas: Array<{ nombre: string; motivo?: string; via?: string }> =
-        [];
-      const precaucion: Array<{ nombre: string; motivo?: string; via?: string }> =
-        [];
+      const prohibidas: Array<{
+        nombre: string;
+        nombreCientifico?: string;
+        motivo?: string;
+        via?: string;
+      }> = [];
+      const precaucion: Array<{
+        nombre: string;
+        nombreCientifico?: string;
+        motivo?: string;
+        via?: string;
+      }> = [];
 
       for (const p of plantas) {
         const evitarEn: HerbariumRestriction[] = Array.isArray(p.evitarEn)
@@ -1245,6 +1271,7 @@ export class JarvisKnowledgeService implements OnModuleInit {
         if (!match) continue;
         const entry = {
           nombre: p.nombre,
+          nombreCientifico: p.nombreCientifico || undefined,
           motivo: match.motivo,
           via: match.via ? VIA_LABELS[match.via] : undefined,
         };
@@ -1259,9 +1286,10 @@ export class JarvisKnowledgeService implements OnModuleInit {
 
       if (prohibidas.length > 0) {
         const formatted = prohibidas.map((x) => {
+          const sciTag = x.nombreCientifico ? ` (*${x.nombreCientifico}*)` : '';
           const viaTag = x.via ? ` [${x.via}]` : '';
           const reason = x.motivo ? `: ${x.motivo}` : '';
-          return `  - **${x.nombre}**${viaTag}${reason}`;
+          return `  - **${x.nombre}**${sciTag}${viaTag}${reason}`;
         });
         groupLines.push(
           `🚫 **NO USAR · Contraindicación estricta (${prohibidas.length})**:`,
@@ -1271,7 +1299,11 @@ export class JarvisKnowledgeService implements OnModuleInit {
           groupLines.push(
             `  - ...y ${formatted.length - 35} más: ${prohibidas
               .slice(35)
-              .map((x) => x.nombre)
+              .map((x) =>
+                x.nombreCientifico
+                  ? `${x.nombre} (*${x.nombreCientifico}*)`
+                  : x.nombre,
+              )
               .join(', ')}`,
           );
         }
@@ -1282,15 +1314,22 @@ export class JarvisKnowledgeService implements OnModuleInit {
           groupLines.push(
             `⚠️ **PRECAUCIÓN · Evitar dosis concentradas o sin supervisión (${precaucion.length})**:`,
             ...precaucion.map((x) => {
+              const sciTag = x.nombreCientifico
+                ? ` (*${x.nombreCientifico}*)`
+                : '';
               const viaTag = x.via ? ` [${x.via}]` : '';
               const reason = x.motivo ? `: ${x.motivo}` : '';
-              return `  - **${x.nombre}**${viaTag}${reason}`;
+              return `  - **${x.nombre}**${sciTag}${viaTag}${reason}`;
             }),
           );
         } else {
           groupLines.push(
             `⚠️ **PRECAUCIÓN · Evitar dosis concentradas o sin supervisión (${precaucion.length})**: ${precaucion
-              .map((x) => x.nombre)
+              .map((x) =>
+                x.nombreCientifico
+                  ? `${x.nombre} (*${x.nombreCientifico}*)`
+                  : x.nombre,
+              )
               .join(', ')}.`,
           );
         }
