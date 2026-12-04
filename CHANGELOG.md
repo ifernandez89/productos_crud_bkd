@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-003 — Presupuesto de salida y selección de especialista (2026-12-04)
+
+- Comparados Qwen3 8B y Coder 7B en ocho consultas sintéticas con tres condiciones de salida. En Qwen3, pedir el resultado primero redujo de 785 a 340 ms la mediana, con cero cortes y fallos semánticos que requieren validación adicional. Aplicar solo el límite de 64 tokens produjo cinco cortes en Qwen3 y dos en Coder.
+- [Informe y banco reproducible](docs/JCAE-003-RESPONSE-QUALITY.md).
+
 ### JCAE-003 — Medición inicial de inferencia y cambios de modelo (2026-12-04)
 
 - Agregado un comparativo SSE de llama.cpp con Qwen3 8B residente y Router Mode de una plaza. Mediana al primer token de 69 ms en residente, 79 ms con Router Mode caliente y 7,85 s al volver desde Coder 7B.
