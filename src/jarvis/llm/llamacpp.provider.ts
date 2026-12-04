@@ -222,20 +222,39 @@ export class LlamaCppProvider implements ILLMProvider {
     });
 
     try {
-      const responsePromise = axios.post(
-        `${this.baseURL}/v1/chat/completions`,
-        payload,
-        {
+      const executePost = () =>
+        axios.post(`${this.baseURL}/v1/chat/completions`, payload, {
           headers: {
             'Content-Type': 'application/json',
             Connection: 'close',
           },
           timeout: generationTimeoutMs,
           signal: internalAbort.signal,
-        },
-      );
+        });
 
-      const response = await responsePromise;
+      let response: any;
+      try {
+        response = await executePost();
+      } catch (firstErr: any) {
+        const status = firstErr?.response?.status;
+        const code = firstErr?.code;
+        const msgLower = String(firstErr?.message || '').toLowerCase();
+        const isTransientModelSwapError =
+          !options.abortSignal?.aborted &&
+          !timedOutPhase &&
+          (status === 503 ||
+            code === 'ECONNRESET' ||
+            msgLower.includes('loading model') ||
+            msgLower.includes('socket hang up'));
+        if (!isTransientModelSwapError) {
+          throw firstErr;
+        }
+        this.logger.warn(
+          `[llamacpp] Error transitorio en Router Mode (${status || code || firstErr.message}) cargando ${targetModel} — reintentando en 2500ms...`,
+        );
+        await new Promise((r) => setTimeout(r, 2500));
+        response = await executePost();
+      }
       if (connectTimer) clearTimeout(connectTimer);
 
       const choice = response.data?.choices?.[0];

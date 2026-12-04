@@ -7,6 +7,9 @@ import { ConversationalContinuityService } from './dialogue/conversational-conti
 import { ResponseNoveltyGuardService } from './dialogue/response-novelty-guard.service';
 import { MathCapability } from './capabilities/math.capability';
 import { UncertaintyEngineService } from './cognitive/uncertainty-engine.service';
+import { DisciplinesCatalogService } from './knowledge/disciplines-catalog.service';
+import { ContextSelectorService } from './context/context-selector.service';
+import { MemoryRepository } from './repositories/memory.repository';
 
 describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Routing', () => {
   const createMinimalJarvis = (overrides: Record<string, any> = {}) => {
@@ -471,5 +474,68 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
     );
     expect(libraryReport.uncertaintyWarningDirectives).toContain('PROHIBIDO usar jerga interna');
     expect(libraryReport.unknowns.join(' ')).not.toContain('RAG');
+  });
+
+  it('JCAE2-INT-005: DisciplinesCatalog NO debe secuestrar preguntas factuales puntuales ("Premio Nobel de Física 2039") como panorámicas', () => {
+    const catalog = new DisciplinesCatalogService();
+    expect(
+      catalog.isDisciplinePanoramicQuery(
+        '¿Quién ganó el Premio Nobel de Física del año 2039?',
+      ),
+    ).toBe(false);
+    expect(
+      catalog.isDisciplinePanoramicQuery('Hablame sobre la física'),
+    ).toBe(true);
+  });
+
+  it('JCAE2-MEM-005: ContextSelector debe autorizar memory en consultas cross-session y MemoryRepository priorizar coincidencias + recencia', async () => {
+    const selector = new ContextSelectorService();
+    const plan = selector.evaluate({
+      userMessage: '¿Recordás cómo se llama mi laboratorio de pruebas de red?',
+      classifiedIntent: 'LOCAL',
+      intentConfidence: 'high',
+    });
+    expect(plan.sources.memory).toBe('REQUESTED');
+
+    const older = {
+      id: 1,
+      content: 'El límite de latencia del proyecto Vela-88 es de 500 ms.',
+      category: 'fact',
+      importance: 9,
+      createdAt: new Date('2026-12-01T10:00:00Z'),
+      lastAccessed: new Date('2026-12-01T10:00:00Z'),
+    };
+    const newer = {
+      id: 2,
+      content: 'El límite de latencia del proyecto Vela-88 cambió ahora a 250 ms.',
+      category: 'fact',
+      importance: 9,
+      createdAt: new Date('2026-12-03T10:00:00Z'),
+      lastAccessed: new Date('2026-12-03T10:00:00Z'),
+    };
+    const repo = new MemoryRepository({
+      memory: { findMany: jest.fn().mockResolvedValue([older, newer]) },
+    } as any);
+    const ranked = await repo.search(
+      '¿Cuál es el límite de latencia vigente para Vela-88?',
+      2,
+    );
+    expect(ranked[0].id).toBe(2);
+    expect(ranked[0].content).toContain('250 ms');
+  });
+
+  it('JCAE2-TOOL-005: MathCapability NO debe secuestrar cadenas con guiones ("regla 3-2-1", "2026-12-03") como resta aritmética', () => {
+    expect(
+      MathCapability.isMathExpression(
+        'Armá un plan breve aplicando la regla de respaldos 3-2-1 para una base de datos crítica de 500 MB.',
+      ),
+    ).toBe(false);
+    expect(
+      MathCapability.isMathExpression('Revisá el log de la fecha 2026-12-03.'),
+    ).toBe(false);
+    expect(
+      MathCapability.isMathExpression('Cuánto es (250 * 14) - 500?'),
+    ).toBe(true);
+    expect(MathCapability.isMathExpression('100 - 45')).toBe(true);
   });
 });

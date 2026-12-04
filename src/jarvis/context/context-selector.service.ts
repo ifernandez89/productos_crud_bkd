@@ -418,7 +418,7 @@ export class ContextSelectorService {
 
   private isExplicitMemoryRequest(n: string): boolean {
     return (
-      /(?:quien\s+soy|que\s+sabes\s+(?:sobre|de)\s+mi|mi\s+lenguaje\s+favorito|te\s+acordas\s+de\s+mi|como\s+me\s+llamo|mis\s+proyectos\s+personales)/i.test(
+      /(?:quien\s+soy|que\s+sabes\s+(?:sobre|de)\s+mi|mi\s+lenguaje\s+favorito|te\s+acordas\s+de\s+mi|como\s+me\s+llamo|mis\s+proyectos\s+personales|(?:recordas|te\s+acordas|acordas)\s+(?:como|que|cual|donde|quien|el|la|lo|mi|mis)|como\s+se\s+llama\s+mi\b|en\s+esta\s+nueva\s+sesion|que\s+te\s+(?:mencione|dije|pedi\s+recordar)|acordamos\s+para\b)/i.test(
         n,
       ) || this.isAutobiographicalMemoryRequest(n)
     );

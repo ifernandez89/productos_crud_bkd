@@ -126,6 +126,61 @@ export class DocumentRepository {
   }
 
   /**
+   * JCAE2-RAG-004: Búsqueda ligera por título en documentos 'ready' de PostgreSQL
+   * (sin cargar `content`) para descubrir obras recién ingestadas que no figuren en library-index.json.
+   */
+  async findReadyDocumentIdsByTitleKeywords(
+    query: string,
+    limit = 6,
+  ): Promise<number[]> {
+    const stopwords = new Set([
+      'segun', 'sobre', 'entre', 'nuestros', 'nuestra', 'biblioteca', 'documentos',
+      'documento', 'libro', 'libros', 'cual', 'como', 'donde', 'quien', 'cuando',
+      'revisa', 'consulta', 'busca', 'existe', 'respecto', 'valor', 'vigente',
+      'verificado', 'contradiccion', 'resumi', 'informacion', 'datos', 'para',
+      'esta', 'este', 'estos', 'estas', 'tiene', 'tienen', 'sobre', 'hacia',
+    ]);
+    const clean = query
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[¿?¡!.,;:()"]/g, ' ');
+    const tokens = [...new Set(clean.split(/\s+/).filter((t) => t.length >= 4 && !stopwords.has(t)))];
+    if (tokens.length === 0) return [];
+
+    const candidates = await this.prisma.document.findMany({
+      where: {
+        status: 'ready',
+        OR: tokens.map((tok) => ({
+          title: { contains: tok, mode: 'insensitive' as const },
+        })),
+      },
+      select: { id: true, title: true },
+      take: 30,
+    });
+
+    const scored = candidates
+      .map((doc) => {
+        const normTitle = doc.title
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        const matches = tokens.filter((t) => normTitle.includes(t)).length;
+        return { id: doc.id, matches };
+      })
+      .filter((x) => x.matches >= 1)
+      .sort((a, b) => b.matches - a.matches);
+
+    // Exigir al menos 2 tokens coincidentes si hay un match de 2+, o 1 si es término muy específico (>= 6 chars / con guion)
+    const maxMatches = scored[0]?.matches ?? 0;
+    const minRequired = maxMatches >= 2 ? 2 : 1;
+    return scored
+      .filter((x) => x.matches >= minRequired)
+      .slice(0, limit)
+      .map((x) => x.id);
+  }
+
+  /**
    * Busca un documento por coincidencia exacta de título (case-insensitive).
    * Útil para comprobar existencia precisa al cargar/buscar documentos del índice.
    */

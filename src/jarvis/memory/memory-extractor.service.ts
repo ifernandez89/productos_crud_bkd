@@ -80,11 +80,12 @@ export class MemoryExtractorService {
       importance: 6,
       extract: (m) => `Al usuario le interesa/apasiona ${m[1]}`,
     },
-    // Comandos explícitos de memoria
+    // Comandos explícitos de memoria (incluye tildes/variantes y actualizaciones entre sesiones)
     {
-      regex: /^(?:recordá|guarda|anotá|memoriza)\s+que\s+(.+)/i,
+      regex:
+        /^(?:record[aá]|guard[aá](?:\s+en\s+(?:tu\s+)?memoria)?|anot[aá]|memoriz[aá]|actualiz[aá]\s+(?:tu\s+)?memoria)(?:\s+para\s+esta\s+sesi[oó]n)?(?:\s+que\s+|:\s*)(.+)/i,
       category: 'fact',
-      importance: 8,
+      importance: 9,
       extract: (m) => m[1].trim(),
     },
   ];

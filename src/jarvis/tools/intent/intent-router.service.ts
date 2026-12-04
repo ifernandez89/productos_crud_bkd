@@ -278,8 +278,9 @@ export class IntentRouterService {
     const timePattern =
       /(hoy|ayer|esta semana|anoche|reciente|ultimo partido|ultimo juego|en el partido|proximo|siguiente|cuando juega|cuando es el)/i;
     if (
-      sportsPattern.test(n) ||
-      (timePattern.test(n) && /(seleccion|argentina|equipo|futbol)/i.test(n))
+      (sportsPattern.test(n) ||
+        (timePattern.test(n) && /(seleccion|argentina|equipo|futbol)/i.test(n))) &&
+      !/(premio\s+nobel|oscar|grammy|pulitzer|loteria|elecciones)/i.test(n)
     ) {
       const sportsQuery = this.extractSportsQuery(message);
       // Si hay señal temporal O menciona equipos → alta confianza
@@ -358,7 +359,7 @@ export class IntentRouterService {
       return { intent: 'TOOL', confidence: 'high', reason: 'economy tool' };
     }
     if (
-      /(\d+\s*[\+\-\*\/\^]\s*\d|raiz cuadrada|logaritmo|calcula |integral |derivada )/i.test(
+      /(\d+\s*[\+\*\/\^]\s*\d|\d+\s+-\s+\d|raiz cuadrada|logaritmo|calcula |integral |derivada )/i.test(
         n,
       )
     ) {
@@ -380,12 +381,14 @@ export class IntentRouterService {
     if (/(feriado|asueto|dia no laborable)/i.test(n)) {
       return { intent: 'TOOL', confidence: 'high', reason: 'holiday tool' };
     }
-    // Hora y Fecha: solo si NO es contexto deportivo
+    // Hora y Fecha: solo si NO es contexto deportivo ni acertijo/problema matemático ("¿En qué hora el frasco...?")
     if (
-      /(que hora|hora actual|hora en|zona horaria|que dia|qué día|dia es hoy|día es hoy|que fecha|qué fecha|fecha actual|fecha de hoy|dia actual|en que dia|en qué día|en que fecha|en qué fecha|cual es la fecha|cuál es la fecha|sabes que dia|sabes qué día|sabes que fecha|sabes qué fecha|no me dijiste la fecha|dime la fecha|decime la fecha)/i.test(
+      /(?:(?<!\ben\s)que hora|hora actual|hora en|zona horaria|que dia|qué día|dia es hoy|día es hoy|que fecha|qué fecha|fecha actual|fecha de hoy|dia actual|en que dia|en qué día|en que fecha|en qué fecha|cual es la fecha|cuál es la fecha|sabes que dia|sabes qué día|sabes que fecha|sabes qué fecha|no me dijiste la fecha|dime la fecha|decime la fecha)/i.test(
         n,
       ) &&
-      !/(partido|juego|match)/i.test(n)
+      !/(partido|juego|match|bacterias|duplica|frasco|tarda|mitad|estaba|llena)/i.test(
+        n,
+      )
     ) {
       return { intent: 'TOOL', confidence: 'high', reason: 'time_date tool' };
     }

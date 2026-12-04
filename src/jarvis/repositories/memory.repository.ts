@@ -61,24 +61,52 @@ export class MemoryRepository {
   }
 
   async search(query: string, limit = 5): Promise<Memory[]> {
-    const terms = query
+    const stopwords = new Set([
+      'que', 'como', 'para', 'esta', 'este', 'estas', 'estos', 'una', 'uno',
+      'unos', 'unas', 'con', 'del', 'las', 'los', 'por', 'sin', 'sobre',
+      'llama', 'recordas', 'acordas', 'nueva', 'sesion', 'cual', 'donde',
+      'quien', 'cuando', 'acordamos', 'mencione', 'dije', 'vigente', 'actual',
+      'favorita', 'favorito', 'herramienta', 'proyecto',
+    ]);
+    const clean = query
       .toLowerCase()
-      .split(/\s+/)
-      .filter((t) => t.length >= 3);
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[¿?¡!.,;:()"']/g, ' ');
+    const rawTerms = clean.split(/\s+/).filter((t) => t.length >= 3);
+    const filteredTerms = rawTerms.filter((t) => !stopwords.has(t));
+    const terms = filteredTerms.length > 0 ? filteredTerms : rawTerms;
 
     if (terms.length === 0) return this.getTopImportant(limit);
 
-    // SQLite doesn't support mode: 'insensitive' for contains
-    // Since we already convert query to lowercase, this provides case-insensitive search
-    return this.prisma.memory.findMany({
+    // Traer candidatos amplios y rankear por cantidad de términos coincidentes + recencia (JCAE2-MEM-005)
+    const candidates = await this.prisma.memory.findMany({
       where: {
         OR: terms.map((term) => ({
           content: { contains: term, mode: 'insensitive' as const },
         })),
       },
-      orderBy: [{ importance: 'desc' }, { lastAccessed: 'desc' }],
-      take: limit,
+      orderBy: [{ createdAt: 'desc' }, { importance: 'desc' }],
+      take: Math.max(limit * 6, 30),
     });
+
+    const scored = candidates.map((m) => {
+      const normContent = m.content
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const matches = terms.filter((t) => normContent.includes(t)).length;
+      return { memory: m, matches };
+    });
+
+    scored.sort((a, b) => {
+      if (b.matches !== a.matches) return b.matches - a.matches;
+      const timeDiff = b.memory.createdAt.getTime() - a.memory.createdAt.getTime();
+      if (timeDiff !== 0) return timeDiff;
+      return b.memory.importance - a.memory.importance;
+    });
+
+    return scored.slice(0, limit).map((s) => s.memory);
   }
 
   async delete(id: number): Promise<void> {

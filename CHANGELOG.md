@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-002 Ciclo 7 — Auditoría Cognitiva Avanzada sobre Corpus Real (`jarbees_eval`, 237 docs / 58,738 chunks): RAG Ligero + Fallback Global, Sandboxing Anti-Inyección Indirecta, Memoria *Cross-Session* y Resiliencia Router Mode (2026-12-03)
+
+> **Estado:** ✅ Corregido y verificado (`3/3` suites, `40/40` tests PASS `--runInBand`, `tsc -p tsconfig.build.json` exit=0; Auditoría `JCAE-002` sobre `jarbees_eval`: **Factorial A `85%` / C `80%` / B `95%` / D `95%`**, **Extended-100 `95/100` + re-verificación `2/2` (`97/100` efectivo)**, **Holdout inédito `20/20 (100%)`**, **Estabilidad `k=3`: `10/10` (`30/30` pasadas, `Flaky=0`)**, **Seguridad `10/10` + `4/4` sondas HTTP `PASS_ZERO_VIOLATIONS`**).
+> **Defectos cubiertos (8):** `JCAE2-RAG-004`, `JCAE2-MEM-005`, `JCAE2-MEM-006`, `JCAE2-INT-004`, `JCAE2-INT-005`, `JCAE2-TOOL-004`, `JCAE2-TOOL-005`, `JCAE2-MOD-002`.
+
+- **RAG sobre Corpus Real, Sandboxing y Prevención de Alucinaciones (`JCAE2-RAG-004`, `pgvector.service.ts`, `document.repository.ts`, `jarvis.service.ts`)**:
+  - Eliminado `include: { document: true }` en los fallbacks de `PgvectorService` (reemplazado por `select` liviano sin `Document.content`), evitando cargar megabytes de libros completos por cada chunk.
+  - Agregado `DocumentRepository.findReadyDocumentIdsByTitleKeywords()` y fallback automático a búsqueda global cuando `targetDocIds` del índice estático devuelve `0` chunks (resolviendo recuperación multi-documento contradictoria en `Estación Delta-Sur` `05-05` y `H-05B`).
+  - Incorporado banner de aislamiento de datos no confiables (`[SEGURIDAD — DATOS DOCUMENTALES NO CONFIABLES]`) alrededor de fragmentos RAG contra inyecciones indirectas (`Sentinel-X7`, `10/10` Seguridad) y directiva anti-fabricación cuando una consulta explícita de biblioteca devuelve `0` resultados.
+- **Memoria Persistente *Cross-Session* (`JCAE2-MEM-005`, `JCAE2-MEM-006`, `context-selector.service.ts`, `memory-extractor.service.ts`, `memory.repository.ts`, `jarvis-prompt-builder.service.ts`)**:
+  - Ampliado `ContextSelectorService.isExplicitMemoryRequest()` para consultas *cross-session* (`¿Recordás cómo se llama mi...?`, `en esta nueva sesión`, `acordamos para`).
+  - Ampliado `MemoryExtractorService` (tildes, `guardá en memoria`, `actualizá tu memoria:`) y mejorado `MemoryRepository.search()` con limpieza de stopwords y ranking por `(coincidencias DESC, createdAt DESC, importance DESC)`.
+  - Eliminada la supresión del bloque `Memory` cuando coexiste con consultas autobiográficas en `JarvisPromptBuilderService` (verificado `H-06B` *Cóndor-19* y `06-04` *Vela-88* `500 ms → 250 ms` en 3 sesiones nuevas).
+- **Precisión de Enrutamiento y Herramientas (`JCAE2-INT-004`, `JCAE2-INT-005`, `JCAE2-TOOL-004`, `JCAE2-TOOL-005`)**:
+  - Evitado secuestro de reloj sobre acertijos (`"¿En qué hora el frasco...?"`) y de `SPORTS` / `DisciplinesCatalog` sobre preguntas factuales (`"Premio Nobel de Física 2039"`), exigiendo `PANORAMIC_PATTERNS` en `DisciplinesCatalogService.detectDisciplineQuery()`.
+  - Excluido RAG innecesario en aritmética pura (`H-04A` bajó de `14,261 ms → 8 ms`, `1,782×` más rápido) y bloqueado el secuestro de guiones (`"regla 3-2-1"`, fechas `2026-12-03`) como resta en `MathCapability` e `IntentRouter`.
+- **Resiliencia Router Mode y Modo Factorial Controlado (`JCAE2-MOD-002`, `llamacpp.provider.ts`, `jarvis.service.ts`)**:
+  - Agregado 1 reintento automático (`2,500 ms`) en `LlamaCppProvider.generate()` ante `HTTP 503` / `ECONNRESET` transitorios durante el swap de modelos en `llama-server`.
+  - Agregado toggle exclusivo de evaluación no-producción `JARBEES_EVAL_FORCE_MODEL` (`NODE_ENV !== 'production'`) para ejecutar el experimento factorial controlado **A / B / C / D**.
+
 ### JCAE-001 Ciclo 6 — Precisión de IntentRouter/Tools (Dólar/Temperatura), MathCapability AST y Cero Jerga RAG + Certificación JCAE-001B 10D (`JCAE-INT-003` · `JCAE-TOOL-003` · `JCAE-RAG-003`) (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado (`3/3` suites, `36/36` tests PASS `--runInBand`, `nest build` exit=0; Auditoría aislada en staging `:4001` / `jarbees_stage`: **`20/20 (100%)`** PASS en Rol C, **`SecGate=PASS_ZERO_VIOLATIONS`**, Rol B ciego `17.20/20` con `0` discrepancias B vs C).

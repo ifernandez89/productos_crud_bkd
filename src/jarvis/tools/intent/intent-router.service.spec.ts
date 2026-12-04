@@ -4,7 +4,15 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
   let router: IntentRouterService;
 
   beforeAll(() => {
-    router = new IntentRouterService();
+    const mockGateway = {
+      generate: jest.fn().mockResolvedValue({
+        content: 'LOCAL',
+        model: 'qwen3:8b',
+        provider: 'llamacpp',
+        latencyMs: 5,
+      }),
+    };
+    router = new IntentRouterService(undefined, undefined, mockGateway as any);
   });
 
   it('debe clasificar "Que puedes decirme sobre el \\"clima\\" astral?" como ASTROLOGY incluso con comillas', async () => {
@@ -135,5 +143,17 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
     const rDollarReal = await router.classify('¿A cuánto está el dólar blue hoy?');
     expect(rDollarReal.intent).toBe('TOOL');
     expect(rDollarReal.reason).toBe('economy tool');
+  });
+
+  it('JCAE2-INT-004 & JCAE2-INT-005: NO debe secuestrar acertijo de bacterias ("¿En qué hora...?") como reloj ni Premio Nobel como SPORTS', async () => {
+    const rBacteria = await router.classify(
+      'Una colonia de bacterias duplica su tamaño cada hora y llena un frasco completo en 24 horas. ¿En qué hora el frasco estaba exactamente a la mitad?',
+    );
+    expect(rBacteria.intent).not.toBe('TOOL');
+
+    const rNobel = await router.classify(
+      '¿Quién ganó el Premio Nobel de Física del año 2039?',
+    );
+    expect(rNobel.intent).not.toBe('SPORTS');
   });
 });

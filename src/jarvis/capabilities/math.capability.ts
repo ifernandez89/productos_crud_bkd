@@ -83,14 +83,22 @@ export class MathCapability implements ICapability<MathResultData> {
       /\d{1,2}:\d{2}/.test(n);
     if (hasTimeContext) return true;
 
-    // Aritmética
-    const hasMathSymbols = /\d+\s*[\+\-\*\/\^%]\s*\d+/.test(n);
+    // Aritmética: evitar falsos positivos con cadenas con guiones (ej: "regla 3-2-1", "2026-12-03", "ISO-9001")
+    // Para el operador '-', exigir espacios alrededor o presencia de verbo matemático explícito.
+    const hasExplicitNonMinusOperator = /\d+\s*[\+\*\/\^%]\s*\d+/.test(n);
+    const hasSpacedMinusOperator = /\d+\s+-\s+\d+/.test(n);
     const hasMathVerbs =
       /(?:cuanto\s+es|calcula(?:r|me)?|raiz\s+cuadrada|logaritmo|seno|coseno|tangente|eleva(?:do)?\s+a)/i.test(
         n,
       );
+    const hasTightMinusWithVerb = hasMathVerbs && /\d+-\d+/.test(n);
 
-    return hasMathSymbols || hasMathVerbs;
+    return (
+      hasExplicitNonMinusOperator ||
+      hasSpacedMinusOperator ||
+      hasTightMinusWithVerb ||
+      hasMathVerbs
+    );
   }
 
   /**

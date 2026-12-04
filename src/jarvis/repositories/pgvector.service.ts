@@ -164,7 +164,26 @@ export class PgvectorService {
 
     const chunks = await this.prisma.chunk.findMany({
       where: { document: { status: 'ready' } },
-      include: { document: true },
+      select: {
+        id: true,
+        documentId: true,
+        content: true,
+        metadata: true,
+        embeddingId: true,
+        document: {
+          select: {
+            sourceId: true,
+            title: true,
+            category: true,
+            source: true,
+            status: true,
+            timesUsed: true,
+            lastUsed: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+      },
       take: 300,
       orderBy: { id: 'desc' },
     });
@@ -185,7 +204,7 @@ export class PgvectorService {
               embeddingId: c.embeddingId,
               sourceId: c.document.sourceId,
               title: c.document.title,
-              contentDoc: c.document.content,
+              contentDoc: null,
               category: c.document.category,
               source: c.document.source,
               status: c.document.status,
@@ -253,7 +272,26 @@ export class PgvectorService {
         documentId: { in: documentIds },
         document: { status: 'ready' },
       },
-      include: { document: true },
+      select: {
+        id: true,
+        documentId: true,
+        content: true,
+        metadata: true,
+        embeddingId: true,
+        document: {
+          select: {
+            sourceId: true,
+            title: true,
+            category: true,
+            source: true,
+            status: true,
+            timesUsed: true,
+            lastUsed: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        },
+      },
     });
 
     const scored: VectorSearchResultRow[] = [];
@@ -272,7 +310,7 @@ export class PgvectorService {
               embeddingId: c.embeddingId,
               sourceId: c.document.sourceId,
               title: c.document.title,
-              contentDoc: c.document.content,
+              contentDoc: null,
               category: c.document.category,
               source: c.document.source,
               status: c.document.status,

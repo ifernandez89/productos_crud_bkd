@@ -248,10 +248,10 @@ export class JarvisPromptBuilderService {
           if (!existingIds.has(fm.id)) memories.push(fm);
         }
       }
-      if (memories.length > 0 && !isAutobiographicalMemoryQuery) {
+      if (memories.length > 0) {
         usedMemory = true;
         contextParts.push(
-          `### MEMORIA PERSISTENTE DEL USUARIO\n${memories.map((m) => m.content).join('\n')}`,
+          `### MEMORIA PERSISTENTE DEL USUARIO (HECHOS VIGENTES ORDENADOS POR RELEVANCIA Y RECENCIA)\n${memories.map((m) => m.content).join('\n')}`,
         );
       }
 

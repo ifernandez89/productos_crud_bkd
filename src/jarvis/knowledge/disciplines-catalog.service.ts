@@ -495,9 +495,16 @@ export class DisciplinesCatalogService {
     if (!query || typeof query !== 'string') return null;
     const qNorm = this.normalize(query);
 
-    // 1. Descartar si el usuario apunta a un documento o consulta técnica puntual
+    // 1. Descartar si el usuario apunta a un documento, consulta técnica o factual puntual (JCAE2-INT-005)
     for (const marker of this.NON_PANORAMIC_MARKERS) {
       if (marker.test(qNorm)) return null;
+    }
+    if (
+      /\b(?:premio\s+nobel|quien\s+gano|en\s+que\s+ano|ano\s+\d{4}|diferencia\s+entre|ejemplo\s+de|cuanto\s+(?:es|cuesta|tarda))\b/i.test(
+        qNorm,
+      )
+    ) {
+      return null;
     }
 
     // Limpiar puntuación repetida (... , ? ¿ ! ¡ - ; :)
@@ -505,6 +512,14 @@ export class DisciplinesCatalogService {
       .replace(/[^\w\s]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+
+    // Exigir intención panorámica explícita o consulta ultrabreve de disciplina (<= 3 palabras)
+    const wordCount = qClean.split(/\s+/).filter(Boolean).length;
+    const hasPanoramicIntent =
+      wordCount <= 3 || this.PANORAMIC_PATTERNS.some((p) => p.test(qNorm));
+    if (!hasPanoramicIntent) {
+      return null;
+    }
 
     // 2. Comprobar si menciona una disciplina catalogada
     for (const discipline of Object.values(this.DISCIPLINES)) {
