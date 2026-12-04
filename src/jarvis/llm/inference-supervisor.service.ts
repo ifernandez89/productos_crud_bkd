@@ -43,6 +43,7 @@ export interface SupervisorState {
 const MAX_RESTARTS = 3;
 const CIRCUIT_BREAKER_WINDOW_MS = 5 * 60 * 1000; // 5 minutos
 const READY_POLL_INTERVAL_MS = 500;
+const SERVER_STARTUP_TIMEOUT_MS = 60_000;
 
 /**
  * Supervisor de procesos de inferencia local.
@@ -324,7 +325,7 @@ export class InferenceSupervisorService
     });
 
     try {
-      await this.waitUntilReady(25000, proc);
+      await this.waitUntilReady(SERVER_STARTUP_TIMEOUT_MS, proc);
       this.status = InferenceServerStatus.RUNNING;
       this.lastStarted = new Date();
       this.logger.log(

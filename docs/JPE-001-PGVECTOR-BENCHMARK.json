@@ -1,0 +1,226 @@
+{
+  "db": "jarbees_jpe001_20261204",
+  "native": {
+    "config": {
+      "extversion": "0.8.7",
+      "postgres": "18.6"
+    },
+    "counts": {
+      "chunks": 58738,
+      "native_vectors": 55809,
+      "distinct_dimensions": 1,
+      "dimensions": 1024
+    },
+    "indexes": [
+      {
+        "indexname": "chunk_embedding_hnsw_idx",
+        "indexdef": "CREATE INDEX chunk_embedding_hnsw_idx ON public.\"Chunk\" USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')"
+      },
+      {
+        "indexname": "memory_chunk_embedding_hnsw_idx",
+        "indexdef": "CREATE INDEX memory_chunk_embedding_hnsw_idx ON public.\"MemoryChunk\" USING hnsw (embedding vector_cosine_ops) WITH (m='16', ef_construction='64')"
+      }
+    ],
+    "plan": [
+      {
+        "node": "Limit",
+        "index": null,
+        "rows": 10
+      },
+      {
+        "node": "Nested Loop",
+        "index": null,
+        "rows": 10
+      },
+      {
+        "node": "Index Scan",
+        "index": "chunk_embedding_hnsw_idx",
+        "rows": 10
+      },
+      {
+        "node": "Index Scan",
+        "index": "Document_pkey",
+        "rows": 1
+      }
+    ],
+    "planExecutionMs": 0.451,
+    "sharedHitBlocks": 665,
+    "sharedReadBlocks": 0,
+    "returned": 10,
+    "exactResults": 10,
+    "recallAt10ForProbe": 1
+  },
+  "lazyBackfill": {
+    "before": [
+      {
+        "ms": 89,
+        "calls": 3,
+        "writes": 3,
+        "missingBefore": [
+          58884,
+          58885
+        ],
+        "missingAfter": [],
+        "returned": [
+          58883,
+          58884,
+          58885
+        ]
+      },
+      {
+        "ms": 59,
+        "calls": 3,
+        "writes": 3,
+        "missingBefore": [],
+        "missingAfter": [],
+        "returned": [
+          58883,
+          58884,
+          58885
+        ]
+      }
+    ],
+    "after": [
+      {
+        "ms": 44,
+        "calls": 2,
+        "writes": 2,
+        "missingBefore": [
+          58884,
+          58885
+        ],
+        "missingAfter": [],
+        "returned": [
+          58883,
+          58884,
+          58885
+        ]
+      },
+      {
+        "ms": 4,
+        "calls": 0,
+        "writes": 0,
+        "missingBefore": [],
+        "missingAfter": [],
+        "returned": [
+          58883,
+          58884,
+          58885
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "coverage": {
+      "ready_chunks": 58734,
+      "ready_vectors": 55805
+    },
+    "chapterCoverage": {
+      "chapters": 155,
+      "embedded_chapters": 0
+    },
+    "minimumSimilarity": 0.55,
+    "comparisons": [
+      {
+        "label": "projection",
+        "nativeMs": 5.11,
+        "approximate": 5,
+        "exact": 5,
+        "overlap": 5,
+        "tuning": {
+          "100": {
+            "nativeMs": 9.25,
+            "returned": 5,
+            "recall": 1
+          },
+          "200": {
+            "nativeMs": 8.38,
+            "returned": 5,
+            "recall": 1
+          }
+        },
+        "recall": 1
+      },
+      {
+        "label": "herbarium",
+        "nativeMs": 6.38,
+        "approximate": 4,
+        "exact": 4,
+        "overlap": 4,
+        "tuning": {
+          "100": {
+            "nativeMs": 19.75,
+            "returned": 4,
+            "recall": 1
+          },
+          "200": {
+            "nativeMs": 6.64,
+            "returned": 4,
+            "recall": 1
+          }
+        },
+        "recall": 1
+      },
+      {
+        "label": "perception",
+        "nativeMs": 9.81,
+        "approximate": 10,
+        "exact": 10,
+        "overlap": 10,
+        "tuning": {
+          "100": {
+            "nativeMs": 15.29,
+            "returned": 10,
+            "recall": 1
+          },
+          "200": {
+            "nativeMs": 11.79,
+            "returned": 10,
+            "recall": 1
+          }
+        },
+        "recall": 1
+      },
+      {
+        "label": "economy",
+        "nativeMs": 8.32,
+        "approximate": 0,
+        "exact": 1,
+        "overlap": 0,
+        "tuning": {
+          "100": {
+            "nativeMs": 17.57,
+            "returned": 1,
+            "recall": 1
+          },
+          "200": {
+            "nativeMs": 13.94,
+            "returned": 1,
+            "recall": 1
+          }
+        },
+        "recall": 0
+      },
+      {
+        "label": "memory",
+        "nativeMs": 9.69,
+        "approximate": 10,
+        "exact": 10,
+        "overlap": 7,
+        "tuning": {
+          "100": {
+            "nativeMs": 16.56,
+            "returned": 10,
+            "recall": 1
+          },
+          "200": {
+            "nativeMs": 14.2,
+            "returned": 10,
+            "recall": 1
+          }
+        },
+        "recall": 0.7
+      }
+    ]
+  }
+}

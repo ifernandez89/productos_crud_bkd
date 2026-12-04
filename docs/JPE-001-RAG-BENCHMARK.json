@@ -1,0 +1,800 @@
+{
+  "corpus": {
+    "db": "jarbees_eval",
+    "vector": null,
+    "docs": 237,
+    "chunks": 58738
+  },
+  "docIds": [
+    132,
+    206,
+    231
+  ],
+  "sameRankedResults": 40,
+  "b85cff9": {
+    "embeddingMs": {
+      "n": 40,
+      "p50": 11.29,
+      "p95": 19.15,
+      "p99": 32.33
+    },
+    "retrievalMs": {
+      "n": 40,
+      "p50": 204.33,
+      "p95": 212.73,
+      "p99": 219.32
+    },
+    "totalMs": {
+      "n": 40,
+      "p50": 216.25,
+      "p95": 230.89,
+      "p99": 236.84
+    },
+    "repeatedTotalMs": {
+      "n": 35,
+      "p50": 215.92,
+      "p95": 231.03,
+      "p99": 236.84
+    },
+    "embeddingCalls": 40,
+    "repeatedEmbeddingCalls": 35,
+    "chunkReads": 240,
+    "chunksReturned": 8,
+    "writes": 0,
+    "samples": [
+      {
+        "repeated": false,
+        "embeddingMs": 10.204199999999219,
+        "retrievalMs": 219.32120000000032,
+        "totalMs": 229.52539999999954,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 11.110599999999977,
+        "retrievalMs": 210.78529999999955,
+        "totalMs": 221.89589999999953,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 10.1903999999995,
+        "retrievalMs": 204.8092000000006,
+        "totalMs": 214.9996000000001,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 11.513500000000022,
+        "retrievalMs": 212.72500000000036,
+        "totalMs": 224.23850000000039,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 10.050799999999981,
+        "retrievalMs": 206.65279999999984,
+        "totalMs": 216.70359999999982,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.8742000000002,
+        "retrievalMs": 207.0628999999999,
+        "totalMs": 217.9371000000001,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.341099999999642,
+        "retrievalMs": 209.59400000000005,
+        "totalMs": 220.9350999999997,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.531400000000758,
+        "retrievalMs": 206.05809999999929,
+        "totalMs": 217.58950000000004,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.161299999999756,
+        "retrievalMs": 204.32980000000043,
+        "totalMs": 214.4911000000002,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.667999999999665,
+        "retrievalMs": 203.85560000000078,
+        "totalMs": 214.52360000000044,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.802500000000691,
+        "retrievalMs": 205.11919999999918,
+        "totalMs": 215.92169999999987,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.730599999999868,
+        "retrievalMs": 206.89219999999932,
+        "totalMs": 218.6227999999992,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.799200000001292,
+        "retrievalMs": 209.30489999999918,
+        "totalMs": 221.10410000000047,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.633600000001024,
+        "retrievalMs": 204.15760000000046,
+        "totalMs": 214.79120000000148,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.287500000000364,
+        "retrievalMs": 207.7592999999997,
+        "totalMs": 219.04680000000008,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 15.758900000000722,
+        "retrievalMs": 204.17360000000008,
+        "totalMs": 219.9325000000008,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 13.425900000000183,
+        "retrievalMs": 201.5010000000002,
+        "totalMs": 214.9269000000004,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 12.433399999999892,
+        "retrievalMs": 218.46140000000014,
+        "totalMs": 230.89480000000003,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 19.147500000000946,
+        "retrievalMs": 205.42519999999968,
+        "totalMs": 224.57270000000062,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 31.13669999999911,
+        "retrievalMs": 199.89260000000104,
+        "totalMs": 231.02930000000015,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.634799999999814,
+        "retrievalMs": 201.26929999999993,
+        "totalMs": 212.90409999999974,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.794400000000678,
+        "retrievalMs": 201.65680000000066,
+        "totalMs": 213.45120000000134,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.08929999999964,
+        "retrievalMs": 206.15949999999975,
+        "totalMs": 216.2487999999994,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 13.570200000000114,
+        "retrievalMs": 201.32250000000022,
+        "totalMs": 214.89270000000033,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.9958000000006,
+        "retrievalMs": 197.4958999999999,
+        "totalMs": 209.4917000000005,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 9.515400000000227,
+        "retrievalMs": 202.5645000000004,
+        "totalMs": 212.07990000000063,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.202300000000832,
+        "retrievalMs": 202.39069999999992,
+        "totalMs": 213.59300000000076,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.126699999998891,
+        "retrievalMs": 204.45920000000115,
+        "totalMs": 215.58590000000004,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.560600000000704,
+        "retrievalMs": 201.2477999999992,
+        "totalMs": 211.8083999999999,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.958000000000538,
+        "retrievalMs": 205.93309999999838,
+        "totalMs": 216.89109999999891,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.882799999999406,
+        "retrievalMs": 200.926300000001,
+        "totalMs": 212.8091000000004,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 13.182399999999689,
+        "retrievalMs": 204.71589999999924,
+        "totalMs": 217.89829999999893,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.38800000000083,
+        "retrievalMs": 202.85809999999947,
+        "totalMs": 213.2461000000003,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.606999999999971,
+        "retrievalMs": 205.35660000000098,
+        "totalMs": 216.96360000000095,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.860399999999572,
+        "retrievalMs": 202.1739000000016,
+        "totalMs": 213.03430000000117,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 32.32980000000134,
+        "retrievalMs": 204.5068999999985,
+        "totalMs": 236.83669999999984,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 15.735000000000582,
+        "retrievalMs": 200.78889999999956,
+        "totalMs": 216.52390000000014,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 10.32340000000113,
+        "retrievalMs": 198.49059999999736,
+        "totalMs": 208.8139999999985,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 11.068899999998393,
+        "retrievalMs": 204.26900000000023,
+        "totalMs": 215.33789999999863,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 17.714899999999034,
+        "retrievalMs": 202.71500000000015,
+        "totalMs": 220.42989999999918,
+        "embeddingCalls": 1,
+        "chunkReads": 6,
+        "returned": 0
+      }
+    ]
+  },
+  "dde9eed": {
+    "embeddingMs": {
+      "n": 40,
+      "p50": 0.07,
+      "p95": 11.32,
+      "p99": 17.82
+    },
+    "retrievalMs": {
+      "n": 40,
+      "p50": 101.59,
+      "p95": 106.17,
+      "p99": 107.88
+    },
+    "totalMs": {
+      "n": 40,
+      "p50": 101.68,
+      "p95": 115.45,
+      "p99": 123.99
+    },
+    "repeatedTotalMs": {
+      "n": 35,
+      "p50": 101.28,
+      "p95": 106.65,
+      "p99": 107.97
+    },
+    "embeddingCalls": 5,
+    "repeatedEmbeddingCalls": 0,
+    "chunkReads": 120,
+    "chunksReturned": 8,
+    "writes": 0,
+    "samples": [
+      {
+        "repeated": false,
+        "embeddingMs": 11.315800000000309,
+        "retrievalMs": 104.1302999999998,
+        "totalMs": 115.44610000000011,
+        "embeddingCalls": 1,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 13.663500000000568,
+        "retrievalMs": 101.97889999999916,
+        "totalMs": 115.64239999999972,
+        "embeddingCalls": 1,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 17.821199999999408,
+        "retrievalMs": 106.16650000000027,
+        "totalMs": 123.98769999999968,
+        "embeddingCalls": 1,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 10.245600000000195,
+        "retrievalMs": 103.67209999999977,
+        "totalMs": 113.91769999999997,
+        "embeddingCalls": 1,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": false,
+        "embeddingMs": 10.487699999999677,
+        "retrievalMs": 104.15380000000005,
+        "totalMs": 114.64149999999972,
+        "embeddingCalls": 1,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.06229999999959546,
+        "retrievalMs": 101.34770000000026,
+        "totalMs": 101.40999999999985,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.07659999999941647,
+        "retrievalMs": 100.91179999999986,
+        "totalMs": 100.98839999999927,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.0886000000000422,
+        "retrievalMs": 102.05659999999989,
+        "totalMs": 102.14519999999993,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.08830000000034488,
+        "retrievalMs": 99.01149999999961,
+        "totalMs": 99.09979999999996,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.0783000000001266,
+        "retrievalMs": 100.01339999999982,
+        "totalMs": 100.09169999999995,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.06810000000041327,
+        "retrievalMs": 104.57240000000002,
+        "totalMs": 104.64050000000043,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.06630000000041036,
+        "retrievalMs": 100.89049999999952,
+        "totalMs": 100.95679999999993,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.10339999999996508,
+        "retrievalMs": 104.15899999999965,
+        "totalMs": 104.26239999999962,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.0694999999996071,
+        "retrievalMs": 101.79110000000037,
+        "totalMs": 101.86059999999998,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.08939999999893189,
+        "retrievalMs": 99.5625,
+        "totalMs": 99.65189999999893,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.05279999999947904,
+        "retrievalMs": 98.58539999999994,
+        "totalMs": 98.63819999999942,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.06810000000041327,
+        "retrievalMs": 106.57759999999871,
+        "totalMs": 106.64569999999912,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.052099999998972635,
+        "retrievalMs": 103.22670000000107,
+        "totalMs": 103.27880000000005,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.057800000000497676,
+        "retrievalMs": 101.77870000000075,
+        "totalMs": 101.83650000000125,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.08489999999983411,
+        "retrievalMs": 107.8830999999991,
+        "totalMs": 107.96799999999894,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.04960000000028231,
+        "retrievalMs": 98.59879999999976,
+        "totalMs": 98.64840000000004,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.0816000000013446,
+        "retrievalMs": 99.92269999999917,
+        "totalMs": 100.00430000000051,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.055699999998978456,
+        "retrievalMs": 103.65360000000146,
+        "totalMs": 103.70930000000044,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.07799999999951979,
+        "retrievalMs": 105.88930000000073,
+        "totalMs": 105.96730000000025,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.05320000000028813,
+        "retrievalMs": 99.78100000000086,
+        "totalMs": 99.83420000000115,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.052099999998972635,
+        "retrievalMs": 100.8064000000013,
+        "totalMs": 100.85850000000028,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.04779999999846041,
+        "retrievalMs": 102.34190000000126,
+        "totalMs": 102.38969999999972,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.049699999999575084,
+        "retrievalMs": 103.09619999999995,
+        "totalMs": 103.14589999999953,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.08599999999933061,
+        "retrievalMs": 100.32290000000103,
+        "totalMs": 100.40890000000036,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.059300000000803266,
+        "retrievalMs": 100.77049999999872,
+        "totalMs": 100.82979999999952,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.07300000000032014,
+        "retrievalMs": 102.97890000000007,
+        "totalMs": 103.05190000000039,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.0864000000001397,
+        "retrievalMs": 101.59479999999894,
+        "totalMs": 101.68119999999908,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.05129999999917345,
+        "retrievalMs": 100.12200000000121,
+        "totalMs": 100.17330000000038,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.08250000000043656,
+        "retrievalMs": 99.04489999999896,
+        "totalMs": 99.1273999999994,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.04960000000028231,
+        "retrievalMs": 101.7486000000008,
+        "totalMs": 101.79820000000109,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.0841999999993277,
+        "retrievalMs": 100.11070000000109,
+        "totalMs": 100.19490000000042,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 1
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.04980000000068685,
+        "retrievalMs": 99.8713000000007,
+        "totalMs": 99.92110000000139,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.07909999999901629,
+        "retrievalMs": 105.33879999999954,
+        "totalMs": 105.41789999999855,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.052700000000186265,
+        "retrievalMs": 99.68470000000161,
+        "totalMs": 99.7374000000018,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      },
+      {
+        "repeated": true,
+        "embeddingMs": 0.05220000000190339,
+        "retrievalMs": 101.22950000000128,
+        "totalMs": 101.28170000000318,
+        "embeddingCalls": 0,
+        "chunkReads": 3,
+        "returned": 0
+      }
+    ]
+  }
+}

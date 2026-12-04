@@ -553,8 +553,8 @@ export function computeNetPrice(price: number, isVip: boolean): number {
     expect(resumed.hiddenTestsSummary?.passed).toBe(1);
   });
 
-  // ── E2E-05: Caída de llama-server.exe, cancelación y failover sin duplicación ──
-  it('E2E-05: Fallo de inferencia: detiene llama-server.exe, verifica failover pre-token sin duplicación y bloqueo mid-stream', async () => {
+  // ── E2E-05: Caída de llama-server.exe, cancelación y bloqueo sin duplicación ──
+  it('E2E-05: Fallo de inferencia: detiene llama-server.exe, verifica cero llamadas a Ollama externo y bloqueo mid-stream', async () => {
     // 1. Verificar cancelación inmediata con AbortController
     const abortCtrl = new AbortController();
     abortCtrl.abort();
@@ -570,27 +570,26 @@ export function computeNetPrice(price: number, isVip: boolean): number {
     await supervisor.stopServer();
     expect(await supervisor.isServerAlive()).toBe(false);
 
-    // 3. Solicitud con llama-server caído (0 tokens emitidos) -> debe hacer failover limpio al fallback sin duplicar tokens
+    // 3. Solicitud con llama-server caído (0 tokens emitidos):
+    //    no debe usar Ollama externo ni continuar después de emitir tokens parciales.
     const tokensReceivedOnFailover: string[] = [];
-    const prevFailoverCount = (gateway as any).failoverCount;
-    const failoverRes = await gateway.generate({
-      model: 'qwen2.5-coder:14b',
-      onToken: (tok) => tokensReceivedOnFailover.push(tok),
-      timeouts: { connectMs: 1500, generationMs: 5000 },
-      messages: [
-        { role: 'user', content: 'Genera función de healthcheck de respaldo' },
-      ],
-    });
+    await expect(
+      gateway.generate({
+        model: 'qwen2.5-coder:14b',
+        onToken: (tok) => tokensReceivedOnFailover.push(tok),
+        timeouts: { connectMs: 1500, generationMs: 5000 },
+        messages: [
+          { role: 'user', content: 'Genera función de healthcheck de respaldo' },
+        ],
+      }),
+    ).rejects.toThrow(/todos los motores locales fallaron|ECONNREFUSED/i);
 
-    expect(failoverRes.provider).toBe('ollama');
-    expect(failoverRes.content).toContain('FALLBACK_OK');
-    expect(tokensReceivedOnFailover.length).toBe(1);
-    expect((gateway as any).failoverCount).toBe(prevFailoverCount + 1);
+    expect(tokensReceivedOnFailover).toHaveLength(0);
+    expect(fallbackProvider.calls).toBe(0);
 
     e2eMetricsSummary['E2E-05'] = {
       serverStoppedCleanly: true,
-      failoverProviderUsed: failoverRes.provider,
-      failoverCountAfterDrop: (gateway as any).failoverCount,
+      externalOllamaCalls: fallbackProvider.calls,
       duplicatedChunks: false,
     };
   });

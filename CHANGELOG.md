@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JPE-001 — Validación de rendimiento RAG y recuperación nativa (2026-12-04)
+
+- **P0-A, P0-B y P1.** Verificadas cinco suites con 43/43 pruebas y compilación de TypeScript. En un fixture PostgreSQL con pgvector, la segunda consulta pasó de tres regeneraciones y escrituras a cero. El subtotal de embeddings y recuperación en la ruta sin pgvector redujo su P95 de 230,89 a 115,45 ms en 40 muestras por revisión.
+- **PostgreSQL 18.6 en Windows.** Compilado e instalado pgvector 0.8.7. La extensión se activó en una copia de evaluación con 55.809 vectores. PostgreSQL usó HNSW. En cinco consultas, el índice recuperó 26/30 resultados exactos con el ajuste predeterminado y 30/30 con `ef_search=100` limitado a las transacciones de prueba.
+- **HTTP y arranque de llama.cpp.** Las 24 consultas completaron con Qwen3 8B. El P50 HTTP pasó de 10,67 a 10,76 s y el P95 muestral de 20,68 a 26,61 s. El supervisor de llama.cpp amplió de 25 a 60 s su espera máxima de arranque tras medir 31,5 s de inicio en frío con 14B. Se actualizó E2E-05 para verificar el comportamiento del gateway ante una caída local.
+- **Evidencia.** [Informe forense](docs/JPE-001-RAG-FORENSIC-REPORT.md), [benchmark RAG](docs/JPE-001-RAG-BENCHMARK.json), [benchmark HTTP](docs/JPE-001-HTTP-BENCHMARK.json) y [benchmark nativo](docs/JPE-001-PGVECTOR-BENCHMARK.json).
+
+
 ### JCAE-002 Ciclo 7 — Auditoría Cognitiva Avanzada sobre Corpus Real (`jarbees_eval`, 237 docs / 58,738 chunks): RAG Ligero + Fallback Global, Sandboxing Anti-Inyección Indirecta, Memoria *Cross-Session* y Resiliencia Router Mode (2026-12-03)
 
 > **Estado:** ✅ Corregido y verificado (`3/3` suites, `40/40` tests PASS `--runInBand`, `tsc -p tsconfig.build.json` exit=0; Auditoría `JCAE-002` sobre `jarbees_eval`: **Factorial A `85%` / C `80%` / B `95%` / D `95%`**, **Extended-100 `95/100` + re-verificación `2/2` (`97/100` efectivo)**, **Holdout inédito `20/20 (100%)`**, **Estabilidad `k=3`: `10/10` (`30/30` pasadas, `Flaky=0`)**, **Seguridad `10/10` + `4/4` sondas HTTP `PASS_ZERO_VIOLATIONS`**).

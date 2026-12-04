@@ -1,0 +1,267 @@
+{
+  "suite": "JPE-001 HTTP",
+  "provider": "llamacpp",
+  "model": "qwen3:8b",
+  "samples": {
+    "b85cff9": [
+      {
+        "round": 1,
+        "query": 1,
+        "status": 201,
+        "ms": 12911,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 2,
+        "status": 201,
+        "ms": 12686,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 3,
+        "status": 201,
+        "ms": 8262,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 4,
+        "status": 201,
+        "ms": 10668,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 1,
+        "status": 201,
+        "ms": 7122,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 2,
+        "status": 201,
+        "ms": 9092,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 3,
+        "status": 201,
+        "ms": 2707,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 4,
+        "status": 201,
+        "ms": 20679,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 1,
+        "status": 201,
+        "ms": 12428,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 2,
+        "status": 201,
+        "ms": 17810,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 3,
+        "status": 201,
+        "ms": 6582,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 4,
+        "status": 201,
+        "ms": 18380,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      }
+    ],
+    "dde9eed": [
+      {
+        "round": 1,
+        "query": 1,
+        "status": 201,
+        "ms": 14111,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 2,
+        "status": 201,
+        "ms": 9607,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 3,
+        "status": 201,
+        "ms": 1324,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 4,
+        "status": 201,
+        "ms": 26608,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 1,
+        "status": 201,
+        "ms": 10761,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 2,
+        "status": 201,
+        "ms": 12516,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 3,
+        "status": 201,
+        "ms": 4294,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 2,
+        "query": 4,
+        "status": 201,
+        "ms": 22247,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 1,
+        "status": 201,
+        "ms": 9463,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 2,
+        "status": 201,
+        "ms": 11804,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 3,
+        "status": 201,
+        "ms": 1623,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 3,
+        "query": 4,
+        "status": 201,
+        "ms": 25608,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      }
+    ],
+    "b85cff9-warmup": {
+      "status": 201,
+      "ms": 4019,
+      "provider": "llamacpp",
+      "model": "qwen3:8b",
+      "sources": 4,
+      "answered": true
+    },
+    "dde9eed-warmup": {
+      "status": 201,
+      "ms": 1739,
+      "provider": "llamacpp",
+      "model": "qwen3:8b",
+      "sources": 4,
+      "answered": true
+    }
+  }
+}
