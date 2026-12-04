@@ -34,6 +34,8 @@ export interface LLMGenerateOptions {
   stream?: boolean;                   // Habilita recepción SSE token a token
   onToken?: (token: string) => void;  // Callback invocado en cada fragmento emitido
   reservedOutputTokens?: number;      // Reserva configurable de tokens de salida (ej: 1024)
+  priority?: 'foreground' | 'background'; // Prioridad en la cola single-slot (default 'foreground')
+  preemptibleByForeground?: boolean;      // Si true y priority==='background', una petición foreground entrante cancela la ejecución en curso para liberar el slot GPU
 }
 
 

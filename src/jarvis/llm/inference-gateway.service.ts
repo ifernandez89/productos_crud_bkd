@@ -73,8 +73,19 @@ export class InferenceGatewayService implements ILLMProvider {
   private lastFailure: InferenceFailureInfo | null = null;
   private failoverCount = 0;
 
-  // Cola/Mutex para sincronización de cambio de modelos (Router Mode)
-  private modelSwitchMutex: Promise<void> = Promise.resolve();
+  // Cola/Mutex con prioridad (foreground > background) para sincronización single-slot (Router Mode -np 1)
+  private lockHeld = false;
+  private activeForegroundCount = 0;
+  private activeBackgroundAbort: AbortController | null = null;
+  private readonly foregroundQueue: Array<{
+    grant: () => void;
+    cancelled: boolean;
+  }> = [];
+  private readonly backgroundQueue: Array<{
+    grant: () => void;
+    cancelled: boolean;
+  }> = [];
+  private readonly idleWaiters: Array<() => void> = [];
 
   constructor(
     private readonly llamaCppProvider: LlamaCppProvider,
@@ -137,70 +148,174 @@ export class InferenceGatewayService implements ILLMProvider {
   }
 
   /**
-   * Adquiere un cerrojo exclusivo para operaciones de conmutación de modelos
-   * con soporte para timeout de espera en cola y cancelación anticipada (AbortSignal) usando Promise.race.
+   * Indica si hay peticiones foreground ejecutándose o esperando el slot GPU.
+   */
+  hasForegroundActivity(): boolean {
+    return this.activeForegroundCount > 0 || this.foregroundQueue.length > 0;
+  }
+
+  /**
+   * Espera hasta que no haya actividad foreground en curso ni en cola.
+   * Devuelve true si el sistema quedó libre, o false si expiró timeoutMs.
+   */
+  async waitForForegroundIdle(timeoutMs: number = 30000): Promise<boolean> {
+    if (!this.hasForegroundActivity()) {
+      return true;
+    }
+
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      let timer: NodeJS.Timeout | undefined;
+
+      const onIdle = () => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        resolve(true);
+      };
+
+      this.idleWaiters.push(onIdle);
+
+      if (timeoutMs > 0) {
+        timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          const idx = this.idleWaiters.indexOf(onIdle);
+          if (idx >= 0) this.idleWaiters.splice(idx, 1);
+          resolve(!this.hasForegroundActivity());
+        }, timeoutMs);
+        if (typeof timer.unref === 'function') timer.unref();
+      }
+    });
+  }
+
+  private notifyIdleWaitersIfFree(): void {
+    if (this.hasForegroundActivity()) return;
+    while (this.idleWaiters.length > 0) {
+      const waiter = this.idleWaiters.shift();
+      waiter?.();
+    }
+  }
+
+  private dispatchNextLockWaiter(): void {
+    // 1. Siempre despachar primero peticiones foreground (FIFO)
+    while (this.foregroundQueue.length > 0) {
+      const nextFg = this.foregroundQueue.shift()!;
+      if (!nextFg.cancelled) {
+        this.lockHeld = true;
+        nextFg.grant();
+        return;
+      }
+    }
+
+    // 2. Solo despachar background si no queda ninguna actividad foreground activa o en cola
+    if (this.activeForegroundCount === 0) {
+      while (this.backgroundQueue.length > 0) {
+        const nextBg = this.backgroundQueue.shift()!;
+        if (!nextBg.cancelled) {
+          this.lockHeld = true;
+          nextBg.grant();
+          return;
+        }
+      }
+    }
+
+    this.lockHeld = false;
+  }
+
+  /**
+   * Adquiere un cerrojo exclusivo con prioridad (foreground > background) para
+   * operaciones single-slot y conmutación de modelos, con timeout y AbortSignal.
    */
   private async acquireModelSwitchLock(
     timeoutMs: number = 15000,
     signal?: AbortSignal,
+    priority: 'foreground' | 'background' = 'foreground',
   ): Promise<() => void> {
     if (signal?.aborted) {
       throw new Error('InferenceGateway: petición abortada antes de entrar en cola de inferencia');
     }
 
-    let releaseLock: () => void;
-    const nextLock = new Promise<void>((resolve) => {
-      releaseLock = resolve;
-    });
+    const canAcquireNow =
+      priority === 'foreground'
+        ? !this.lockHeld
+        : !this.lockHeld &&
+          this.activeForegroundCount === 0 &&
+          this.foregroundQueue.length === 0;
 
-    const currentLock = this.modelSwitchMutex;
-    this.modelSwitchMutex = this.modelSwitchMutex.then(() => nextLock).catch(() => {});
+    if (!canAcquireNow) {
+      await new Promise<void>((resolve, reject) => {
+        const queue =
+          priority === 'foreground'
+            ? this.foregroundQueue
+            : this.backgroundQueue;
 
-    const waitPromises: Promise<void>[] = [currentLock];
+        let settled = false;
+        let timer: NodeJS.Timeout | undefined;
+        let abortHandler: (() => void) | undefined;
 
-    let timer: NodeJS.Timeout | undefined;
-    if (timeoutMs > 0) {
-      const timeoutPromise = new Promise<void>((_, reject) => {
-        timer = setTimeout(() => {
-          reject(
-            new Error(
-              `InferenceGateway: timeout de espera en cola de inferencia (${timeoutMs}ms)`,
-            ),
-          );
-        }, timeoutMs);
-        if (typeof timer.unref === 'function') timer.unref();
+        const cleanup = () => {
+          if (timer) clearTimeout(timer);
+          if (signal && abortHandler) {
+            signal.removeEventListener('abort', abortHandler);
+          }
+        };
+
+        const entry = {
+          cancelled: false,
+          grant: () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve();
+          },
+        };
+
+        queue.push(entry);
+
+        if (timeoutMs > 0) {
+          timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            entry.cancelled = true;
+            const idx = queue.indexOf(entry);
+            if (idx >= 0) queue.splice(idx, 1);
+            cleanup();
+            reject(
+              new Error(
+                `InferenceGateway: timeout de espera en cola de inferencia (${timeoutMs}ms)`,
+              ),
+            );
+          }, timeoutMs);
+          if (typeof timer.unref === 'function') timer.unref();
+        }
+
+        if (signal) {
+          abortHandler = () => {
+            if (settled) return;
+            settled = true;
+            entry.cancelled = true;
+            const idx = queue.indexOf(entry);
+            if (idx >= 0) queue.splice(idx, 1);
+            cleanup();
+            reject(
+              new Error(
+                'InferenceGateway: petición cancelada por el cliente mientras esperaba turno',
+              ),
+            );
+          };
+          signal.addEventListener('abort', abortHandler, { once: true });
+        }
       });
-      waitPromises.push(timeoutPromise);
+    } else {
+      this.lockHeld = true;
     }
 
-    let abortHandler: (() => void) | undefined;
-    if (signal) {
-      const abortPromise = new Promise<void>((_, reject) => {
-        abortHandler = () =>
-          reject(
-            new Error(
-              'InferenceGateway: petición cancelada por el cliente mientras esperaba turno',
-            ),
-          );
-        signal.addEventListener('abort', abortHandler, { once: true });
-      });
-      waitPromises.push(abortPromise);
-    }
-
-    try {
-      await Promise.race(waitPromises);
-    } catch (err) {
-      if (releaseLock!) releaseLock!();
-      throw err;
-    } finally {
-      if (timer) clearTimeout(timer);
-      if (signal && abortHandler) {
-        signal.removeEventListener('abort', abortHandler);
-      }
-    }
-
+    let released = false;
     return () => {
-      if (releaseLock) releaseLock();
+      if (released) return;
+      released = true;
+      this.dispatchNextLockWaiter();
     };
   }
 
@@ -229,49 +344,102 @@ export class InferenceGatewayService implements ILLMProvider {
    */
   async generate(options: LLMGenerateOptions): Promise<LLMGenerateResponse> {
     const requestedModel = options.model || this.getDefaultModel();
-    this.lastUsedModel = requestedModel;
+    const priority: 'foreground' | 'background' =
+      options.priority === 'background' ? 'background' : 'foreground';
+    const isBackground = priority === 'background';
+    if (!isBackground) {
+      this.lastUsedModel = requestedModel;
+      this.activeForegroundCount++;
+      // Si hay un trabajo secundario preemptible ocupando el slot GPU, cancelarlo de inmediato
+      if (this.activeBackgroundAbort) {
+        this.logger.debug(
+          '[gateway] Petición foreground entrante: desalojando trabajo background preemptible del slot GPU.',
+        );
+        this.activeBackgroundAbort.abort();
+      }
+    }
+
     const isModelSwitch = requestedModel !== this.loadedModel;
     const usesSingleSlotLlamaCpp =
       this.primaryProviderName === 'llamacpp' ||
       Boolean(options.model?.startsWith('llamacpp:'));
 
     let releaseLock: (() => void) | undefined;
-    if (isModelSwitch || usesSingleSlotLlamaCpp) {
-      const queueTimeout = options.timeouts?.queueWaitMs ?? 30000;
-      releaseLock = await this.acquireModelSwitchLock(
-        queueTimeout,
-        options.abortSignal,
-      );
-    }
+    let preemptAbortController: AbortController | null = null;
+    let externalAbortListener: (() => void) | undefined;
 
     try {
+      if (isModelSwitch || usesSingleSlotLlamaCpp) {
+        const queueTimeout = options.timeouts?.queueWaitMs ?? 30000;
+        releaseLock = await this.acquireModelSwitchLock(
+          queueTimeout,
+          options.abortSignal,
+          priority,
+        );
+      }
+
+      // Guardia defensiva: si llegó una petición foreground justo al otorgarse el turno background, ceder
+      if (
+        isBackground &&
+        options.preemptibleByForeground &&
+        this.activeForegroundCount > 0
+      ) {
+        const preemptErr: any = new Error(
+          'PREEMPTED_BY_FOREGROUND: trabajo background cedió el slot GPU a una consulta foreground.',
+        );
+        preemptErr.code = 'PREEMPTED_BY_FOREGROUND';
+        throw preemptErr;
+      }
+
+      let effectiveOptions: LLMGenerateOptions = options;
+      if (isBackground && options.preemptibleByForeground) {
+        preemptAbortController = new AbortController();
+        this.activeBackgroundAbort = preemptAbortController;
+        if (options.abortSignal) {
+          if (options.abortSignal.aborted) {
+            preemptAbortController.abort();
+          } else {
+            externalAbortListener = () => preemptAbortController?.abort();
+            options.abortSignal.addEventListener(
+              'abort',
+              externalAbortListener,
+              { once: true },
+            );
+          }
+        }
+        effectiveOptions = {
+          ...options,
+          abortSignal: preemptAbortController.signal,
+        };
+      }
+
       // Si se especifica un prefijo explícito (ej: "ollama:qwen3:8b" o "llamacpp:qwen3:8b")
       if (
-        options.model &&
-        options.model.includes(':') &&
-        (options.model.startsWith('ollama:') ||
-          options.model.startsWith('llamacpp:') ||
-          options.model.startsWith('openrouter:'))
+        effectiveOptions.model &&
+        effectiveOptions.model.includes(':') &&
+        (effectiveOptions.model.startsWith('ollama:') ||
+          effectiveOptions.model.startsWith('llamacpp:') ||
+          effectiveOptions.model.startsWith('openrouter:'))
       ) {
-        const [prefix, ...rest] = options.model.split(':');
+        const [prefix, ...rest] = effectiveOptions.model.split(':');
         const explicitProvider = this.getProvider(prefix);
         if (explicitProvider) {
           // Data Privacy Gate: validar si se permite inferencia cloud
-          if (!this.isRemoteProviderAllowed(prefix, options)) {
+          if (!this.isRemoteProviderAllowed(prefix, effectiveOptions)) {
             const reason = `[Data Privacy Gate] Inferencia remota con '${prefix}' bloqueada por contener datos sensibles.`;
-            this.jneObserver?.recordPrivacyBlocked(options, prefix, reason);
+            this.jneObserver?.recordPrivacyBlocked(effectiveOptions, prefix, reason);
             throw new ForbiddenException(
-              `[Data Privacy Gate] Inferencia remota con '${prefix}' bloqueada: la consulta contiene datos privados/sensibles (sensitivity=${options.sensitivity || 'private'}) y no puede enviarse a un proveedor cloud.`,
+              `[Data Privacy Gate] Inferencia remota con '${prefix}' bloqueada: la consulta contiene datos privados/sensibles (sensitivity=${effectiveOptions.sensitivity || 'private'}) y no puede enviarse a un proveedor cloud.`,
             );
           }
 
           const cleanModel = rest.join(':');
           const res = await explicitProvider.generate({
-            ...options,
+            ...effectiveOptions,
             model: cleanModel,
           });
           this.recordSuccess(res, requestedModel, isModelSwitch);
-          this.jneObserver?.recordInferenceSuccess(options, res, prefix);
+          this.jneObserver?.recordInferenceSuccess(effectiveOptions, res, prefix);
           return res;
         }
       }
@@ -280,34 +448,45 @@ export class InferenceGatewayService implements ILLMProvider {
       const primaryName = this.primaryProviderName;
 
       // Data Privacy Gate para proveedor primario
-      if (!this.isRemoteProviderAllowed(primaryName, options)) {
+      if (!this.isRemoteProviderAllowed(primaryName, effectiveOptions)) {
         throw new ForbiddenException(
           `[Data Privacy Gate] Inferencia primaria con proveedor cloud '${primaryName}' bloqueada por contener datos sensibles.`,
         );
       }
 
       let emittedTokensCount = 0;
-      const primaryOptions: LLMGenerateOptions = options.onToken
+      const primaryOptions: LLMGenerateOptions = effectiveOptions.onToken
         ? {
-            ...options,
+            ...effectiveOptions,
             onToken: (chunk: string) => {
               if (chunk && chunk.length > 0) {
                 emittedTokensCount++;
               }
-              options.onToken?.(chunk);
+              effectiveOptions.onToken?.(chunk);
             },
           }
-        : options;
+        : effectiveOptions;
 
       try {
         const res = await primary.generate(primaryOptions);
         this.recordSuccess(res, requestedModel, isModelSwitch);
-        this.jneObserver?.recordInferenceSuccess(options, res, primaryName);
+        this.jneObserver?.recordInferenceSuccess(effectiveOptions, res, primaryName);
         return res;
       } catch (primaryErr: any) {
+        if (
+          preemptAbortController?.signal.aborted &&
+          !options.abortSignal?.aborted
+        ) {
+          const preemptErr: any = new Error(
+            'PREEMPTED_BY_FOREGROUND: trabajo background interrumpido para priorizar respuesta foreground.',
+          );
+          preemptErr.code = 'PREEMPTED_BY_FOREGROUND';
+          throw preemptErr;
+        }
+
         const errMsg = primaryErr?.message || String(primaryErr);
         this.recordFailure(primaryName, errMsg);
-        this.jneObserver?.recordInferenceFailure(options, primaryErr, primaryName);
+        this.jneObserver?.recordInferenceFailure(effectiveOptions, primaryErr, primaryName);
 
         // Si el proveedor primario falló DESPUÉS de haber emitido tokens parciales al stream,
         // está PROHIBIDO re-ejecutar en el proveedor de fallback (duplicaría texto parcial).
@@ -327,11 +506,13 @@ export class InferenceGatewayService implements ILLMProvider {
           throw primaryErr;
         }
 
-        // Si fue una cancelación del cliente, no hacer fallback a Ollama (evita trabajo innecesario)
+        // Si fue una cancelación del cliente o preemption foreground, no hacer fallback
         if (
-          options.abortSignal?.aborted ||
+          effectiveOptions.abortSignal?.aborted ||
           primaryErr?.code === 'ABORTED' ||
+          primaryErr?.code === 'PREEMPTED_BY_FOREGROUND' ||
           errMsg.includes('ABORTED') ||
+          errMsg.includes('PREEMPTED_BY_FOREGROUND') ||
           errMsg.includes('canceled') ||
           errMsg.includes('cancelada')
         ) {
@@ -353,11 +534,11 @@ export class InferenceGatewayService implements ILLMProvider {
         const fallbackName = this.fallbackProviderName;
 
         // Data Privacy Gate para fallback
-        if (!this.isRemoteProviderAllowed(fallbackName, options)) {
+        if (!this.isRemoteProviderAllowed(fallbackName, effectiveOptions)) {
           const reason = `[Data Privacy Gate] Inferencia cloud en fallback '${fallbackName}' bloqueada por contener datos confidenciales.`;
-          this.jneObserver?.recordPrivacyBlocked(options, fallbackName, reason);
+          this.jneObserver?.recordPrivacyBlocked(effectiveOptions, fallbackName, reason);
           this.logger.error(
-            `❌ [gateway] Conmutación a fallback '${fallbackName}' bloqueada por Data Privacy Gate: la solicitud contiene datos privados (sensitivity=${options.sensitivity || 'private'}). Prevaleciendo confinamiento local.`,
+            `❌ [gateway] Conmutación a fallback '${fallbackName}' bloqueada por Data Privacy Gate: la solicitud contiene datos privados (sensitivity=${effectiveOptions.sensitivity || 'private'}). Prevaleciendo confinamiento local.`,
           );
           throw new ForbiddenException(
             `[Data Privacy Gate] Inferencia cloud en fallback '${fallbackName}' bloqueada: los motores locales fallaron y la consulta contiene datos confidenciales que no pueden transmitirse a la nube.`,
@@ -370,16 +551,16 @@ export class InferenceGatewayService implements ILLMProvider {
         this.jneObserver?.recordFallback(primaryName, fallbackName, requestedModel, errMsg);
 
         try {
-          const fallbackRes = await fallback.generate(options);
+          const fallbackRes = await fallback.generate(effectiveOptions);
           this.failoverCount++;
           this.recordSuccess(fallbackRes, requestedModel, false);
-          this.jneObserver?.recordInferenceSuccess(options, fallbackRes, fallbackName);
+          this.jneObserver?.recordInferenceSuccess(effectiveOptions, fallbackRes, fallbackName);
           this.logger.log(
             `✅ [gateway] Fallback a '${fallbackName}' completado exitosamente en ${fallbackRes.latencyMs}ms`,
           );
           return fallbackRes;
         } catch (fallbackErr: any) {
-          this.jneObserver?.recordInferenceFailure(options, fallbackErr, fallbackName);
+          this.jneObserver?.recordInferenceFailure(effectiveOptions, fallbackErr, fallbackName);
           this.logger.error(
             `❌ [gateway] Ambos proveedores ('${primaryName}' y '${fallbackName}') fallaron. Error fallback: ${fallbackErr.message}`,
           );
@@ -389,8 +570,25 @@ export class InferenceGatewayService implements ILLMProvider {
         }
       }
     } finally {
+      if (
+        preemptAbortController &&
+        this.activeBackgroundAbort === preemptAbortController
+      ) {
+        this.activeBackgroundAbort = null;
+      }
+      if (options.abortSignal && externalAbortListener) {
+        options.abortSignal.removeEventListener('abort', externalAbortListener);
+      }
+      if (!isBackground) {
+        this.activeForegroundCount = Math.max(0, this.activeForegroundCount - 1);
+      }
       if (releaseLock) {
         releaseLock();
+      } else if (!isBackground && !this.lockHeld) {
+        this.dispatchNextLockWaiter();
+      }
+      if (!isBackground) {
+        this.notifyIdleWaitersIfFree();
       }
     }
   }
