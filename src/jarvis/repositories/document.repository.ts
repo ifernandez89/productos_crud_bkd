@@ -334,6 +334,37 @@ export class DocumentRepository {
     return chunks;
   }
 
+  /**
+   * JPE-001 (P0-B): Calcula embeddings perezosos ÚNICAMENTE para chunks cuya columna
+   * nativa `Chunk.embedding` es realmente NULL en PostgreSQL. Reemplaza el defecto
+   * `if (!(chunk as any).embedding)` sobre Prisma `findMany()` (que nunca proyecta
+   * columnas `Unsupported("vector")`) y que habría regenerado 15 embeddings por consulta
+   * apenas se activara pgvector.
+   */
+  private async backfillMissingNativeChapterEmbeddings(
+    chapterIds: number[],
+    limit = 15,
+  ): Promise<number> {
+    const missingChunks =
+      await this.pgvector.findChunksMissingNativeEmbeddingInChapters(
+        chapterIds,
+        limit,
+      );
+    let generated = 0;
+    for (const chunk of missingChunks) {
+      try {
+        const vector = await this.embeddingsService.generateEmbedding(
+          chunk.content,
+        );
+        await this.pgvector.saveChunkEmbedding(chunk.id, vector);
+        generated++;
+      } catch {
+        // Ignorar y continuar
+      }
+    }
+    return generated;
+  }
+
   async searchChunksSemantic(
     embedding: number[],
     limit = 10,
@@ -347,29 +378,8 @@ export class DocumentRepository {
     const chapterIds = matchedChapters.map((ch) => ch.id);
 
     if (chapterIds.length > 0) {
-      // 2. Capa Micro: Traer chunks del capítulo
-      const candidates = await this.prisma.chunk.findMany({
-        where: {
-          section: {
-            chapterId: { in: chapterIds },
-          },
-        },
-        take: 15,
-      });
-
-      // Calcular embeddings en caliente (Lazy / On-demand)
-      for (const chunk of candidates) {
-        if (!(chunk as any).embedding) {
-          try {
-            const vector = await this.embeddingsService.generateEmbedding(
-              chunk.content,
-            );
-            await this.pgvector.saveChunkEmbedding(chunk.id, vector);
-          } catch (err: any) {
-            // Ignorar y continuar
-          }
-        }
-      }
+      // 2. Capa Micro: embeddings perezosos solo para chunks con embedding IS NULL
+      await this.backfillMissingNativeChapterEmbeddings(chapterIds, 15);
 
       // Re-ranking semántico final sobre los capítulos seleccionados
       const rows = (await this.pgvector.searchChunksSemanticInChapters(
@@ -413,29 +423,8 @@ export class DocumentRepository {
     const chapterIds = matchedChapters.map((ch) => ch.id);
 
     if (chapterIds.length > 0) {
-      // 2. Capa Micro: Traer chunks del capítulo
-      const candidates = await this.prisma.chunk.findMany({
-        where: {
-          section: {
-            chapterId: { in: chapterIds },
-          },
-        },
-        take: 15,
-      });
-
-      // Calcular embeddings en caliente (Lazy)
-      for (const chunk of candidates) {
-        if (!(chunk as any).embedding) {
-          try {
-            const vector = await this.embeddingsService.generateEmbedding(
-              chunk.content,
-            );
-            await this.pgvector.saveChunkEmbedding(chunk.id, vector);
-          } catch (err: any) {
-            // Ignorar y continuar
-          }
-        }
-      }
+      // 2. Capa Micro: embeddings perezosos solo para chunks con embedding IS NULL
+      await this.backfillMissingNativeChapterEmbeddings(chapterIds, 15);
 
       const rows = (await this.pgvector.searchChunksSemanticInChapters(
         embedding,
@@ -478,23 +467,17 @@ export class DocumentRepository {
 
     const perDocResults = await Promise.all(
       uniqueIds.map(async (docId) => {
-        let rows = (await this.pgvector.searchChunksSemanticInDocuments(
+        // JPE-001 (P1): si el umbral estricto devuelve 0 fragmentos para un documento ya
+        // seleccionado por el índice, aplicar un piso suave controlado reutilizando la misma
+        // lectura/puntuación (sin volver a descargar TOAST ni re-parsear JSON).
+        const rows = (await this.pgvector.searchChunksSemanticInDocumentsWithFallback(
           embedding,
           [docId],
           perDocLimit,
           minSimilarity,
+          relaxedFloor,
+          Math.min(perDocLimit, 4),
         )) as any[];
-
-        // Si el documento ya fue seleccionado explícitamente por el índice pero el umbral estricto
-        // devolvió 0 fragmentos (p.ej. vocabulario diferente), aplicar un piso suave controlado.
-        if (rows.length === 0 && typeof minSimilarity === 'number' && relaxedFloor < minSimilarity) {
-          rows = (await this.pgvector.searchChunksSemanticInDocuments(
-            embedding,
-            [docId],
-            Math.min(perDocLimit, 4),
-            relaxedFloor,
-          )) as any[];
-        }
         return this.mapRowsToChunks(rows);
       }),
     );

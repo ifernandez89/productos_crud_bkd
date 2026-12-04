@@ -137,7 +137,7 @@ export class PgvectorService {
             c."embeddingId",
             d."sourceId",
             d.title,
-            d.content AS "contentDoc",
+            NULL::text AS "contentDoc",
             d.category,
             d.source,
             d.status,
@@ -243,7 +243,7 @@ export class PgvectorService {
             c."embeddingId",
             d."sourceId",
             d.title,
-            d.content AS "contentDoc",
+            NULL::text AS "contentDoc",
             d.category,
             d.source,
             d.status,
@@ -267,6 +267,83 @@ export class PgvectorService {
       }
     }
 
+    const scored = await this.scoreChunksInDocumentsInMemory(
+      embedding,
+      documentIds,
+      minSim,
+    );
+    return scored.slice(0, limit);
+  }
+
+  /**
+   * JPE-001 (P1): Búsqueda por documentos con umbral estricto y piso relajado en UNA sola
+   * lectura de PostgreSQL cuando se usa el motor en memoria.
+   *
+   * Semántica idéntica a: `strict = search(minSimilarity, limit)`; si `strict` está vacío,
+   * `search(relaxedFloor, relaxedLimit)`. Antes, el reintento volvía a descargar desde TOAST,
+   * a ejecutar `JSON.parse()` y a recalcular el coseno sobre exactamente los mismos chunks;
+   * ahora el reintento se resuelve filtrando en RAM la lista ya puntuada y ordenada.
+   * Con pgvector nativo se mantienen dos consultas indexadas (baratas).
+   */
+  async searchChunksSemanticInDocumentsWithFallback(
+    embedding: number[],
+    documentIds: number[],
+    limit: number,
+    minSimilarity: number | undefined,
+    relaxedFloor: number | undefined,
+    relaxedLimit: number,
+  ): Promise<VectorSearchResultRow[]> {
+    if (documentIds.length === 0) return [];
+    const canRelax =
+      typeof minSimilarity === 'number' &&
+      typeof relaxedFloor === 'number' &&
+      relaxedFloor < minSimilarity;
+
+    if (await this.isNativeVectorAvailable()) {
+      const strictRows = await this.searchChunksSemanticInDocuments(
+        embedding,
+        documentIds,
+        limit,
+        minSimilarity,
+      );
+      if (strictRows.length > 0 || !canRelax) return strictRows;
+      return this.searchChunksSemanticInDocuments(
+        embedding,
+        documentIds,
+        relaxedLimit,
+        relaxedFloor,
+      );
+    }
+
+    this.validateEmbedding(embedding);
+    const strictMin = typeof minSimilarity === 'number' ? minSimilarity : 0.0;
+    const scoringFloor = canRelax ? (relaxedFloor as number) : strictMin;
+    const scored = await this.scoreChunksInDocumentsInMemory(
+      embedding,
+      documentIds,
+      scoringFloor,
+    );
+
+    const strictRows = scored
+      .filter((row) => row.similarity >= strictMin)
+      .slice(0, limit);
+    if (strictRows.length > 0 || !canRelax) return strictRows;
+
+    return scored
+      .filter((row) => row.similarity >= (relaxedFloor as number))
+      .slice(0, relaxedLimit);
+  }
+
+  /**
+   * Motor de similitud en memoria (sin pgvector): una sola lectura de PostgreSQL,
+   * `JSON.parse()` de `metadata.vector` y coseno. Devuelve la lista filtrada por
+   * `minSim` y ordenada por similitud descendente (orden estable).
+   */
+  private async scoreChunksInDocumentsInMemory(
+    embedding: number[],
+    documentIds: number[],
+    minSim: number,
+  ): Promise<VectorSearchResultRow[]> {
     const chunks = await this.prisma.chunk.findMany({
       where: {
         documentId: { in: documentIds },
@@ -325,7 +402,7 @@ export class PgvectorService {
       } catch {}
     }
     scored.sort((a, b) => b.similarity - a.similarity);
-    return scored.slice(0, limit);
+    return scored;
   }
 
   async saveChapterEmbedding(
@@ -439,7 +516,7 @@ export class PgvectorService {
           c."embeddingId",
           d."sourceId",
           d.title,
-          d.content AS "contentDoc",
+          NULL::text AS "contentDoc",
           d.category,
           d.source,
           d.status,
@@ -460,6 +537,39 @@ export class PgvectorService {
       `;
       return rows;
     } catch {
+      return [];
+    }
+  }
+
+  /**
+   * JPE-001 (P0-B): Devuelve únicamente los chunks de los capítulos dados cuya columna
+   * nativa `embedding` es realmente NULL en PostgreSQL.
+   * Evita el defecto `if (!(chunk as any).embedding)` sobre Prisma `findMany()`, que
+   * nunca proyecta columnas `Unsupported("vector")` y detonaría 15 regeneraciones por consulta.
+   */
+  async findChunksMissingNativeEmbeddingInChapters(
+    chapterIds: number[],
+    limit = 15,
+  ): Promise<Array<{ id: number; content: string }>> {
+    if (chapterIds.length === 0 || limit <= 0) return [];
+    if (!(await this.isNativeVectorAvailable())) return [];
+    try {
+      const rows = await this.prisma.$queryRaw<
+        Array<{ id: number; content: string }>
+      >`
+        SELECT c.id, c.content
+        FROM "Chunk" c
+        JOIN "Section" s ON s.id = c."sectionId"
+        WHERE s."chapterId" = ANY(${chapterIds})
+          AND c.embedding IS NULL
+        ORDER BY c.id ASC
+        LIMIT ${limit};
+      `;
+      return rows;
+    } catch (err: any) {
+      this.logger.warn(
+        `[pgvector] Error consultando chunks sin embedding nativo: ${err?.message ?? err}`,
+      );
       return [];
     }
   }
