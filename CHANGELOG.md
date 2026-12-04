@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-003 — Piloto HTTP de respuesta concisa (2026-12-04)
+
+- Dos copias de evaluación en la misma revisión completaron 24/24 solicitudes HTTP y 10/12 comprobaciones por variante. En los seis pares donde se aplicó la instrucción, la suma HTTP bajó de 54,35 a 41,48 s y la salida de 3.371 a 2.431 tokens. El P50 de toda la muestra subió de 1,04 a 2,74 s.
+- Fuentes equivalentes en las consultas documentales, cálculo correcto y recuerdo en la misma sesión. El caso compuesto del tren devolvió la hora pero omitió estación y precio en las dos variantes. La instrucción se probó exclusivamente en el runner de laboratorio.
+- [Informe y datos](docs/JCAE-003-CONCISE-HTTP-BENCHMARK.md).
+
 ### JCAE-003 — Secuencia mixta con Qwen3 residente y router selectivo (2026-12-04)
 
 - En dos pases de ocho solicitudes, Qwen3 residente con instrucción concisa completó 16/16 verificaciones frente a 12/16 con el prompt original, y redujo de aproximadamente 7,66 a 3,78 s la suma por pase. Las tareas de código mantuvieron el presupuesto de 192 tokens.
