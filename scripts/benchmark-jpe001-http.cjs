@@ -1,4 +1,5 @@
-﻿const { spawn } = require('node:child_process');
+﻿const { AsyncLocalStorage } = require('node:async_hooks');
+const { spawn } = require('node:child_process');
 const { randomBytes, randomUUID, scryptSync } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
@@ -19,6 +20,46 @@ if (process.argv[2] === '--server') {
   const { NestFactory } = local('@nestjs/core');
   const { AppModule } = local('./src/app.module.ts');
   NestFactory.create(AppModule, { logger: false, abortOnError: false }).then(async (app) => {
+    const traces = new AsyncLocalStorage();
+    const axios = local('axios');
+    const activeCalls = new WeakMap();
+    axios.interceptors.request.use((config) => {
+      const trace = traces.getStore();
+      if (trace && config.url === process.env.LLAMACPP_BASE_URL + '/v1/chat/completions') {
+        const started = performance.now();
+        activeCalls.set(config, { trace, started });
+        trace.firstCallMs ??= Math.round(started - trace.started);
+      }
+      return config;
+    });
+    const record = (config, response) => {
+      const call = config && activeCalls.get(config);
+      if (!call) return;
+      const { timings, usage } = response?.data ?? {};
+      call.trace.calls.push({
+        ms: Math.round(performance.now() - call.started),
+        status: response?.status ?? null,
+        promptMs: timings?.prompt_ms ?? null,
+        generationMs: timings?.predicted_ms ?? null,
+        promptTokens: usage?.prompt_tokens ?? timings?.prompt_n ?? null,
+        completionTokens: usage?.completion_tokens ?? timings?.predicted_n ?? null,
+        tokensPerSecond: timings?.predicted_per_second ?? null,
+      });
+    };
+    axios.interceptors.response.use(
+      (response) => { record(response.config, response); return response; },
+      (error) => { record(error.config, error.response); return Promise.reject(error); },
+    );
+    app.use((req, res, next) => {
+      const id = req.headers['x-jcae-lab-sample'];
+      if (req.method !== 'POST' || req.url !== '/api/jarbees/query' || typeof id !== 'string') return next();
+      const trace = { started: performance.now(), firstCallMs: null, calls: [] };
+      res.once('finish', () => {
+        const { started, ...metrics } = trace;
+        process.send({ type: 'trace', id, ...metrics });
+      });
+      traces.run(trace, next);
+    });
     app.setGlobalPrefix('api');
     await app.listen(Number(process.env.PORT), '127.0.0.1');
     process.send('ready');
@@ -40,7 +81,9 @@ if (process.argv[2] === '--server') {
 
 async function run() {
   const { parse } = require('dotenv');
-  const [snapshotRoot, output] = process.argv.slice(2);
+  const [snapshotRoot, output, roundsArg = '3'] = process.argv.slice(2);
+  const rounds = Number(roundsArg);
+  if (!Number.isInteger(rounds) || rounds < 1 || rounds > 3) throw new Error('Rondas permitidas: 1 a 3.');
   if (!snapshotRoot || !output) throw new Error('Indicar directorio de snapshots y destino JSON.');
   const url = new URL(parse(readFileSync('.env.staging')).DATABASE_URL);
   if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
@@ -67,11 +110,11 @@ async function run() {
   const jwtSecret = randomBytes(48).toString('hex');
   const variants = [];
   const result = { suite: 'JPE-001 HTTP', provider: 'llamacpp', model: 'qwen3:8b', samples: {} };
-  const request = async (origin, route, body, token) => {
+  const request = async (origin, route, body, token, traceId) => {
     const start = performance.now();
     const response = await fetch(origin + route, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(traceId ? { 'x-jcae-lab-sample': traceId } : {}) },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(75000),
     });
@@ -123,6 +166,8 @@ async function run() {
         child.once('exit', (code) => done(new Error(config.revision + ' process exit ' + code)));
         child.once('message', (message) => done(message === 'ready' ? null : new Error(config.revision + ' ' + message.type + ' ' + message.error)));
       });
+      variant.traces = new Map();
+      child.on('message', (message) => { if (message.type === 'trace') variant.traces.set(message.id, message); });
       const login = await request(origin, '/api/auth/login', { operatorId, password });
       if (login.status !== 200 || !login.json.access_token) {
         throw new Error(config.revision + ' login HTTP ' + login.status + ' ' + String(login.json.message).slice(0, 180));
@@ -131,11 +176,16 @@ async function run() {
       console.log(config.revision + ' listo');
     }
     const query = async (variant, prompt) => {
+      const traceId = randomUUID();
       try {
         const { ms, json, status } = await request(variant.origin, '/api/jarbees/query', {
           message: prompt, sessionId: randomUUID(), provider: 'llamacpp',
-        }, variant.token);
+        }, variant.token, traceId);
+        for (let i = 0; i < 10 && !variant.traces.has(traceId); i += 1) await delay(20);
+        const trace = variant.traces.get(traceId);
+        variant.traces.delete(traceId);
         return {
+          inference: trace ? { firstCallMs: trace.firstCallMs, calls: trace.calls } : null,
           status, ms, provider: json.provider ?? null, model: json.model ?? null,
           sources: Array.isArray(json.sources) ? json.sources.length : 0,
           answered: typeof json.answer === 'string' && json.answer.trim().length > 0,
@@ -147,7 +197,7 @@ async function run() {
     for (const variant of variants) {
       result.samples[variant.revision + '-warmup'] = await query(variant, 'Que significa percepcion? Responde en una frase.');
     }
-    for (let round = 0; round < 3; round += 1) {
+    for (let round = 0; round < rounds; round += 1) {
       for (const [index, prompt] of prompts.entries()) {
         for (const variant of round % 2 ? [...variants].reverse() : variants) {
           const sample = await query(variant, prompt);

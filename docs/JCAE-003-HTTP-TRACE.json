@@ -1,0 +1,283 @@
+{
+  "suite": "JPE-001 HTTP",
+  "provider": "llamacpp",
+  "model": "qwen3:8b",
+  "samples": {
+    "b85cff9": [
+      {
+        "round": 1,
+        "query": 1,
+        "inference": {
+          "firstCallMs": 1171,
+          "calls": [
+            {
+              "ms": 12731,
+              "status": 200,
+              "promptMs": 2889.089,
+              "generationMs": 8971.693,
+              "promptTokens": 7801,
+              "completionTokens": 284,
+              "tokensPerSecond": 31.543656253061716
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 13925,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 2,
+        "inference": {
+          "firstCallMs": 1101,
+          "calls": [
+            {
+              "ms": 14875,
+              "status": 200,
+              "promptMs": 1989.157,
+              "generationMs": 4136.102,
+              "promptTokens": 2910,
+              "completionTokens": 407,
+              "tokensPerSecond": 98.16005504699837
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 15983,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 3,
+        "inference": {
+          "firstCallMs": 110,
+          "calls": [
+            {
+              "ms": 10417,
+              "status": 200,
+              "promptMs": 20.569,
+              "generationMs": 2694.066,
+              "promptTokens": 1190,
+              "completionTokens": 126,
+              "tokensPerSecond": 46.39826938167068
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 10533,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 4,
+        "inference": {
+          "firstCallMs": 7,
+          "calls": [
+            {
+              "ms": 89,
+              "status": 200,
+              "promptMs": 18.098,
+              "generationMs": 12.007,
+              "promptTokens": 235,
+              "completionTokens": 2,
+              "tokensPerSecond": 83.28475056217206
+            },
+            {
+              "ms": 13725,
+              "status": 200,
+              "promptMs": 743.652,
+              "generationMs": 12928.324,
+              "promptTokens": 4618,
+              "completionTokens": 1204,
+              "tokensPerSecond": 93.051504587911
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 14088,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      }
+    ],
+    "dde9eed": [
+      {
+        "round": 1,
+        "query": 1,
+        "inference": {
+          "firstCallMs": 1557,
+          "calls": [
+            {
+              "ms": 9074,
+              "status": 200,
+              "promptMs": 1005.031,
+              "generationMs": 8058.163,
+              "promptTokens": 7801,
+              "completionTokens": 323,
+              "tokensPerSecond": 39.95947959851396
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 10645,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 2,
+        "inference": {
+          "firstCallMs": 608,
+          "calls": [
+            {
+              "ms": 10885,
+              "status": 200,
+              "promptMs": 908.798,
+              "generationMs": 9969.309,
+              "promptTokens": 2910,
+              "completionTokens": 391,
+              "tokensPerSecond": 39.120063386539634
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 11500,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 3,
+        "inference": {
+          "firstCallMs": 64,
+          "calls": [
+            {
+              "ms": 1303,
+              "status": 200,
+              "promptMs": 12.298,
+              "generationMs": 1287.102,
+              "promptTokens": 1190,
+              "completionTokens": 133,
+              "tokensPerSecond": 102.55597458476484
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 1372,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 4,
+        "inference": {
+          "firstCallMs": 8,
+          "calls": [
+            {
+              "ms": 1718,
+              "status": 200,
+              "promptMs": 12.37,
+              "generationMs": 10.392,
+              "promptTokens": 235,
+              "completionTokens": 2,
+              "tokensPerSecond": 96.2278675904542
+            },
+            {
+              "ms": 28027,
+              "status": 200,
+              "promptMs": 994.339,
+              "generationMs": 25845.731,
+              "promptTokens": 4618,
+              "completionTokens": 1339,
+              "tokensPerSecond": 51.76870408501891
+            }
+          ]
+        },
+        "status": 201,
+        "ms": 31056,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      }
+    ],
+    "b85cff9-warmup": {
+      "inference": {
+        "firstCallMs": 29,
+        "calls": [
+          {
+            "ms": 211,
+            "status": 200,
+            "promptMs": 182.485,
+            "generationMs": 23.87,
+            "promptTokens": 231,
+            "completionTokens": 2,
+            "tokensPerSecond": 41.89359028068705
+          },
+          {
+            "ms": 1044,
+            "status": 200,
+            "promptMs": 671.439,
+            "generationMs": 355.32,
+            "promptTokens": 3291,
+            "completionTokens": 35,
+            "tokensPerSecond": 95.68839356073399
+          }
+        ]
+      },
+      "status": 201,
+      "ms": 8597,
+      "provider": "llamacpp",
+      "model": "qwen3:8b",
+      "sources": 4,
+      "answered": true
+    },
+    "dde9eed-warmup": {
+      "inference": {
+        "firstCallMs": 31,
+        "calls": [
+          {
+            "ms": 164,
+            "status": 200,
+            "promptMs": 12.137,
+            "generationMs": 9.749,
+            "promptTokens": 231,
+            "completionTokens": 2,
+            "tokensPerSecond": 102.57462303826033
+          },
+          {
+            "ms": 973,
+            "status": 200,
+            "promptMs": 14.176,
+            "generationMs": 428.454,
+            "promptTokens": 3291,
+            "completionTokens": 37,
+            "tokensPerSecond": 84.02302230811243
+          }
+        ]
+      },
+      "status": 201,
+      "ms": 1745,
+      "provider": "llamacpp",
+      "model": "qwen3:8b",
+      "sources": 4,
+      "answered": true
+    }
+  }
+}

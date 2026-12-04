@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-003 — Medición inicial de inferencia y cambios de modelo (2026-12-04)
+
+- Agregado un comparativo SSE de llama.cpp con Qwen3 8B residente y Router Mode de una plaza. Mediana al primer token de 69 ms en residente, 79 ms con Router Mode caliente y 7,85 s al volver desde Coder 7B.
+- El runner HTTP registra los tiempos por llamada, el procesamiento de prompt y la generación sin guardar el contenido. Las ocho consultas piloto completaron; la más lenta de la revisión actual dedicó 25,85 s a generar la respuesta principal.
+- [Informe y resultados](docs/JCAE-003-INFERENCE-BASELINE.md).
+
 ### JPE-001 — Validación de rendimiento RAG y recuperación nativa (2026-12-04)
 
 - **P0-A, P0-B y P1.** Verificadas cinco suites con 43/43 pruebas y compilación de TypeScript. En un fixture PostgreSQL con pgvector, la segunda consulta pasó de tres regeneraciones y escrituras a cero. El subtotal de embeddings y recuperación en la ruta sin pgvector redujo su P95 de 230,89 a 115,45 ms en 40 muestras por revisión.
