@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-003 — Secuencia mixta con Qwen3 residente y router selectivo (2026-12-04)
+
+- En dos pases de ocho solicitudes, Qwen3 residente con instrucción concisa completó 16/16 verificaciones frente a 12/16 con el prompt original, y redujo de aproximadamente 7,66 a 3,78 s la suma por pase. Las tareas de código mantuvieron el presupuesto de 192 tokens.
+- El router selectivo completó 16/16 verificaciones con ocho cambios de modelo y acumuló 35,32 y 37,41 s por pase. Quedó como candidata a piloto HTTP la variante residente concisa.
+- [Informe y mediciones](docs/JCAE-003-MIXED-BENCHMARK.md).
+
 ### JCAE-003 — Presupuesto de salida y selección de especialista (2026-12-04)
 
 - Comparados Qwen3 8B y Coder 7B en ocho consultas sintéticas con tres condiciones de salida. En Qwen3, pedir el resultado primero redujo de 785 a 340 ms la mediana, con cero cortes y fallos semánticos que requieren validación adicional. Aplicar solo el límite de 64 tokens produjo cinco cortes en Qwen3 y dos en Coder.
