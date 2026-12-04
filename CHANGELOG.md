@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### Biblioteca — Videoprogramas y archivos sonoros (2026-12-04)
+
+- Incorporadas nueve transcripciones en español a la colección **Videoprogramas y archivos sonoros** (fichas 264–272), con *La visión extraocular* en la categoría Audiolibros. Las fichas quedaron en cuarentena para aprobación de biblioteca.
+- Conservados los enlaces de YouTube por tramo, incluidos los marcadores compartidos de 00:19, 1:13:45 y 59:25. La validación del parser sobre el lote reconoció 1.157 fragmentos cronometrados. Las citas audiovisuales exponen URL y segundo de inicio; el formato de páginas se conserva para las demás fuentes.
+- Se validaron los volcados previo y posterior con `pg_restore --list`. Se verificaron por SHA-256 los respaldos del lote en G:, I: y K:. La unidad D: no estaba disponible. Los subtítulos y volcados quedaron en los respaldos locales.
+
 ### JCAE-003 — Respuestas completas en consultas temporales compuestas (2026-12-04)
 
 - El cálculo de duración se conserva como resultado verificado al completar los demás campos solicitados. Las preguntas que solo piden la hora conservan su respuesta directa.

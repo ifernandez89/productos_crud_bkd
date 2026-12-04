@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { readTimedYouTubeSource } from './timed-youtube-source';
 
 export interface ParsedChunk {
   content: string;
@@ -124,7 +125,18 @@ export class HierarchicalParserService {
           };
           currentChapter.sections.push(currentSection);
         }
-        currentSection.chunks.push(...this.splitIntoChunks(text));
+        const timedSource = readTimedYouTubeSource(text);
+        if (timedSource) {
+          const transcript = text.slice(timedSource.sourceUrl.length).trim();
+          for (const chunk of this.splitIntoChunks(transcript)) {
+            currentSection.chunks.push({
+              content: timedSource.sourceUrl + '\n' + chunk.content,
+              metadata: { ...chunk.metadata, startSeconds: timedSource.startSeconds },
+            });
+          }
+        } else {
+          currentSection.chunks.push(...this.splitIntoChunks(text));
+        }
       }
       currentTextBuffer = [];
     };

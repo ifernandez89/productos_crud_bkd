@@ -53,6 +53,7 @@ import {
 } from './cognitive/dialectic-reasoning.service';
 import { DisciplinesCatalogService } from './knowledge/disciplines-catalog.service';
 import { ToolResultValidatorService } from './tools/validation/tool-result-validator.service';
+import { readTimedYouTubeSource } from './library/timed-youtube-source';
 import { ContextSelectorService } from './context/context-selector.service';
 import { ContextPlan } from './context/context-selector.interface';
 import {
@@ -702,6 +703,8 @@ export class JarvisService {
               const docTitle = c.document?.title || c.title || 'Documento';
               const authorInfo =
                 this.corpusSelector.getAuthorAndSchoolByTitle(docTitle);
+              const timedSource = readTimedYouTubeSource(c.content || '');
+              const isDocumentSource = timedSource && timedSource.source === c.document?.source;
               return {
                 id: c.document?.id || c.id || 0,
                 title: docTitle,
@@ -712,7 +715,9 @@ export class JarvisService {
                     ? authorInfo.author
                     : 'Desconocido'),
                 category: c.document?.category || c.category || 'General',
-                page: c.page || c.metadata?.page || 1,
+                ...(isDocumentSource
+                  ? { sourceUrl: timedSource.sourceUrl, startSeconds: timedSource.startSeconds }
+                  : { page: c.page || c.metadata?.page || 1 }),
                 similarity:
                   typeof c.similarity === 'number'
                     ? c.similarity

@@ -84,6 +84,8 @@ export interface RagEvidenceSource {
   readonly author?: string;
   readonly category?: string;
   readonly page?: number;
+  readonly sourceUrl?: string;
+  readonly startSeconds?: number;
   readonly similarity?: number;
   readonly snippet?: string;
 }
