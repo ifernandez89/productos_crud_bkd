@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### Retirado — Cuestionario de Balance Energético (2026-12-04)
+
+- Se retiró el módulo de autoevaluación y sus endpoints `/api/balance`. Se conservaron las tablas y los informes históricos. La herramienta independiente de cálculo de potencia, baterías y energía solar sigue disponible.
+
 ### Biblioteca — Videoprogramas y archivos sonoros (2026-12-04)
 
 - Incorporadas nueve transcripciones en español a la colección **Videoprogramas y archivos sonoros** (fichas 264–272), con *La visión extraocular* en la categoría Audiolibros. Las fichas quedaron en cuarentena para aprobación de biblioteca.

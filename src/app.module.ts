@@ -10,7 +10,6 @@ import { JarvisModule } from './jarvis/jarvis.module';
 import { GoogleModule } from './google/google.module';
 import { JobsModule } from './jobs/jobs.module';
 import { AuthModule } from './auth/auth.module';
-import { BalanceModule } from './modules/balance/balance.module';
 import { ReaderModule } from './modules/reader/reader.module';
 import { TranslatorModule } from './modules/translator/translator.module';
 import { MobileGatewayModule } from './mobile-gateway/mobile-gateway.module';
@@ -37,7 +36,6 @@ import { SharedModule } from './shared/shared.module';
     GoogleModule,
     JobsModule,
     AuthModule,
-    BalanceModule,
     ReaderModule,
     TranslatorModule,
     MobileGatewayModule,
