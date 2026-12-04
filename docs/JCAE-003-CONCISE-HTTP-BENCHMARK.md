@@ -21,6 +21,12 @@ El caso del tren falló en ambas variantes y rondas. La respuesta incluyó la ho
 
 La variante queda en el runner de evaluación. Antes de una promoción, conviene abordar la respuesta parcial del tren y ampliar el banco con consultas de varias partes, anotación de relevancia de fuentes y una corrida con más repeticiones. No se ingirieron nuevos documentos. Los turnos de prueba se guardaron en las copias de evaluación.
 
+## Seguimiento de la respuesta parcial
+
+El validador reconoce el cálculo de duración como resultado parcial cuando la petición solicita datos adicionales explícitos. JarBees pasa ese cálculo verificado a la generación principal y a sus reintentos. Una pregunta que solo solicita la hora conserva la respuesta directa.
+
+Se repitió una ronda con Qwen3 8B residente y un snapshot local compuesto por la revisión `514d6fb` más los dos archivos de la corrección. El campo `revision` del [JSON de verificación](JCAE-003-COMPOUND-TIME-REGRESSION.json) identifica la huella local del snapshot. Se reutilizaron las copias de evaluación y se abrieron sesiones nuevas. Tanto el control como la variante concisa pasaron 6/6 comprobaciones. En las dos solicitudes del tren, la respuesta incluyó Retiro, 09:20 y 2.400 pesos. Las cuatro suites dirigidas pasaron 43/43 pruebas y TypeScript compiló correctamente. Esta ronda verifica la regresión y no se usa para comparar latencias entre revisiones.
+
 ## Reproducción
 
 Preparar dos copias equivalentes y frescas de `jarbees_eval` llamadas `jarbees_jcae003_control` y `jarbees_jcae003_concise`. El directorio de snapshots debe tener un subdirectorio `c8d6bee` con la revisión extraída y acceso a las dependencias del repositorio. Ejecutar Qwen3 8B en llama.cpp, alias `qwen3:8b`, en `127.0.0.1:18080`.

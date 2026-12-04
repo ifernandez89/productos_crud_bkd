@@ -5,6 +5,7 @@ import { PowerBalanceTool } from '../energy/power-balance.tool';
 export interface ToolValidationResult {
   valid: boolean;
   effectiveAnswer?: string;
+  verifiedPartialAnswer?: string;
   reason?: string;
   fallbackToLLM: boolean;
 }
@@ -43,12 +44,31 @@ export class ToolResultValidatorService {
     // Ejemplo: si el usuario pregunta "Si un evento comienza a las 23:30 y dura 150 min, ¿a qué hora termina?",
     // una herramienta que devuelva "Hora actual: 18:16" no respondió la pregunta.
     const isDurationOrProjectionQuery =
-      /(?:dura|duracion|a que hora termina|dentro de \d+|en \d+ dias|que fecha sera|cada \d+ dias|se repite)/i.test(
+      /(?:dura|duracion|tarda\s+\d+|a que hora termina|dentro de \d+|en \d+ dias|que fecha sera|cada \d+ dias|se repite)/i.test(
         n,
       );
     const isStaticCurrentTimeResult =
       /^Hora actual:\s*\d{1,2}:\d{2}/i.test(cleanResult) ||
       /^Hoy es (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/i.test(cleanResult);
+
+    const requestedFields = n.match(/\b(?:indica|dime|decime|dame|menciona|incluye|inclui|devuelve|responde|dinos)\s+([^.!?]+)/i)?.[1];
+    const asksForOtherFacts =
+      /\b(?:cuanto (?:cuesta|sale)|(?:desde|de) donde (?:sale|parte)|cual es (?:el precio|la tarifa|la estacion))\b/i.test(n) ||
+      requestedFields?.split(/\s*,\s*|\s+y\s+/).some((field) =>
+        /^(?:(?:el|la|su)\s+)?(?:estacion|precio|tarifa|costo|importe|origen|destino)\b/i.test(field.trim()),
+      );
+    if (toolName === 'direct_tool' && isDurationOrProjectionQuery && asksForOtherFacts) {
+      const result = this.dateMathTool.resolve(userMessage);
+      if (result.operation === 'add_duration' && result.result &&
+          (isStaticCurrentTimeResult || cleanResult === result.result)) {
+        return {
+          valid: false,
+          verifiedPartialAnswer: result.result,
+          reason: 'El calculo temporal cubre solo una parte de la solicitud',
+          fallbackToLLM: true,
+        };
+      }
+    }
 
     if (isDurationOrProjectionQuery && isStaticCurrentTimeResult) {
       this.logger.warn(

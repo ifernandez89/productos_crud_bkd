@@ -18,6 +18,27 @@ describe('ToolResultValidatorService — Closed-Loop Tool Output Validation', ()
     expect(validation.effectiveAnswer).toContain('02:00 hs (del día siguiente)');
   });
 
+  it.each([
+    'Si el tren sale de Retiro a las 08:45, tarda 35 minutos y cuesta 2400 pesos. Indica estacion, hora de llegada y precio.',
+    'El tren sale a las 08:45, tarda 35 minutos y cuesta 2400 pesos. A que hora llega y cuanto cuesta?',
+  ])('conserva el calculo cuando la consulta pide otros datos: %s', (query) => {
+    const direct = validator.validateToolResult(query, 'direct_tool', 'Hora actual: 18:16');
+    expect(direct).toMatchObject({ valid: false, fallbackToLLM: true });
+    expect(direct.verifiedPartialAnswer).toContain('09:20');
+    const recovered = validator.validateToolResult(query, 'direct_tool', direct.verifiedPartialAnswer);
+    expect(recovered).toEqual(direct);
+  });
+
+  it.each([
+    'El tren sale de Retiro a las 08:45, tarda 35 minutos y cuesta 2400 pesos. A que hora llega?',
+    'El tren sale de Retiro a las 08:45 y tarda 35 minutos. Indica la hora de llegada a la estacion.',
+  ])('mantiene la respuesta directa cuando solo se solicita la hora: %s', (query) => {
+    const result = validator.validateToolResult(query, 'direct_tool', 'Hora actual: 18:16');
+    expect(result).toMatchObject({ valid: true, fallbackToLLM: false });
+    expect(result.effectiveAnswer).toContain('09:20');
+    expect(result.verifiedPartialAnswer).toBeUndefined();
+  });
+
   it('debe invalidar una búsqueda web fallida si la consulta es conceptual y derivar a LLM', () => {
     const query =
       '¿Cómo investigarías experimentalmente si un material conduce mejor el calor que otro?';

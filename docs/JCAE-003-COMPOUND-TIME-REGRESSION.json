@@ -1,0 +1,540 @@
+{
+  "suite": "JCAE-003 HTTP concise pilot",
+  "revision": "caa23550d79517",
+  "provider": "llamacpp",
+  "model": "qwen3:8b",
+  "samples": {
+    "control": [
+      {
+        "round": 1,
+        "query": 1,
+        "inference": {
+          "firstCallMs": 7,
+          "calls": [
+            {
+              "ms": 793,
+              "status": 200,
+              "promptMs": 22.44,
+              "generationMs": 21.901,
+              "promptTokens": 268,
+              "completionTokens": 3,
+              "tokensPerSecond": 91.32003104881056,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 2316,
+              "status": 200,
+              "promptMs": 1096.065,
+              "generationMs": 1121.351,
+              "promptTokens": 6160,
+              "completionTokens": 103,
+              "tokensPerSecond": 90.96170601354972,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 0
+        },
+        "scenario": "schedule",
+        "eligible": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "requiresSources": false,
+        "sourcesHash": "1ad6474be30c4bbbb76a76c2c54c6253bed8306bb627b1a85acc4466db705717",
+        "status": 201,
+        "ms": 3394,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 2,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 2,
+        "inference": {
+          "firstCallMs": 312,
+          "calls": [
+            {
+              "ms": 7537,
+              "status": 200,
+              "promptMs": 1731.092,
+              "generationMs": 3317.202,
+              "promptTokens": 7801,
+              "completionTokens": 291,
+              "tokensPerSecond": 87.42307523026936,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 0
+        },
+        "scenario": "library",
+        "eligible": true,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": true,
+        "sourcesHash": "6fbd554dcfb597efcfe125bdc11ff7cf0f36bc3db2b0cf2cb796e150bef67745",
+        "status": 201,
+        "ms": 7856,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 3,
+        "inference": {
+          "firstCallMs": null,
+          "calls": [],
+          "treatments": 0
+        },
+        "scenario": "arithmetic",
+        "eligible": false,
+        "checks": [
+          true
+        ],
+        "requiresSources": false,
+        "status": 201,
+        "ms": 27,
+        "provider": null,
+        "model": null,
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 4,
+        "inference": {
+          "firstCallMs": 11,
+          "calls": [
+            {
+              "ms": 81,
+              "status": 200,
+              "promptMs": 12.311,
+              "generationMs": 10.281,
+              "promptTokens": 255,
+              "completionTokens": 2,
+              "tokensPerSecond": 97.26680284019064,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 504,
+              "status": 200,
+              "promptMs": 12.689,
+              "generationMs": 445.561,
+              "promptTokens": 1249,
+              "completionTokens": 46,
+              "tokensPerSecond": 100.99627211537815,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 0
+        },
+        "scenario": "memory-seed",
+        "eligible": false,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": false,
+        "status": 201,
+        "ms": 694,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 5,
+        "inference": {
+          "firstCallMs": 7,
+          "calls": [
+            {
+              "ms": 97,
+              "status": 200,
+              "promptMs": 17.972,
+              "generationMs": 21.35,
+              "promptTokens": 237,
+              "completionTokens": 3,
+              "tokensPerSecond": 93.67681498829039,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 697,
+              "status": 200,
+              "promptMs": 182.109,
+              "generationMs": 468.111,
+              "promptTokens": 1976,
+              "completionTokens": 48,
+              "tokensPerSecond": 100.4035367679888,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 0
+        },
+        "scenario": "memory-recall",
+        "eligible": true,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": false,
+        "status": 201,
+        "ms": 999,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 6,
+        "inference": {
+          "firstCallMs": 6,
+          "calls": [
+            {
+              "ms": 5424,
+              "status": 200,
+              "promptMs": 12.261,
+              "generationMs": 9.538,
+              "promptTokens": 235,
+              "completionTokens": 2,
+              "tokensPerSecond": 104.84378276368211,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 14553,
+              "status": 200,
+              "promptMs": 981.381,
+              "generationMs": 13555.773,
+              "promptTokens": 4618,
+              "completionTokens": 1248,
+              "tokensPerSecond": 91.99032766335053,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 0
+        },
+        "scenario": "herbarium",
+        "eligible": true,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": true,
+        "sourcesHash": "387e41db8b90cd173689af1d05424377c3d11ef1964f8443d50ab9ef5b2373c2",
+        "status": 201,
+        "ms": 20098,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      }
+    ],
+    "concise": [
+      {
+        "round": 1,
+        "query": 1,
+        "inference": {
+          "firstCallMs": 6,
+          "calls": [
+            {
+              "ms": 1268,
+              "status": 200,
+              "promptMs": 10.076,
+              "generationMs": 18.868,
+              "promptTokens": 268,
+              "completionTokens": 3,
+              "tokensPerSecond": 105.999576001696,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 1874,
+              "status": 200,
+              "promptMs": 1333.939,
+              "generationMs": 519.939,
+              "promptTokens": 6206,
+              "completionTokens": 48,
+              "tokensPerSecond": 90.39521943920344,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 1
+        },
+        "scenario": "schedule",
+        "eligible": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "requiresSources": false,
+        "sourcesHash": "1ad6474be30c4bbbb76a76c2c54c6253bed8306bb627b1a85acc4466db705717",
+        "status": 201,
+        "ms": 3352,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 2,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 2,
+        "inference": {
+          "firstCallMs": 275,
+          "calls": [
+            {
+              "ms": 4543,
+              "status": 200,
+              "promptMs": 1756.153,
+              "generationMs": 2279.906,
+              "promptTokens": 7847,
+              "completionTokens": 201,
+              "tokensPerSecond": 87.72291489210521,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 1
+        },
+        "scenario": "library",
+        "eligible": true,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": true,
+        "sourcesHash": "6fbd554dcfb597efcfe125bdc11ff7cf0f36bc3db2b0cf2cb796e150bef67745",
+        "status": 201,
+        "ms": 4824,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 4,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 3,
+        "inference": {
+          "firstCallMs": null,
+          "calls": [],
+          "treatments": 0
+        },
+        "scenario": "arithmetic",
+        "eligible": false,
+        "checks": [
+          true
+        ],
+        "requiresSources": false,
+        "status": 201,
+        "ms": 22,
+        "provider": null,
+        "model": null,
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 4,
+        "inference": {
+          "firstCallMs": 7,
+          "calls": [
+            {
+              "ms": 3463,
+              "status": 200,
+              "promptMs": 20.151,
+              "generationMs": 11.674,
+              "promptTokens": 255,
+              "completionTokens": 2,
+              "tokensPerSecond": 85.66044200788076,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 731,
+              "status": 200,
+              "promptMs": 249.411,
+              "generationMs": 467.197,
+              "promptTokens": 1249,
+              "completionTokens": 48,
+              "tokensPerSecond": 100.5999610442704,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 0
+        },
+        "scenario": "memory-seed",
+        "eligible": false,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": false,
+        "status": 201,
+        "ms": 4313,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 5,
+        "inference": {
+          "firstCallMs": 6,
+          "calls": [
+            {
+              "ms": 112,
+              "status": 200,
+              "promptMs": 12.225,
+              "generationMs": 19.162,
+              "promptTokens": 237,
+              "completionTokens": 3,
+              "tokensPerSecond": 104.37323870159692,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 652,
+              "status": 200,
+              "promptMs": 144.739,
+              "generationMs": 442.409,
+              "promptTokens": 2024,
+              "completionTokens": 45,
+              "tokensPerSecond": 99.45548124020985,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 1
+        },
+        "scenario": "memory-recall",
+        "eligible": true,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": false,
+        "status": 201,
+        "ms": 965,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 0,
+        "answered": true
+      },
+      {
+        "round": 1,
+        "query": 6,
+        "inference": {
+          "firstCallMs": 4,
+          "calls": [
+            {
+              "ms": 116,
+              "status": 200,
+              "promptMs": 16.89,
+              "generationMs": 11.837,
+              "promptTokens": 235,
+              "completionTokens": 2,
+              "tokensPerSecond": 84.48086508405846,
+              "finishReason": "stop"
+            },
+            {
+              "ms": 7374,
+              "status": 200,
+              "promptMs": 763.355,
+              "generationMs": 6542.671,
+              "promptTokens": 4664,
+              "completionTokens": 612,
+              "tokensPerSecond": 93.3869363139305,
+              "finishReason": "stop"
+            }
+          ],
+          "treatments": 1
+        },
+        "scenario": "herbarium",
+        "eligible": true,
+        "checks": [
+          true,
+          true
+        ],
+        "requiresSources": true,
+        "sourcesHash": "387e41db8b90cd173689af1d05424377c3d11ef1964f8443d50ab9ef5b2373c2",
+        "status": 201,
+        "ms": 7613,
+        "provider": "llamacpp",
+        "model": "qwen3:8b",
+        "sources": 6,
+        "answered": true
+      }
+    ],
+    "control-warmup": {
+      "inference": {
+        "firstCallMs": 26,
+        "calls": [
+          {
+            "ms": 277,
+            "status": 200,
+            "promptMs": 249.895,
+            "generationMs": 23.264,
+            "promptTokens": 231,
+            "completionTokens": 2,
+            "tokensPerSecond": 42.98486932599725,
+            "finishReason": "stop"
+          },
+          {
+            "ms": 1041,
+            "status": 200,
+            "promptMs": 677.136,
+            "generationMs": 347.465,
+            "promptTokens": 3291,
+            "completionTokens": 35,
+            "tokensPerSecond": 97.85158217374412,
+            "finishReason": "stop"
+          }
+        ],
+        "treatments": 0
+      },
+      "status": 201,
+      "ms": 3557,
+      "provider": "llamacpp",
+      "model": "qwen3:8b",
+      "sources": 4,
+      "answered": true
+    },
+    "concise-warmup": {
+      "inference": {
+        "firstCallMs": 26,
+        "calls": [
+          {
+            "ms": 793,
+            "status": 200,
+            "promptMs": 11.773,
+            "generationMs": 10.127,
+            "promptTokens": 231,
+            "completionTokens": 2,
+            "tokensPerSecond": 98.74592673052236,
+            "finishReason": "stop"
+          },
+          {
+            "ms": 459,
+            "status": 200,
+            "promptMs": 13.184,
+            "generationMs": 350.009,
+            "promptTokens": 3291,
+            "completionTokens": 35,
+            "tokensPerSecond": 97.14035924790505,
+            "finishReason": "stop"
+          }
+        ],
+        "treatments": 0
+      },
+      "status": 201,
+      "ms": 1765,
+      "provider": "llamacpp",
+      "model": "qwen3:8b",
+      "sources": 4,
+      "answered": true
+    }
+  }
+}

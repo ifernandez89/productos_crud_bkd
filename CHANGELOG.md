@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 
 
+### JCAE-003 — Respuestas completas en consultas temporales compuestas (2026-12-04)
+
+- El cálculo de duración se conserva como resultado verificado al completar los demás campos solicitados. Las preguntas que solo piden la hora conservan su respuesta directa.
+- El caso del tren devolvió Retiro, 09:20 y 2.400 pesos en ambas variantes. La repetición HTTP pasó 12/12 comprobaciones. Cuatro suites pasaron 43/43 pruebas y TypeScript compiló correctamente.
+- [Seguimiento y verificación](docs/JCAE-003-CONCISE-HTTP-BENCHMARK.md#seguimiento-de-la-respuesta-parcial).
+
 ### JCAE-003 — Piloto HTTP de respuesta concisa (2026-12-04)
 
 - Dos copias de evaluación en la misma revisión completaron 24/24 solicitudes HTTP y 10/12 comprobaciones por variante. En los seis pares donde se aplicó la instrucción, la suma HTTP bajó de 54,35 a 41,48 s y la salida de 3.371 a 2.431 tokens. El P50 de toda la muestra subió de 1,04 a 2,74 s.

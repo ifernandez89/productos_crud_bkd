@@ -1136,6 +1136,16 @@ export class JarvisService {
             toolAnswer,
           );
 
+          if (validation.verifiedPartialAnswer) {
+            toolsUsed.push('direct_tool');
+            return await this.respondWithLLM(
+              userMessage, sessionId, providerName, provider, toolsUsed, startTime,
+              undefined, prefetchedRagContext, mode, retrievedChunksList,
+              options.mode, intent, ragRetrievalStatus, memoryAuthorized, ragAuthorized,
+              effectiveMaxHistory, options.voiceContext, validation.verifiedPartialAnswer,
+            );
+          }
+
           if (
             validation.valid &&
             validation.effectiveAnswer &&
@@ -1840,6 +1850,7 @@ export class JarvisService {
     useDocuments: boolean = true,
     maxHistoryMessages: number = 16,
     voiceContext?: JarvisVoiceContext,
+    verifiedPartialAnswer?: string,
   ): Promise<string> {
     const effectiveHistoryForPrompt =
       maxHistoryMessages === 0
@@ -1956,6 +1967,12 @@ export class JarvisService {
         `Solo si persiste una ambigüedad genuina, ofrecé las 1-2 interpretaciones más probables y pedí confirmación breve.\n`;
     }
 
+    const verifiedToolInstruction = verifiedPartialAnswer
+      ? '\n\n[C\u00c1LCULO TEMPORAL VERIFICADO]\n' + verifiedPartialAnswer +
+        '\nConserva el resultado temporal exacto. Completa los dem\u00e1s datos pedidos usando los datos expl\u00edcitos del mensaje del usuario; si falta alguno, ind\u00edcalo sin inventar. Da el resultado completo en una respuesta breve.'
+      : '';
+    finalSystemPrompt += verifiedToolInstruction;
+
     const distinctRagDocIds = new Set(
       (retrievedChunks || [])
         .map((c) => c.document?.id ?? c.documentId)
@@ -1988,7 +2005,7 @@ export class JarvisService {
             {
               role: 'system',
               content:
-                'Sos JarBees, un asistente inteligente y riguroso. Respondé en español de forma analítica, precisa y fundamentada a la pregunta del usuario.',
+                'Sos JarBees, un asistente inteligente y riguroso. Respondé en español de forma analítica, precisa y fundamentada a la pregunta del usuario.' + verifiedToolInstruction,
             },
             { role: 'user', content: userMessage },
           ],
@@ -2067,7 +2084,7 @@ export class JarvisService {
             {
               role: 'system',
               content:
-                'Sos JarBees, un asistente inteligente, empático y conversacional. Respondé en español de forma directa, cálida y natural.',
+                'Sos JarBees, un asistente inteligente, empático y conversacional. Respondé en español de forma directa, cálida y natural.' + verifiedToolInstruction,
             },
             { role: 'user', content: userMessage },
           ],
@@ -2102,6 +2119,7 @@ export class JarvisService {
     // JCAE-RAG-001: Nunca descartar respuestas fundadas en RAG, Herbario/conocimiento local
     // ni en modos técnicos especializados mediante web_fallback.
     const isEvasiveResponse =
+      !verifiedPartialAnswer &&
       !webContext &&
       !isAutobiographical &&
       !isGroundedLocalOrRag &&
