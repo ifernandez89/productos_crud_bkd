@@ -21,6 +21,22 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
     expect(result.confidence).toBe('high');
   });
 
+  it.each(['¿Cuánto es (145 × 37) + 289?', '84 ÷ 7', '100 − 45'])(
+    'clasifica la aritmética Unicode sin inferencia: %s',
+    async (message) => {
+      await expect(router.classify(message)).resolves.toMatchObject({
+        intent: 'TOOL',
+        confidence: 'high',
+        reason: 'math tool',
+      });
+    },
+  );
+
+  it('conserva las dimensiones expresadas con × como una consulta de texto', async () => {
+    await expect(router.classify('La resolución del monitor es 1920 × 1080 píxeles.'))
+      .resolves.toMatchObject({ intent: 'LOCAL' });
+  });
+
   it('debe clasificar "clima astral" y variantes como ASTROLOGY', async () => {
     const r1 = await router.classify('cuál es el clima astral de hoy?');
     expect(r1.intent).toBe('ASTROLOGY');

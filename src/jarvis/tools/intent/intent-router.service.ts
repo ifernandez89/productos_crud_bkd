@@ -4,6 +4,7 @@ import { resolveIntentModel } from '../../../shared/ollama-config';
 import { DisciplinesCatalogService } from '../../knowledge/disciplines-catalog.service';
 import { CapabilityRegistryService } from '../../config/capability-registry.service';
 import { InferenceGatewayService } from '../../llm/inference-gateway.service';
+import { MathCapability } from '../../capabilities/math.capability';
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 
@@ -359,6 +360,7 @@ export class IntentRouterService {
       return { intent: 'TOOL', confidence: 'high', reason: 'economy tool' };
     }
     if (
+      MathCapability.isUnicodeArithmeticExpression(message) ||
       /(\d+\s*[\+\*\/\^]\s*\d|\d+\s+-\s+\d|raiz cuadrada|logaritmo|calcula |integral |derivada )/i.test(
         n,
       )

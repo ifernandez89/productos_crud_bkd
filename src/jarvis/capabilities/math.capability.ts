@@ -56,6 +56,10 @@ const ALLOWED_CONSTANTS = new Map<string, number>([
   ['e', Math.E],
 ]);
 
+function normalizeMathOperators(text: string): string {
+  return text.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+}
+
 export class MathCapability implements ICapability<MathResultData> {
   readonly id = 'math';
   readonly name = 'Matemáticas y Aritmética Determinista';
@@ -65,6 +69,16 @@ export class MathCapability implements ICapability<MathResultData> {
   readonly defaultTimeoutMs = 1500;
 
   private readonly defaultTimezone = 'America/Argentina/Buenos_Aires';
+
+  static isUnicodeArithmeticExpression(message: string): boolean {
+    return (
+      /\d\s*[×÷]\s*\d|\d\s+−\s+\d/.test(message) &&
+      (/^\s*[¿¡]?[\s\d.,()+*/^%×÷−-]+[?!.]?\s*$/.test(message) ||
+        /^(?:[¿¡]\s*)?(?:cu[aá]nto\s+es|calcul[aá](?:r|me)?|cu[aá]l\s+es\s+el\s+resultado\s+de)\b/i.test(
+          message.trim(),
+        ))
+    );
+  }
 
   /**
    * isMathExpression: Detección estática de intención matemática o de cálculo temporal.
@@ -96,6 +110,7 @@ export class MathCapability implements ICapability<MathResultData> {
     return (
       hasExplicitNonMinusOperator ||
       hasSpacedMinusOperator ||
+      MathCapability.isUnicodeArithmeticExpression(userMessage) ||
       hasTightMinusWithVerb ||
       hasMathVerbs
     );
@@ -135,7 +150,7 @@ export class MathCapability implements ICapability<MathResultData> {
       };
     }
 
-    const normalized = userMessage
+    const normalized = normalizeMathOperators(userMessage)
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -273,7 +288,7 @@ export class MathCapability implements ICapability<MathResultData> {
     }
 
     // 2. Extraer expresión que contenga números, paréntesis opcionales y operadores aritméticos
-    const mathMatch = raw.match(
+    const mathMatch = normalizeMathOperators(raw).match(
       /(?:[a-zA-Z_]+\s*\()?\s*\(*\s*[0-9]+(?:\.[0-9]+)?[\s\)]*[\+\-\*\/\^%][\s0-9\+\-\*\/\^\%\(\)\.\,]*/,
     );
     if (mathMatch) {

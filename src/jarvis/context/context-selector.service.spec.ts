@@ -40,6 +40,25 @@ describe('ContextSelectorService (JCA-001 — Misión 4)', () => {
     });
   });
 
+  it('resume el texto pegado sin autorizar RAG por una clasificación genérica', () => {
+    const plan = service.evaluate({
+      userMessage: 'Resume en dos viñetas este parte. La sala norte admite 120 personas.',
+      classifiedIntent: 'RAG',
+      intentConfidence: 'high',
+    });
+    assert.strictEqual(plan.sources.rag, 'UNNEEDED');
+    assert.strictEqual(plan.policyReason, 'INLINE_TEXT_SUMMARY');
+  });
+
+  it('preserva la búsqueda explícita de documentos en un resumen mixto', () => {
+    const plan = service.evaluate({
+      userMessage: 'Resume este texto: la sala admite 120 personas. Busca en mi biblioteca el aforo anterior.',
+      classifiedIntent: 'RAG',
+      intentConfidence: 'high',
+    });
+    assert.strictEqual(plan.sources.rag, 'REQUESTED');
+  });
+
   describe('Par B: Matemática vs. Deportes (Colisión con "resultado")', () => {
     it('Caso B1: "¿Cuánto es 2+2? Explicá el resultado" no debe activar deportes ni RAG', () => {
       const plan = service.evaluate({

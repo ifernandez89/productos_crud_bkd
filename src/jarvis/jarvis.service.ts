@@ -403,6 +403,7 @@ export class JarvisService {
         !useDocuments ||
         isTechnicalNonRagMode ||
         isPureMathTurn ||
+        (contextPlan.policyReason === 'INLINE_TEXT_SUMMARY' && !isExplicitRagMode) ||
         contextPlan.sources.rag === 'EXCLUDED' ||
         Boolean(contextPlan.exclusions?.excludeDocuments);
 

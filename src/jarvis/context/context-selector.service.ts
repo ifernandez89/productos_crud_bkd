@@ -66,6 +66,10 @@ export class ContextSelectorService {
 
     // ── 2. Detección de Señales de Solicitud Explícita ─────────────────────────
     const explicitRagRequested = this.isExplicitDocumentRequest(normalized);
+    const isInlineSummary =
+      /^(?:por favor,?\s+)?(?:resume|resumi|resumime|resumir|sintetiza)\b[^.!?\n:]{0,75}\b(?:este|esta|el siguiente|la siguiente)\s+(?:texto|parte|extracto|pasaje|fragmento|nota|transcripcion)\s*[:.\n]\s*\S/i.test(
+        normalized,
+      );
     const explicitWebRequested = this.isExplicitWebRequest(normalized);
     const explicitMemoryRequested = this.isExplicitMemoryRequest(normalized);
     const explicitCodeRequested = this.isExplicitCodeRequest(normalized);
@@ -157,6 +161,7 @@ export class ContextSelectorService {
       rag = 'REQUESTED';
     } else if (
       isConceptualOrGeneral ||
+      isInlineSummary ||
       explicitCodeRequested ||
       explicitMathRequested ||
       this.isAutobiographicalMemoryRequest(normalized)
@@ -256,6 +261,8 @@ export class ContextSelectorService {
       policyReason = 'MULTISOURCE_COMPARISON_RAG_AND_WEB';
     } else if (rag === 'REQUESTED') {
       policyReason = 'EXPLICIT_DOCUMENT_RETRIEVAL';
+    } else if (isInlineSummary) {
+      policyReason = 'INLINE_TEXT_SUMMARY';
     } else if (web === 'REQUESTED' || (web === 'SELECTED' && activeTools.length === 0)) {
       policyReason = 'EXPLICIT_WEB_SEARCH';
     } else if (explicitCodeRequested) {

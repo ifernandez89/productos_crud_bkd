@@ -459,6 +459,22 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
     expect(res.data?.result).toBe('5654');
   });
 
+  it.each([
+    ['¿Cuánto es (145 × 37) + 289? Solo dame el resultado.', 5654],
+    ['84 ÷ 7', 12],
+    ['Calculá 100 − 45.', 55],
+  ])('resuelve la expresión con operadores Unicode: %s', async (userMessage, expected) => {
+    expect(MathCapability.isMathExpression(userMessage)).toBe(true);
+    const result = await new MathCapability().execute({
+      userMessage,
+      sessionId: 'sess-unicode-math',
+      contextPlan: { sources: {}, toolStates: {} } as any,
+      abortSignal: new AbortController().signal,
+    });
+    expect(result.status).toBe('SUCCESS');
+    expect(result.data?.numericValue).toBe(expected);
+  });
+
   it('JCAE-RAG-003: UncertaintyEngine NO debe inyectar jerga interna ("documentos RAG") en consultas generales sin corpus', () => {
     const uncertainty = new UncertaintyEngineService();
     const generalReport = uncertainty.evaluateUncertainty(
