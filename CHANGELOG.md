@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project keeps its versioning in `package.json`.
 
+### DEV-001 — Ciclo Seguro de Asistente de Programación en JarBees: Exploración Read-Only, Aislamiento `git worktree`, Verificación Controlada, Orquestación desde Chat e Interfaz de Revisión (2026-12-08)
+
+> **Estado:** ✅ Implementado y validado (`nest build` exit=0, Jest `--runInBand` `25/25` PASS en `dev-001-orchestrator.spec.ts` + `jcae-001-regression.spec.ts`, frontend `tsc --noEmit` exit=0; **Prueba real E2E con `qwen2.5-coder:7b`** en `jarbees_eval`: piloto `index.html` completado en `6.73 s`, Playwright offline `HTTP 200` + `0` errores de consola + captura PNG + workspace principal intacto).
+> **Documentación:** `docs/DEV_001_CODING_ASSISTANT_COMPLETION.md`.
+
+- **Exploración del repositorio en modo solo lectura (`src/jarvis/developer/workspace-explorer.service.ts`)**: `listFiles`, `searchCode`, `readFileSlice` y `exploreForObjective` confinados al workspace bloqueando `.env*`, secretos y *path traversal* (`GET /api/jarbees/dev/explore`).
+- **Edición aislada por misión con `git worktree` (`src/jarvis/developer/workspace-manager.service.ts`)**: creación de worktrees aislados en `storage/worktrees/<missionId>` (`dev/<missionId>`), enlace junction de `node_modules`, bloqueo de rutas protegidas, cálculo de diff unificado e integración/descarte explícito sin tocar el workspace principal hasta aprobación.
+- **Verificación controlada (`src/jarvis/developer/workspace-command-runner.service.ts`)**: lista blanca `shell: false` con entorno sanitizado para `tsc --noEmit`, `jest --runInBand` (Anti-OOM) y verificación visual + consola en Playwright Chromium offline (`127.0.0.1`) con captura PNG.
+- **Orquestación desde el chat y endpoints REST (`development-orchestrator.service.ts`, `jarvis.service.ts`, `jarvis.controller.ts`)**: detección natural de misiones de código/HTML desde `/api/jarbees/query`, generación con `qwen2.5-coder:7b` vía `InferenceGatewayService`, reparación acotada y endpoints `/api/jarbees/dev/missions*` (`preview`, `screenshot`, `approve`, `discard`).
+- **Interfaz de revisión en frontend (`productos_crud_frd`)**: nueva tarjeta interactiva `DevMissionReviewCard` con pestañas **Vista previa** (`iframe` sandboxed), **Diff** coloreado, **Verificaciones** (con screenshot de Playwright) y botones **Aprobar e integrar** / **Descartar**.
+
 
 
 ### Retirado — Cuestionario de Balance Energético (2026-12-04)

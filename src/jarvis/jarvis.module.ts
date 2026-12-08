@@ -132,6 +132,10 @@ import { TaskEnvelopeModule } from './tools/task-envelope/task-envelope.module';
 import { MissionModule } from './mission/mission.module';
 import { ModelOrchestrationModule } from './orchestration/model-orchestration.module';
 import { CognitiveEvaluationModule } from './evaluation/cognitive-evaluation.module';
+import { WorkspaceExplorerService } from './developer/workspace-explorer.service';
+import { WorkspaceManagerService } from './developer/workspace-manager.service';
+import { WorkspaceCommandRunnerService } from './developer/workspace-command-runner.service';
+import { DevelopmentOrchestratorService } from './developer/development-orchestrator.service';
 
 @Module({
   imports: [
@@ -293,6 +297,11 @@ import { CognitiveEvaluationModule } from './evaluation/cognitive-evaluation.mod
     MemoryConsolidationService,
     KnowledgeAccessService,
     MemoryAttentionEngineService,
+    // ── DEV-001: Desarrollo Asistido Aislado ────────────────────────────────
+    WorkspaceExplorerService,
+    WorkspaceManagerService,
+    WorkspaceCommandRunnerService,
+    DevelopmentOrchestratorService,
   ],
   exports: [
     JarvisService,
@@ -357,6 +366,10 @@ import { CognitiveEvaluationModule } from './evaluation/cognitive-evaluation.mod
     MemoryConsolidationService,
     KnowledgeAccessService,
     MemoryAttentionEngineService,
+    WorkspaceExplorerService,
+    WorkspaceManagerService,
+    WorkspaceCommandRunnerService,
+    DevelopmentOrchestratorService,
   ],
 })
 export class JarvisModule {}

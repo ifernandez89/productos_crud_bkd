@@ -71,6 +71,8 @@ import { WebSearchCapability } from './capabilities/web-search.capability';
 import type { MathResultData, WebSearchResultData } from './capabilities/capability.interface';
 import { randomUUID } from 'crypto';
 import { resolveCoderModel } from '../shared/ollama-config';
+import { DevelopmentOrchestratorService } from './developer/development-orchestrator.service';
+import type { DevMissionChatSummary } from './developer/dev-mission.types';
 
 export interface JarvisQueryResult {
   answer: string;
@@ -79,6 +81,7 @@ export interface JarvisQueryResult {
   mode?: string;
   model?: string;
   provider?: string;
+  devMission?: DevMissionChatSummary;
 }
 
 export interface JarvisVoiceContext {
@@ -114,6 +117,7 @@ export class JarvisService {
     string,
     { model?: string; provider?: string }
   >();
+  private readonly sessionLastDevMission = new Map<string, DevMissionChatSummary>();
 
   constructor(
     private readonly memoryRepo: MemoryRepository,
@@ -174,6 +178,8 @@ export class JarvisService {
     private readonly contractValidator?: TaskContractValidatorService,
     @Optional()
     private readonly noveltyGuard?: ResponseNoveltyGuardService,
+    @Optional()
+    private readonly devOrchestrator?: DevelopmentOrchestratorService,
   ) {
     this.providers = new Map([
       ['gateway', this.inferenceGateway],
@@ -253,6 +259,7 @@ export class JarvisService {
     const answer = await this.query(userMessage, { ...options, sessionId });
     const sources = this.getLastSourcesForSession(sessionId);
     const meta = this.sessionLastMeta.get(sessionId);
+    const devMission = this.sessionLastDevMission.get(sessionId);
     return {
       answer,
       sources,
@@ -260,6 +267,7 @@ export class JarvisService {
       mode: options.mode,
       model: meta?.model,
       provider: meta?.provider,
+      ...(devMission ? { devMission } : {}),
     };
   }
 
@@ -272,6 +280,7 @@ export class JarvisService {
     const sessionId = options.sessionId || randomUUID();
     this.sessionLastSources.delete(sessionId);
     this.sessionLastMeta.delete(sessionId);
+    this.sessionLastDevMission.delete(sessionId);
     const taskSessionId = options.sessionId;
     const useMemory = options.useMemory !== false;
     const useDocuments = options.useDocuments !== false;
@@ -518,6 +527,54 @@ export class JarvisService {
           success: true,
         });
         return reply;
+      }
+
+      // ── 4.2.5 DEV-001: Orquestación de misiones de código aisladas desde el chat ──
+      if (this.devOrchestrator) {
+        const devIntent = this.devOrchestrator.detectChatCodingMission(
+          userMessage,
+          options.mode,
+        );
+        if (devIntent.isMission) {
+          this.logger.log(
+            `[DEV-001] Misión de desarrollo detectada desde chat (kind=${devIntent.kind}, targets=${devIntent.targetFiles.join(', ') || 'auto'})`,
+          );
+          const record = await this.devOrchestrator.runDevMission({
+            objective: userMessage,
+            sessionId,
+            kind: devIntent.kind,
+            targetFiles: devIntent.targetFiles,
+          });
+          const summary = this.devOrchestrator.toChatSummary(record);
+          this.setBoundedMapEntry(this.sessionLastDevMission, sessionId, summary);
+          this.setBoundedMapEntry(this.sessionLastMeta, sessionId, {
+            model: record.modelUsed,
+            provider: record.providerUsed,
+          });
+          const reply = this.devOrchestrator.formatChatResponse(record);
+
+          await this.conversationRepo.create({
+            sessionId,
+            role: 'assistant',
+            content: reply,
+            metadata: {
+              source: 'dev_orchestrator',
+              missionId: record.missionId,
+              phase: record.phase,
+            },
+          });
+          await this.agentRunRepo.create({
+            sessionId,
+            question: userMessage,
+            answer: reply,
+            toolsUsed: ['dev_orchestrator', 'workspace_explorer', 'git_worktree'],
+            modelUsed: record.modelUsed,
+            provider: record.providerUsed,
+            durationMs: Date.now() - startTime,
+            success: record.phase === 'awaiting_approval',
+          });
+          return reply;
+        }
       }
 
       // ── 6. RAG pre-search gobernado por ContextSelector (JCA-001 Capa 2) ─────

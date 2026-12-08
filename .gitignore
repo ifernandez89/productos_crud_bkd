@@ -75,6 +75,8 @@ storage/assets/three/
 storage/security/
 storage/engineering-missions/
 storage/character-acquisition/
+storage/worktrees/
+storage/dev-missions/
 
 prisma/dev.db
 data/

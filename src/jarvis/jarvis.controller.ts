@@ -73,6 +73,9 @@ import {
   MemoryConsolidationService,
   SleepConsolidationOptions,
 } from './memory/memory-consolidation.service';
+import { DevelopmentOrchestratorService } from './developer/development-orchestrator.service';
+import { WorkspaceExplorerService } from './developer/workspace-explorer.service';
+import type { DevMissionRequest } from './developer/dev-mission.types';
 
 @ApiTags('jarbees')
 @UseGuards(SecurityKernelAuthGuard)
@@ -122,6 +125,10 @@ export class JarvisController {
     private readonly gpuObserver?: GpuObserverService,
     @Optional()
     private readonly characterAcquisition?: CharacterAcquisitionService,
+    @Optional()
+    private readonly devOrchestrator?: DevelopmentOrchestratorService,
+    @Optional()
+    private readonly workspaceExplorer?: WorkspaceExplorerService,
   ) {}
 
 
@@ -654,6 +661,159 @@ export class JarvisController {
       model: result.model,
       provider: result.provider,
       lastMessage: result.answer,
+      ...(result.devMission ? { devMission: result.devMission } : {}),
+    };
+  }
+
+  // ── DEV-001: Exploración Read-Only, Misiones Aisladas en Worktree y Revisión ──
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Get('dev/explore')
+  @ApiOperation({
+    summary: 'Exploración del repositorio en modo estrictamente solo lectura (listar, buscar, leer rango)',
+  })
+  exploreDevWorkspace(
+    @Query('action') action: 'list' | 'search' | 'read' = 'list',
+    @Query('path') targetPath?: string,
+    @Query('query') searchQuery?: string,
+    @Query('startLine') startLine?: string,
+    @Query('endLine') endLine?: string,
+  ) {
+    if (!this.workspaceExplorer) {
+      throw new BadRequestException('WorkspaceExplorerService no está inicializado.');
+    }
+    if (action === 'search') {
+      if (!searchQuery?.trim()) {
+        throw new BadRequestException('Se requiere el parámetro "query" para buscar código.');
+      }
+      return {
+        success: true,
+        action: 'search',
+        matches: this.workspaceExplorer.searchCode(searchQuery, { subDir: targetPath }),
+      };
+    }
+    if (action === 'read') {
+      if (!targetPath?.trim()) {
+        throw new BadRequestException('Se requiere el parámetro "path" para leer un archivo.');
+      }
+      return {
+        success: true,
+        action: 'read',
+        slice: this.workspaceExplorer.readFileSlice(
+          targetPath,
+          startLine ? parseInt(startLine, 10) : 1,
+          endLine ? parseInt(endLine, 10) : 120,
+        ),
+      };
+    }
+    return {
+      success: true,
+      action: 'list',
+      files: this.workspaceExplorer.listFiles(targetPath || ''),
+    };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Get('dev/missions')
+  @ApiOperation({ summary: 'Listar misiones de desarrollo aisladas (DEV-001)' })
+  listDevMissions() {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    return {
+      success: true,
+      missions: this.devOrchestrator.listMissions(),
+    };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Get('dev/missions/:missionId')
+  @ApiOperation({ summary: 'Obtener detalle, diff y verificaciones de una misión DEV-001' })
+  getDevMission(@Param('missionId') missionId: string) {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    const mission = this.devOrchestrator.getMissionOrThrow(missionId);
+    return {
+      success: true,
+      mission: this.devOrchestrator.toChatSummary(mission),
+      exploration: mission.exploration,
+    };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Get('dev/missions/:missionId/preview')
+  @ApiOperation({ summary: 'Obtener el HTML generado en el worktree aislado para vista previa sandboxed' })
+  getDevMissionPreview(@Param('missionId') missionId: string) {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    const preview = this.devOrchestrator.getMissionHtmlPreview(missionId);
+    return { success: true, ...preview };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Get('dev/missions/:missionId/screenshot')
+  @ApiOperation({ summary: 'Obtener la captura visual PNG tomada por Playwright durante la verificación' })
+  getDevMissionScreenshot(@Param('missionId') missionId: string) {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    const screenshot = this.devOrchestrator.getMissionScreenshotBase64(missionId);
+    return { success: true, ...screenshot };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
+  @Post('dev/missions')
+  @ApiOperation({ summary: 'Ejecutar una misión de desarrollo en worktree aislado con verificación controlada' })
+  async runDevMission(@Body() body: DevMissionRequest) {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    if (!body?.objective?.trim()) {
+      throw new BadRequestException('Se requiere el campo "objective".');
+    }
+    const record = await this.devOrchestrator.runDevMission(body);
+    return {
+      success: record.phase === 'awaiting_approval',
+      mission: this.devOrchestrator.toChatSummary(record),
+      summary: this.devOrchestrator.formatChatResponse(record),
+    };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
+  @Post('dev/missions/:missionId/approve')
+  @ApiOperation({ summary: 'Aprobar e integrar al workspace principal los cambios verificados del worktree' })
+  async approveDevMission(@Param('missionId') missionId: string) {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    const record = await this.devOrchestrator.approveMission(missionId);
+    return {
+      success: true,
+      mission: this.devOrchestrator.toChatSummary(record),
+    };
+  }
+
+  @UseGuards(SecurityKernelAuthGuard)
+  @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
+  @Post('dev/missions/:missionId/discard')
+  @ApiOperation({ summary: 'Descartar una misión DEV-001 eliminando su worktree aislado sin tocar el workspace principal' })
+  async discardDevMission(@Param('missionId') missionId: string) {
+    if (!this.devOrchestrator) {
+      throw new BadRequestException('DevelopmentOrchestratorService no está inicializado.');
+    }
+    const record = await this.devOrchestrator.discardMission(missionId);
+    return {
+      success: true,
+      mission: this.devOrchestrator.toChatSummary(record),
     };
   }
 
