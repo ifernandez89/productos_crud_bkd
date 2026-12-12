@@ -376,8 +376,8 @@ export class DevelopmentOrchestratorService {
         : '',
       params.exploration.readSnippets.length > 0
         ? `Fragmentos leídos en modo solo lectura:\n${params.exploration.readSnippets
-            .slice(0, 3)
-            .map((s) => `--- ${s.file} (L${s.startLine}-L${s.endLine}) ---\n${s.content.slice(0, 1500)}`)
+            .slice(0, 4)
+            .map((s) => `--- ${s.file} (L${s.startLine}-L${s.endLine} de ${s.totalLines}) ---\n${s.content.slice(0, 9000)}`)
             .join('\n\n')}`
         : '',
     ]
@@ -398,11 +398,22 @@ export class DevelopmentOrchestratorService {
 
     const systemPrompt = [
       'Sos el motor de ingeniería de software de JarBees (DEV-001).',
-      'Tu trabajo es generar un plan conciso y los archivos completos a escribir dentro de un git worktree aislado.',
+      'Tu trabajo es generar en UNA SOLA respuesta un plan breve y TODOS los archivos completos a escribir dentro de un git worktree aislado.',
+      'IMPORTANTE: No hay herramientas interactivas de terminal/planificación (NO llames a TaskUpdate, Read, Glob, Grep, Edit ni Bash). Emití TODOS los archivos completos directamente en esta respuesta.',
+      'FORMATO DE SALIDA OBLIGATORIO (sin escapar comillas ni envolver código en JSON):',
+      '<<<PLAN>>>',
+      '- paso 1',
+      '- paso 2',
+      '<<<END_PLAN>>>',
+      '<<<FILE: ruta/relativa/del/archivo>>>',
+      '...contenido completo y exacto del archivo...',
+      '<<<END_FILE>>>',
+      '',
       'REGLAS ESTRICTAS:',
-      '- Respondé ÚNICAMENTE con un objeto JSON válido con la forma exacta:',
-      '  {"plan": ["paso 1", "paso 2"], "files": [{"path": "ruta/relativa", "content": "contenido completo"}]}',
-      '- No agregues texto fuera del JSON. Usá rutas relativas limpias sin ".." ni barra inicial.',
+      '- Emití un bloque <<<FILE: ...>>> ... <<<END_FILE>>> por CADA archivo requerido (todos en este mismo turno).',
+      '- Usá rutas relativas limpias sin ".." ni barra inicial.',
+      '- Si modificás un archivo existente del repositorio, preservá TODOS sus imports, clases y métodos existentes intactos.',
+      '- Sé conciso y limpio: evitá comentarios JSDoc excesivos para no agotar el presupuesto de tokens.',
       htmlRules,
     ].join('\n');
 
@@ -414,7 +425,7 @@ export class DevelopmentOrchestratorService {
       explorationBlock,
       repairNote,
       '',
-      'Devolvé únicamente el JSON con "plan" y "files".',
+      'Devolvé únicamente el bloque <<<PLAN>>> y los bloques <<<FILE: ...>>> correspondientes.',
     ].join('\n');
 
     const res = await this.inferenceGateway.generate({
@@ -424,7 +435,7 @@ export class DevelopmentOrchestratorService {
         { role: 'user', content: userPrompt },
       ],
       temperature: 0.15,
-      maxTokens: 3200,
+      maxTokens: 5120,
       think: false,
       allowRemoteFallback: false,
       sensitivity: 'private',
@@ -456,7 +467,84 @@ export class DevelopmentOrchestratorService {
       .replace(/<think>[\s\S]*?<\/think>/gi, '')
       .trim();
 
-    // 1. Intento JSON directo o bloque ```json
+    // 0. Formato delimitado sin escape (<<<PLAN>>> + <<<FILE: path>>> ... <<<END_FILE>>>)
+    const delimitedFiles: Array<{ path: string; content: string }> = [];
+    const fileBlockRegex =
+      /<<<FILE:\s*([^\r\n>]+?)>>>\r?\n([\s\S]*?)<<<END_FILE>>>/gi;
+    let fileMatch: RegExpExecArray | null;
+    while ((fileMatch = fileBlockRegex.exec(cleaned)) !== null) {
+      const relPath = fileMatch[1]
+        .trim()
+        .replace(/^['"`]|['"`]$/g, '')
+        .replace(/\\/g, '/')
+        .replace(/^\/+/, '');
+      let fileContent = fileMatch[2];
+      // Si el modelo envolvió el contenido del bloque en ```lang ... ```, desenvuelver limpiamente
+      const singleFence = fileContent.trim().match(/^```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)\r?\n```$/);
+      if (singleFence) {
+        fileContent = singleFence[1];
+      }
+      if (relPath && fileContent.trim().length > 0) {
+        delimitedFiles.push({
+          path: relPath,
+          content: fileContent.replace(/\r?\n$/, '') + '\n',
+        });
+      }
+    }
+
+    if (delimitedFiles.length > 0) {
+      const planMatch = cleaned.match(/<<<PLAN>>>\r?\n?([\s\S]*?)<<<END_PLAN>>>/i);
+      const plan = planMatch
+        ? planMatch[1]
+            .split(/\r?\n/)
+            .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
+            .filter(Boolean)
+            .slice(0, 8)
+        : [
+            'Analizar contexto del proyecto en modo solo lectura',
+            `Generar archivos en worktree aislado (${delimitedFiles.map((f) => f.path).join(', ')})`,
+            'Ejecutar verificaciones controladas',
+          ];
+      return { plan, files: delimitedFiles };
+    }
+
+    // 0.5. Formato nativo agéntico XML <tool_call><function=Write|write_file> (MiMo-V2.6 / Qwen3.5 RL)
+    const toolCallFiles: Array<{ path: string; content: string }> = [];
+    const writeCallRegex =
+      /<tool_call>\s*<function=(?:Write|write_file|create_file)>([\s\S]*?)<\/function>\s*<\/tool_call>/gi;
+    let tcMatch: RegExpExecArray | null;
+    while ((tcMatch = writeCallRegex.exec(cleaned)) !== null) {
+      const body = tcMatch[1];
+      const pathMatch = body.match(
+        /<parameter=(?:file_path|path|filename)>([\s\S]*?)<\/parameter>/i,
+      );
+      const contentMatch = body.match(
+        /<parameter=(?:content|code|text)>([\s\S]*?)<\/parameter>/i,
+      );
+      if (pathMatch && contentMatch) {
+        const relPath = pathMatch[1]
+          .trim()
+          .replace(/^['"`]|['"`]$/g, '')
+          .replace(/\\/g, '/')
+          .replace(/^\/+/, '');
+        const content = contentMatch[1].replace(/^\r?\n/, '').replace(/\r?\n$/, '') + '\n';
+        if (relPath && content.trim().length > 0) {
+          toolCallFiles.push({ path: relPath, content });
+        }
+      }
+    }
+    if (toolCallFiles.length > 0) {
+      return {
+        plan: [
+          'Analizar contexto del proyecto en modo solo lectura',
+          `Escribir archivos en worktree aislado (${toolCallFiles.map((f) => f.path).join(', ')})`,
+          'Ejecutar verificaciones controladas',
+        ],
+        files: toolCallFiles,
+      };
+    }
+
+    // 1. Intento JSON directo o bloque ```json (compatibilidad retroactiva)
     const jsonFence = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const jsonCandidate = jsonFence ? jsonFence[1].trim() : cleaned;
     const braceStart = jsonCandidate.indexOf('{');

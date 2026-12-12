@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project keeps its versioning in `package.json`.
 
+### DEV-001 — Benchmark Controlado A/B `MiMo-V2.6 9B` vs `qwen2.5-coder:7b/14b` y Mejoras de Arnés (2026-12-12)
+
+> **Estado:** ✅ Evaluado y documentado (`docs/DEV_001_MIMO_V26_BENCHMARK_REPORT.md`). **Decisión:** conservar `qwen2.5-coder:7b` como coder por defecto en modo one-shot (`5/5` cumplimiento de formato, `2/5` misiones aprobadas, `100 tok/s`, `5.38 GB` VRAM) y mantener `mimo-v2.6:9b` (`5.44 GB`, `2.7 s` carga, `90 tok/s`, `6.17 GB` VRAM) como preset opcional para futuros flujos agénticos multi-turno con `tools` nativas.
+
+- **Corrección `runTypecheck()` (`workspace-command-runner.service.ts`)**: usa `tsconfig.build.json` cuando existe en el worktree en lugar de `tsconfig.json`, eliminando falsos fallos `TS5097` por specs de `node --test`.
+- **Protocolo de salida resiliente sin escape JSON (`development-orchestrator.service.ts`, `workspace-explorer.service.ts`)**: bloques delimitados `<<<PLAN>>>` + `<<<FILE: ruta>>>...<<<END_FILE>>>`, soporte de `<tool_call><function=Write>`, lectura completa de archivos objetivo explícitos (hasta 350 líneas) y `maxTokens = 5120` (subiendo el cumplimiento de formato de `qwen2.5-coder:7b` de `3/5` a `5/5`).
+- **Preset opcional `MiMo-V2.6 9B` (`models_presets.ini`, `llamacpp.provider.ts`)**: registrado `[mimo-v2.6:9b]` (`ctx-size = 12288`) junto a `ctx-size = 12288` para `[qwen2.5-coder:7b]`.
+
 ### DEV-001 — Ciclo Seguro de Asistente de Programación en JarBees: Exploración Read-Only, Aislamiento `git worktree`, Verificación Controlada, Orquestación desde Chat e Interfaz de Revisión (2026-12-08)
 
 > **Estado:** ✅ Implementado y validado (`nest build` exit=0, Jest `--runInBand` `25/25` PASS en `dev-001-orchestrator.spec.ts` + `jcae-001-regression.spec.ts`, frontend `tsc --noEmit` exit=0; **Prueba real E2E con `qwen2.5-coder:7b`** en `jarbees_eval`: piloto `index.html` completado en `6.73 s`, Playwright offline `HTTP 200` + `0` errores de consola + captura PNG + workspace principal intacto).

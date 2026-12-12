@@ -102,6 +102,9 @@ export class LlamaCppProvider implements ILLMProvider {
       'coder-14b': 'qwen2.5-coder:14b',
       'qwen-coder': configuredCoder,
       coder: configuredCoder,
+      'mimo-v2.6:9b': 'mimo-v2.6:9b',
+      'mimo-v2.6': 'mimo-v2.6:9b',
+      'mimo-coder': 'mimo-v2.6:9b',
     };
     return aliasMap[clean] || modelName;
   }
@@ -122,6 +125,7 @@ export class LlamaCppProvider implements ILLMProvider {
       'qwen3:8b': 'Qwen3-8B-Q4_K_M.gguf',
       'qwen2.5-coder:7b': 'qwen2.5-coder-7b-instruct-q4_k_m.gguf',
       'qwen2.5-coder:14b': 'qwen2.5-coder-14b-q4_k_m.gguf',
+      'mimo-v2.6:9b': 'mimo-v2.6-9b-q4_k_m.gguf',
     };
     const expectedGgufFile = ggufMap[resolvedAlias];
     return {

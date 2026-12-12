@@ -91,10 +91,14 @@ export class WorkspaceCommandRunnerService {
       };
     }
 
+    const tsconfigFile = fs.existsSync(path.join(worktreePath, 'tsconfig.build.json'))
+      ? 'tsconfig.build.json'
+      : 'tsconfig.json';
+
     try {
       const { stdout, stderr } = await execFileAsync(
         process.execPath,
-        [tscBin, '--noEmit', '-p', 'tsconfig.json'],
+        [tscBin, '--noEmit', '-p', tsconfigFile],
         {
           cwd: worktreePath,
           env: this.buildSanitizedEnv(),
@@ -104,8 +108,8 @@ export class WorkspaceCommandRunnerService {
         },
       );
       return {
-        name: 'TypeScript Typecheck (tsc --noEmit)',
-        command: 'node ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.json',
+        name: `TypeScript Typecheck (tsc --noEmit -p ${tsconfigFile})`,
+        command: `node ./node_modules/typescript/bin/tsc --noEmit -p ${tsconfigFile}`,
         passed: true,
         exitCode: 0,
         durationMs: Date.now() - start,
@@ -114,8 +118,8 @@ export class WorkspaceCommandRunnerService {
     } catch (err: any) {
       const combined = [err?.stdout, err?.stderr, err?.message].filter(Boolean).join('\n');
       return {
-        name: 'TypeScript Typecheck (tsc --noEmit)',
-        command: 'node ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.json',
+        name: `TypeScript Typecheck (tsc --noEmit -p ${tsconfigFile})`,
+        command: `node ./node_modules/typescript/bin/tsc --noEmit -p ${tsconfigFile}`,
         passed: false,
         exitCode: typeof err?.code === 'number' ? err.code : 1,
         durationMs: Date.now() - start,

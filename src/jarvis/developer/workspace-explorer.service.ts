@@ -229,7 +229,7 @@ export class WorkspaceExplorerService {
     const lines = raw.split(/\r?\n/);
     const totalLines = lines.length;
     const safeStart = Math.max(1, Math.min(startLine, Math.max(1, totalLines)));
-    const safeEnd = Math.max(safeStart, Math.min(endLine, safeStart + 199, totalLines));
+    const safeEnd = Math.max(safeStart, Math.min(endLine, safeStart + 399, totalLines));
     const numbered = lines
       .slice(safeStart - 1, safeEnd)
       .map((line, idx) => `${safeStart + idx}: ${line}`)
@@ -318,10 +318,18 @@ export class WorkspaceExplorerService {
     for (const file of filesToRead) {
       if (readSnippets.length >= maxSnippets) break;
       try {
-        const matchForFile = searchMatches.find((m) => m.file === file);
-        const startLine = matchForFile ? Math.max(1, matchForFile.line - 15) : 1;
-        const endLine = startLine + 70;
-        readSnippets.push(this.readFileSlice(file, startLine, endLine, root));
+        const isExplicitTarget = explicitMentions.some(
+          (e) => this.toPosix(e).replace(/^\/+/, '') === file,
+        );
+        if (isExplicitTarget) {
+          // Leer hasta 350 líneas completas cuando el usuario menciona un archivo específico para editar
+          readSnippets.push(this.readFileSlice(file, 1, 350, root));
+        } else {
+          const matchForFile = searchMatches.find((m) => m.file === file);
+          const startLine = matchForFile ? Math.max(1, matchForFile.line - 15) : 1;
+          const endLine = startLine + 70;
+          readSnippets.push(this.readFileSlice(file, startLine, endLine, root));
+        }
       } catch (err: any) {
         this.logger.debug(`[explore] No se pudo leer ${file}: ${err?.message}`);
       }
