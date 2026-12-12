@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project keeps its versioning in `package.json`.
 
+### DEV-001 — Retiro Limpio de `MiMo-V2.6 9B` tras Evaluación A/B (2026-12-12)
+
+> **Estado:** ✅ Eliminado `C:\AI\models\mimo-v2.6-9b-q4_k_m.gguf` (`5.44 GB` liberados) y removidos preset, alias y parser XML específico sin pérdida de las mejoras de arnés demostradas (`tsconfig.build.json`, `<<<PLAN>>>`/`<<<FILE>>>`, `ctx-size = 12288` en `qwen2.5-coder:7b`). El informe forense se conserva en `docs/DEV_001_MIMO_V26_BENCHMARK_REPORT.md`.
+
 ### DEV-001 — Benchmark Controlado A/B `MiMo-V2.6 9B` vs `qwen2.5-coder:7b/14b` y Mejoras de Arnés (2026-12-12)
 
 > **Estado:** ✅ Evaluado y documentado (`docs/DEV_001_MIMO_V26_BENCHMARK_REPORT.md`). **Decisión:** conservar `qwen2.5-coder:7b` como coder por defecto en modo one-shot (`5/5` cumplimiento de formato, `2/5` misiones aprobadas, `100 tok/s`, `5.38 GB` VRAM) y mantener `mimo-v2.6:9b` (`5.44 GB`, `2.7 s` carga, `90 tok/s`, `6.17 GB` VRAM) como preset opcional para futuros flujos agénticos multi-turno con `tools` nativas.

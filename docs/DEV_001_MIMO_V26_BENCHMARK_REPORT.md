@@ -9,8 +9,8 @@
 
 ## 1. Veredicto Ejecutivo
 
-> **Decisión basada en evidencia:** **NO reemplazar `qwen2.5-coder:7b` como modelo coder por defecto en la arquitectura one-shot actual de `DEV-001`.**
-> Conservar **`qwen2.5-coder:7b`** como default y dejar **`mimo-v2.6:9b`** registrado como preset opcional en `models_presets.ini` y `LlamaCppProvider` para futuras iteraciones con **loop agéntico multi-turno (`tools: [...]`)**.
+> **Decisión basada en evidencia:** **Descartar y retirar `MiMo-V2.6 9B` de JarBees (disco, presets y código).**
+> Conservar **`qwen2.5-coder:7b`** como coder por defecto junto a las mejoras de arnés que sí demostraron ganancia real (`tsconfig.build.json`, formato delimitado `<<<PLAN>>>` + `<<<FILE>>>`, `ctx-size = 12288`). El archivo `C:\AI\models\mimo-v2.6-9b-q4_k_m.gguf` (`5.44 GB`) y su preset/parser específico fueron eliminados el `2026-12-12` para evitar complejidad y ocupación en disco sin utilidad demostrable.
 
 **Resumen del hallazgo:**
 - En el flujo actual de `DEV-001` (un turno de generación de archivos + hasta 1 reparación), **`MiMo-V2.6 9B` rindió por debajo de `qwen2.5-coder:7b`** (`1/5` vs `2/5` aprobadas; `1/5–2/5` vs `5/5` cumplimiento de formato; `89–92 tok/s` vs `100–105 tok/s`; `6.17 GB` vs `5.38 GB` VRAM).
@@ -56,8 +56,6 @@
 
 1. **Qué quedó demostrado:** el límite actual de las misiones TypeScript complejas (`M2–M4`) en hardware de 12 GB **no se resuelve simplemente cambiando `qwen2.5-coder:7b` por `MiMo-V2.6 9B`** en un protocolo de generación *one-shot*.
 2. **Cuándo volver a evaluar `MiMo-V2.6 9B`:** cuando `DEV-001` incorpore un **bucle agéntico multi-turno con `tools: [...]` reales** (`read_file`, `search_code`, `write_file`, `run_typecheck`, `run_jest`) — exactamente el régimen para el cual `MiMo-V2.6 9B` fue entrenado por RL y donde además demostró cargar en solo **2.7 s** a **~90 tok/s** dejando **5.8 GB libres** en la RTX 5070.
-3. **Integración segura aplicada:**
-   - [models_presets.ini](../src/jarvis/llm/models_presets.ini): preset opcional `[mimo-v2.6:9b]` (`ctx-size = 12288`, alias `mimo-v2.6:9b,mimo-v2.6,mimo-coder`) + `ctx-size = 12288` para `[qwen2.5-coder:7b]`.
-   - [llamacpp.provider.ts](../src/jarvis/llm/llamacpp.provider.ts): alias y verificación de preset `mimo-v2.6:9b`.
-   - [workspace-command-runner.service.ts](../src/jarvis/developer/workspace-command-runner.service.ts): `runTypecheck()` usa `tsconfig.build.json` por defecto.
-   - [development-orchestrator.service.ts](../src/jarvis/developer/development-orchestrator.service.ts) y [workspace-explorer.service.ts](../src/jarvis/developer/workspace-explorer.service.ts): formato delimitado `<<<FILE>>>`, soporte `<tool_call><function=Write>`, lectura completa de archivos objetivo (350 líneas) y `maxTokens = 5120`.
+3. **Estado final aplicado en el repositorio:**
+   - **Retiro limpio de `MiMo-V2.6 9B`:** eliminado `C:\AI\models\mimo-v2.6-9b-q4_k_m.gguf` (`5.44 GB` liberados), removido el preset `[mimo-v2.6:9b]` de [models_presets.ini](../src/jarvis/llm/models_presets.ini), su alias de [llamacpp.provider.ts](../src/jarvis/llm/llamacpp.provider.ts) y el parser XML específico de [development-orchestrator.service.ts](../src/jarvis/developer/development-orchestrator.service.ts).
+   - **Mejoras de arnés conservadas:** `ctx-size = 12288` para `[qwen2.5-coder:7b]`, `runTypecheck()` con `tsconfig.build.json` en [workspace-command-runner.service.ts](../src/jarvis/developer/workspace-command-runner.service.ts), formato delimitado `<<<PLAN>>>` + `<<<FILE>>>`, lectura completa de archivos objetivo (350 líneas) en [workspace-explorer.service.ts](../src/jarvis/developer/workspace-explorer.service.ts) y `maxTokens = 5120`.

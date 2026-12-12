@@ -399,7 +399,6 @@ export class DevelopmentOrchestratorService {
     const systemPrompt = [
       'Sos el motor de ingeniería de software de JarBees (DEV-001).',
       'Tu trabajo es generar en UNA SOLA respuesta un plan breve y TODOS los archivos completos a escribir dentro de un git worktree aislado.',
-      'IMPORTANTE: No hay herramientas interactivas de terminal/planificación (NO llames a TaskUpdate, Read, Glob, Grep, Edit ni Bash). Emití TODOS los archivos completos directamente en esta respuesta.',
       'FORMATO DE SALIDA OBLIGATORIO (sin escapar comillas ni envolver código en JSON):',
       '<<<PLAN>>>',
       '- paso 1',
@@ -506,42 +505,6 @@ export class DevelopmentOrchestratorService {
             'Ejecutar verificaciones controladas',
           ];
       return { plan, files: delimitedFiles };
-    }
-
-    // 0.5. Formato nativo agéntico XML <tool_call><function=Write|write_file> (MiMo-V2.6 / Qwen3.5 RL)
-    const toolCallFiles: Array<{ path: string; content: string }> = [];
-    const writeCallRegex =
-      /<tool_call>\s*<function=(?:Write|write_file|create_file)>([\s\S]*?)<\/function>\s*<\/tool_call>/gi;
-    let tcMatch: RegExpExecArray | null;
-    while ((tcMatch = writeCallRegex.exec(cleaned)) !== null) {
-      const body = tcMatch[1];
-      const pathMatch = body.match(
-        /<parameter=(?:file_path|path|filename)>([\s\S]*?)<\/parameter>/i,
-      );
-      const contentMatch = body.match(
-        /<parameter=(?:content|code|text)>([\s\S]*?)<\/parameter>/i,
-      );
-      if (pathMatch && contentMatch) {
-        const relPath = pathMatch[1]
-          .trim()
-          .replace(/^['"`]|['"`]$/g, '')
-          .replace(/\\/g, '/')
-          .replace(/^\/+/, '');
-        const content = contentMatch[1].replace(/^\r?\n/, '').replace(/\r?\n$/, '') + '\n';
-        if (relPath && content.trim().length > 0) {
-          toolCallFiles.push({ path: relPath, content });
-        }
-      }
-    }
-    if (toolCallFiles.length > 0) {
-      return {
-        plan: [
-          'Analizar contexto del proyecto en modo solo lectura',
-          `Escribir archivos en worktree aislado (${toolCallFiles.map((f) => f.path).join(', ')})`,
-          'Ejecutar verificaciones controladas',
-        ],
-        files: toolCallFiles,
-      };
     }
 
     // 1. Intento JSON directo o bloque ```json (compatibilidad retroactiva)

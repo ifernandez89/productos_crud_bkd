@@ -128,7 +128,7 @@ describe('DEV-001 — Exploración Read-Only, Aislamiento Git Worktree, Verifica
     expect(conceptualReq.isMission).toBe(false);
   });
 
-  it('DevelopmentOrchestratorService parsea formato delimitado <<<FILE>>> y formato agéntico <tool_call><function=Write>', () => {
+  it('DevelopmentOrchestratorService parsea formato delimitado <<<PLAN>>> + <<<FILE>>> sin escape JSON', () => {
     const mockGateway: any = { generate: jest.fn() };
     const orch: any = new DevelopmentOrchestratorService(explorer, manager, runner, mockGateway);
 
@@ -139,13 +139,6 @@ describe('DEV-001 — Exploración Read-Only, Aislamiento Git Worktree, Verifica
     );
     expect(delimited.plan).toEqual(['paso A']);
     expect(delimited.files).toEqual([{ path: 'demo/a.ts', content: 'export const x = `hola`;\n' }]);
-
-    const agenticXml = orch.parseCoderResponse(
-      '<tool_call><function=Write><parameter=file_path>src/a.ts</parameter><parameter=content>export const ok = true;</parameter></function></tool_call>',
-      'repo_mission',
-      ['src/a.ts'],
-    );
-    expect(agenticXml.files).toEqual([{ path: 'src/a.ts', content: 'export const ok = true;\n' }]);
   });
 
   it('WorkspaceCommandRunnerService.verifyHtmlWithPlaywright aprueba HTML limpio con screenshot y rechaza HTML con errores JS de consola', async () => {
