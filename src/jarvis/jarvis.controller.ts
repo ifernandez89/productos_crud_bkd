@@ -1,3 +1,4 @@
+import { draft, narrate } from './producer';
 import {
   Controller,
   Post,
@@ -1441,6 +1442,36 @@ export class JarvisController {
   }
 
   // ── Biblioteca — Synthesis Pipeline (Map-Reduce) ───────────────────────────
+
+  @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
+  @Post('producer/episodes')
+  async createEpisode(@Body() body: { documentId:number; focus?:string }) {
+    if (!Number.isSafeInteger(body?.documentId) || body.documentId < 1 ||
+        (body.focus !== undefined && typeof body.focus !== 'string')) throw new BadRequestException();
+    const result = await this.synthesisService.synthesizeDocument(body.documentId);
+    if (result.status === 'error') throw new BadRequestException('Falló la síntesis');
+    if (!body.focus?.trim()) return this.episode(body.documentId);
+    const book = await this.synthesisService.getInsight(body.documentId);
+    if (!book || body.focus.length > 300) throw new BadRequestException();
+    const executiveSummary = await this.synthesisService.producerFocus(book, body.focus);
+    return draft({ ...book, executiveSummary, highlightedStories: [], practicalTechniques: [] });
+  }
+
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Get('producer/episodes/:id')
+  async episode(@Param('id') id: number, @Query('focus') focus = '') {
+    if (!Number.isSafeInteger(Number(id)) || Number(id)<1 || typeof focus !== 'string') throw new BadRequestException();
+    const book = await this.synthesisService.getInsight(Number(id));
+    if (!book) throw new BadRequestException('Falta la ficha del libro');
+    return draft(book, focus);
+  }
+
+  @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
+  @Post('producer/episodes/:id/narration')
+  async episodeVoice(@Param('id') id: string, @Body() body: any) {
+    if (id !== String(body?.script?.documentId ?? 'pilot')) throw new BadRequestException();
+    return narrate(body, this.voiceService);
+  }
 
   @UseGuards(SecurityKernelAuthGuard)
   @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })

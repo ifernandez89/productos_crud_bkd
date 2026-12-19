@@ -75,6 +75,22 @@ export class DocumentSynthesisService {
   /**
    * Obtiene la ficha de síntesis existente de un documento si ya fue procesada
    */
+  async producerFocus(book: DocumentInsightData, focus: string): Promise<string> {
+    const response = await this.ollama.generate({
+      messages: [{role:'user',content:[
+        'Escribí un guion oral breve en español rioplatense sobre el enfoque indicado.',
+        'Usá únicamente los datos de la ficha. Separá las opiniones de las afirmaciones del libro.',
+        'Devolvé solo la narración, sin títulos, markdown ni instrucciones.',
+        JSON.stringify({focus, title:book.title, summary:book.executiveSummary,
+          thesis:book.centralThesis, stories:book.highlightedStories, concepts:book.coreConcepts}).slice(0,9000)
+      ].join('\n')}],
+      maxTokens: 900,
+    });
+    const text = response.content.replace(/<think>[\s\S]*?<\/think>/gi,'').trim();
+    if (!text || text.includes('<think>')) throw new Error('Guion incompleto');
+    return text;
+  }
+
   async getInsight(documentId: number): Promise<DocumentInsightData | null> {
     const existing = await this.prisma.documentInsight.findUnique({
       where: { documentId },
