@@ -58,8 +58,8 @@
 | 54 | *El cerebro consciente* | Jacobo Grinberg-Zylberbaum | Neurofisiología y Consciencia | |
 | 55 | *La experiencia interna* | Jacobo Grinberg-Zylberbaum | Psicofisiología | Escaneo |
 | 56 | *Meditación autoalusiva: Teoría y práctica* | Jacobo Grinberg-Zylberbaum | Meditación y Neurofisiología | |
-| 57 | *La teoría sintérgica* | Jacobo Grinberg-Zylberbaum | Teoría Sintérgica | Base prevista EP05 |
-| 58 | *El potencial transferido* | Jacobo Grinberg-Zylberbaum | Comunicación Directa | |
+| 57 | *La teoría sintérgica* | Jacobo Grinberg-Zylberbaum | Teoría Sintérgica | Base EP05 (145 chunks completos) |
+| 58 | *El potencial transferido* | Jacobo Grinberg-Zylberbaum / Leah Bella Attie | Comunicación Directa | Reparado BCD-hex y re-vectorizado (`bge-m3`, 76 chunks, 2026-12-22) |
 | 59 | *La construcción de la realidad* | Jacobo Grinberg-Zylberbaum | Epistemología y Realidad | |
 | 60 | *Fluir en El sin yo* | Jacobo Grinberg-Zylberbaum | Filosofía y Mística | Ver también `id=210` |
 | 61 | *La conquista del templo* | Jacobo Grinberg-Zylberbaum | Psicofisiología y Mística | |

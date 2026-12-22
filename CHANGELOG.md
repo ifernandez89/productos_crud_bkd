@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 · Reparación Documental `id=58` (*El Potencial Transferido*) y Regla Anti-Spoilers
+
+- **Reparación completa de `Document.id = 58` (*El Potencial Transferido*, Attie & Grinberg-Zylberbaum) en `jarbees_data`:** identificado y revertido el bug de codificación BCD-hex del extractor PDF original mediante [scripts/repair-doc58-potencial-transferido.mjs](scripts/repair-doc58-potencial-transferido.mjs) (`0` codepoints sin mapear). Decodificados y re-vectorizados los `76/76` chunks (`73.199` caracteres) con `bge-m3:latest` (1024D) en GPU RTX 5070 en `4.5 s`, actualizando [docs/CATALOGO_LIBROS_JARBEES_BD.md](docs/CATALOGO_LIBROS_JARBEES_BD.md).
+- **Respaldo previo obligatorio en disco:** `G:\Backups\jarbees_data\jarbees_data_before_doc58_repair_20261222.dump` (`733.2 MB`).
+- **Regla en piedra (anti-spoilers de episodios futuros):** incorporada en [.agents/AGENTS.md](.agents/AGENTS.md) para prohibir nombrar o anticipar obras, autores o títulos de episodios posteriores en guiones, subtítulos o rótulos de ReactiveAvatar / Pulso Austral.
+
 ## 2026-12-19 · Producer
 
 Borradores desde fichas documentales, narración por fragmentos con voz estricta y control por transcripción para ReactiveAvatar.
