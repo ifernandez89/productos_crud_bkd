@@ -24,10 +24,10 @@ import { VerificationHarnessService } from './verification-harness.service';
 
 jest.setTimeout(240000);
 
-describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5-Coder-14B, RTX 5070, -c 6144, -np 1)', () => {
+describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5-Coder-7B, RTX 5070, -c 6144, -np 1)', () => {
   const E2E_PORT = '8095';
   const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
-  const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-14b-q4_k_m.gguf';
+  const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-7b-q4_k_m.gguf';
   const BINARY_PATH = 'C:\\AI\\llama.cpp\\b11935\\llama-server.exe';
 
   let supervisor: InferenceSupervisorService;
@@ -67,8 +67,8 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
     process.env.LLAMACPP_NGL = '99';
     process.env.LLAMACPP_PARALLEL = '1';
     process.env.LLAMACPP_ROUTER_MODE = 'false';
-    process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:14b';
-    process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:14b';
+    process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:7b';
+    process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:7b';
     process.env.LLAMACPP_TIMEOUT_MS = '60000';
     process.env.LLAMACPP_CONNECT_TIMEOUT_MS = '5000';
     process.env.USE_LLAMACPP_CODER = 'true';
@@ -205,7 +205,7 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
     // Verificar primero que el streaming SSE directo contra llama-server.exe y OllamaQwenModelService funcionan
     const streamedTokens: string[] = [];
     const streamRes = await gateway.generate({
-      model: 'qwen2.5-coder:14b',
+      model: 'qwen2.5-coder:7b',
       stream: true,
       maxTokens: 120,
       onToken: (tok) => streamedTokens.push(tok),
@@ -243,7 +243,7 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
         {
           id: 1,
           stepNumber: 1,
-          description: 'Generar y verificar formatSku con Qwen2.5-Coder-14B',
+          description: 'Generar y verificar formatSku con Qwen2.5-Coder-7B',
           type: 'verify_code',
           status: 'pending',
           input: {
@@ -315,8 +315,8 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
     expect(fs.existsSync(path.join(workspaceDir, 'sku.ts'))).toBe(true);
   });
 
-  // ── E2E-02: Detección y reparación de un error con Qwen2.5-Coder-14B ───────
-  it('E2E-02: Reparación real: detecta un bug de alcance try/catch + lógica y Qwen2.5-Coder-14B lo repara automáticamente', async () => {
+  // ── E2E-02: Detección y reparación de un error con Qwen2.5-Coder-7B ───────
+  it('E2E-02: Reparación real: detecta un bug de alcance try/catch + lógica y Qwen2.5-Coder-7B lo repara automáticamente', async () => {
     const missionId = registerMission('e2e_02_real_repair');
     const workspaceDir = createTempWorkspace('e2e02');
 
@@ -417,7 +417,7 @@ export function computeNetPrice(price: number, isVip: boolean): number {
     let attemptCall = 0;
     const hybridProvider: ILLMProvider = {
       getProviderName: () => 'hybrid-e2e03',
-      getDefaultModel: () => 'qwen2.5-coder:14b',
+      getDefaultModel: () => 'qwen2.5-coder:7b',
       embed: (t) => gateway.embed(t),
       generate: async (opts) => {
         attemptCall++;
@@ -426,12 +426,12 @@ export function computeNetPrice(price: number, isVip: boolean): number {
           return {
             content:
               '```typescript\nexport function clampRange(): number { return NaN; }\n```',
-            model: 'qwen2.5-coder:14b',
+            model: 'qwen2.5-coder:7b',
             provider: 'llamacpp',
             latencyMs: 10,
           };
         }
-        // En el intento 2, tras el rollback al Checkpoint #0, consulta al Qwen2.5-Coder-14B real en llama-server.exe
+        // En el intento 2, tras el rollback al Checkpoint #0, consulta al Qwen2.5-Coder-7B real en llama-server.exe
         return gateway.generate(opts);
       },
     };
@@ -485,7 +485,7 @@ export function computeNetPrice(price: number, isVip: boolean): number {
       'ROLLBACK_SCORE_REGRESSION',
     );
     expect(report.attemptsHistory[1].regressions).toContain('P1_within_range');
-    // Y como en el intento 2 se restauró el Checkpoint #0 y se invocó a Qwen2.5-Coder-14B con el diagnóstico de regresión, logra recuperar o mantener el estado válido en disco
+    // Y como en el intento 2 se restauró el Checkpoint #0 y se invocó a Qwen2.5-Coder-7B con el diagnóstico de regresión, logra recuperar o mantener el estado válido en disco
     expect(
       checkpointManager.computeWorkingTreeHash({ 'clamp.ts': diskContent }),
     ).toBe(report.finalWorkingTreeHash);
@@ -534,7 +534,7 @@ export function computeNetPrice(price: number, isVip: boolean): number {
     expect(interrupted.finalPhase).toBe('INTERRUPTED_WAITING_RECOVERY');
     expect(interrupted.totalAttempts).toBe(1);
 
-    // Reanudar la misión usando el motor real de Qwen2.5-Coder-14B en llama-server.exe
+    // Reanudar la misión usando el motor real de Qwen2.5-Coder-7B en llama-server.exe
     const resumed = await harness.resumeMission(missionId, gateway);
 
     e2eMetricsSummary['E2E-04'] = {
@@ -560,7 +560,7 @@ export function computeNetPrice(price: number, isVip: boolean): number {
     abortCtrl.abort();
     await expect(
       gateway.generate({
-        model: 'qwen2.5-coder:14b',
+        model: 'qwen2.5-coder:7b',
         abortSignal: abortCtrl.signal,
         messages: [{ role: 'user', content: 'No ejecutar' }],
       }),
@@ -575,7 +575,7 @@ export function computeNetPrice(price: number, isVip: boolean): number {
     const tokensReceivedOnFailover: string[] = [];
     await expect(
       gateway.generate({
-        model: 'qwen2.5-coder:14b',
+        model: 'qwen2.5-coder:7b',
         onToken: (tok) => tokensReceivedOnFailover.push(tok),
         timeouts: { connectMs: 1500, generationMs: 5000 },
         messages: [

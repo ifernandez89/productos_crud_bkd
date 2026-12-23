@@ -22,7 +22,7 @@ describe('ModelSelectionEngineService — Validación JCA Fase 4 (Orquestación 
     expect(decision.estimatedLatencyMs).toBeLessThanOrEqual(500);
   });
 
-  it('O2: Enruta consultas de programación a Tier 2 (Qwen 2.5 Coder 14B)', () => {
+  it('O2: Enruta consultas de programación a Tier 2 (Qwen 2.5 Coder 7B)', () => {
     const decision = engine.selectModel({
       conversationId: 'conv-2',
       taskIntent: 'CODE_EXECUTION',
@@ -32,14 +32,14 @@ describe('ModelSelectionEngineService — Validación JCA Fase 4 (Orquestación 
     });
 
     expect(decision.tier).toBe('TIER_2_DEEP');
-    expect(decision.selectedModel.id).toBe('qwen2.5-coder-14b');
+    expect(decision.selectedModel.id).toBe('qwen2.5-coder-7b');
     expect(decision.fitsInGpu).toBe(true);
     expect(decision.reason).toContain('Programación profunda');
   });
 
-  it('O3: Calcula offloading automático para no exceder los 12 GB de la RTX 5070 al cargar 14B', () => {
+  it('O3: Calcula offloading automático para no exceder los 12 GB de la RTX 5070 al cargar 7B', () => {
     // Simular que tanto 3B como 7B ya están cargados en la GPU
-    engine.setLoadedModels(['llama-3.2-3b', 'qwen2.5-7b']);
+    engine.setLoadedModels(['llama-3.2-3b', 'qwen2.5-7b', 'bge-m3']);
 
     const decision = engine.selectModel({
       conversationId: 'conv-3',
@@ -48,8 +48,7 @@ describe('ModelSelectionEngineService — Validación JCA Fase 4 (Orquestación 
       estimatedTokens: 2000,
     });
 
-    expect(decision.selectedModel.id).toBe('qwen2.5-coder-14b');
-    // Para cargar 14B (~9.2 GB) teniendo 3B (~2.0 GB) y 7B (~4.8 GB), 7B DEBE ser descargado
+    expect(decision.selectedModel.id).toBe('qwen2.5-coder-7b');
     expect(decision.modelsToOffload).toContain('qwen2.5-7b');
     expect(decision.fitsInGpu).toBe(true);
   });
@@ -68,7 +67,7 @@ describe('ModelSelectionEngineService — Validación JCA Fase 4 (Orquestación 
   });
 
   it('O5: Anti-OOM Safety Guard — Redirige a Cloud Gateway si el contexto KV excede la VRAM física', () => {
-    // 14B con 25k tokens requiere: 9200 MB + (25 * 160) = 9200 + 4000 = 13,200 MB > 11,827 MB usable
+    jest.replaceProperty(engine['hardwareState'], 'totalVramMb', 5000);
     const decision = engine.selectModel({
       conversationId: 'conv-5',
       requiresCodeExpertise: true,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 · JarBees usa Coder 7B para programación
+
+- JarBees mantiene Qwen3 8B como modelo general y usa Qwen2.5 Coder 7B para código. El proveedor de llama.cpp redirige los alias antiguos de Coder 14B al 7B.
+- Se eliminó el preset del 14B y se corrigió el nombre del archivo GGUF del 7B en los diagnósticos. Se actualizaron la plantilla de entorno, las estimaciones de VRAM y las pruebas.
+- Ambos modelos respondieron en llama.cpp. Pasaron las 26 pruebas seleccionadas de proveedor, supervisor, diagnósticos y selección de modelos.
+
 ## 2026-12-22 · Reparación Documental `id=58` (*El Potencial Transferido*) y Regla Anti-Spoilers
 
 - **Reparación completa de `Document.id = 58` (*El Potencial Transferido*, Attie & Grinberg-Zylberbaum) en `jarbees_data`:** identificado y revertido el bug de codificación BCD-hex del extractor PDF original mediante [scripts/repair-doc58-potencial-transferido.mjs](scripts/repair-doc58-potencial-transferido.mjs) (`0` codepoints sin mapear). Decodificados y re-vectorizados los `76/76` chunks (`73.199` caracteres) con `bge-m3:latest` (1024D) en GPU RTX 5070 en `4.5 s`, actualizando [docs/CATALOGO_LIBROS_JARBEES_BD.md](docs/CATALOGO_LIBROS_JARBEES_BD.md).

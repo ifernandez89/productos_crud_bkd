@@ -28,7 +28,7 @@ jest.setTimeout(360000);
 describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reales + EngineeringMissionManager + Auditoría HTTP)', () => {
   const CANARY_PORT = '8097';
   const CANARY_BASE_URL = `http://127.0.0.1:${CANARY_PORT}`;
-  const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-14b-q4_k_m.gguf';
+  const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-7b-q4_k_m.gguf';
   const BINARY_PATH = 'C:\\AI\\llama.cpp\\b11935\\llama-server.exe';
 
   let supervisor: InferenceSupervisorService;
@@ -77,8 +77,8 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
     process.env.LLAMACPP_NGL = '99';
     process.env.LLAMACPP_PARALLEL = '1';
     process.env.LLAMACPP_ROUTER_MODE = 'false';
-    process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:14b';
-    process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:14b';
+    process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:7b';
+    process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:7b';
     process.env.LLAMACPP_TIMEOUT_MS = '60000';
     process.env.LLAMACPP_CONNECT_TIMEOUT_MS = '5000';
 
@@ -378,7 +378,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
 
       const firstCall = record.llmCallsHistory[0];
       expect(firstCall.provider).toBe('llamacpp');
-      expect(firstCall.model).toBe('qwen2.5-coder:14b');
+      expect(firstCall.model).toBe('qwen2.5-coder:7b');
       expect(firstCall.httpStatus).toBe(200);
       expect(firstCall.endpointUrl).toContain('/v1/chat/completions');
       expect(firstCall.promptTokens).toBeGreaterThan(10);
@@ -401,7 +401,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
   });
 
   // ── BLOQUE 2: 5 Modificaciones Multicomponente (Coherencia Arquitectónica entre 2 Archivos) ──
-  it('Bloque 2 (10/18): Ejecuta 5 modificaciones multicomponente (contrato + servicio acoplado) reparadas/implementadas por Qwen2.5-Coder-14B', async () => {
+  it('Bloque 2 (10/18): Ejecuta 5 modificaciones multicomponente (contrato + servicio acoplado) reparadas/implementadas por Qwen2.5-Coder-7B', async () => {
     const multiSpecs = [
       {
         id: 'canary_m01_tax',
@@ -531,7 +531,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
   });
 
   // ── BLOQUE 3: 3 Reparaciones con Regresiones (Rollback Real al Mejor Checkpoint + Reparación Real en llama.cpp) ──
-  it('Bloque 3 (13/18): Ejecuta 3 misiones con regresión en el Intento #1, verifica Best-Checkpoint Rollback físico y reparación final con Qwen2.5-Coder-14B', async () => {
+  it('Bloque 3 (13/18): Ejecuta 3 misiones con regresión en el Intento #1, verifica Best-Checkpoint Rollback físico y reparación final con Qwen2.5-Coder-7B', async () => {
     const regressionSpecs = [
       {
         id: 'canary_r01_discount_rollback',
@@ -586,18 +586,18 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
       fs.writeFileSync(path.join(ws, spec.file), spec.initialPartial, 'utf8');
 
       // En el intento #1 inyectamos una regresión para forzar el Best-Checkpoint Rollback,
-      // y en el intento #2 delegamos la reparación al servidor real llama-server.exe (Qwen2.5-Coder-14B).
+      // y en el intento #2 delegamos la reparación al servidor real llama-server.exe (Qwen2.5-Coder-7B).
       let callIdx = 0;
       const hybridRegressionProvider: ILLMProvider = {
         getProviderName: () => 'llamacpp',
-        getDefaultModel: () => 'qwen2.5-coder:14b',
+        getDefaultModel: () => 'qwen2.5-coder:7b',
         embed: (t) => llamaCppProvider.embed(t),
         generate: async (opts) => {
           callIdx++;
           if (callIdx === 1) {
             return {
               content: `\`\`\`typescript\n${spec.regressivePatch}\n\`\`\``,
-              model: 'qwen2.5-coder:14b',
+              model: 'qwen2.5-coder:7b',
               provider: 'llamacpp-regression-injector',
               requestId: `reg_inject_${spec.id}`,
               httpStatus: 200,
@@ -668,7 +668,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
 
     const preTokenTokens: string[] = [];
     const fallbackRes = await gateway.generate({
-      model: 'qwen2.5-coder:14b',
+      model: 'qwen2.5-coder:7b',
       stream: true,
       onToken: (t) => preTokenTokens.push(t),
       messages: [{ role: 'user', content: ' Test failover ' }],
@@ -700,7 +700,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
 
     await expect(
       gateway.generate({
-        model: 'qwen2.5-coder:14b',
+        model: 'qwen2.5-coder:7b',
         stream: true,
         onToken: () => {},
         messages: [{ role: 'user', content: 'Test mid-stream' }],
@@ -732,7 +732,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
     }
 
     const postRestartRes = await gateway.generate({
-      model: 'qwen2.5-coder:14b',
+      model: 'qwen2.5-coder:7b',
       maxTokens: 64,
       messages: [
         { role: 'system', content: 'Responde solo con código TypeScript.' },
@@ -756,7 +756,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
   });
 
   // ── BLOQUE 5: 2 Misiones Interrumpidas (Persistencia en Disco y Reanudación Idempotente) ──
-  it('Bloque 5 (18/18): Ejecuta 2 misiones interrumpidas tras el Checkpoint #0 y las reanuda desde disco con Qwen2.5-Coder-14B', async () => {
+  it('Bloque 5 (18/18): Ejecuta 2 misiones interrumpidas tras el Checkpoint #0 y las reanuda desde disco con Qwen2.5-Coder-7B', async () => {
     const resumeSpecs = [
       {
         id: 'canary_p01_resume_checksum',

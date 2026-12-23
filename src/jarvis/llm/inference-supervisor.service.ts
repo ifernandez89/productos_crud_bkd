@@ -273,7 +273,7 @@ export class InferenceSupervisorService
       }
 
       const defaultAlias =
-        process.env.LLAMACPP_DEFAULT_MODEL || 'qwen2.5-coder:14b';
+        process.env.LLAMACPP_DEFAULT_MODEL || 'qwen3:8b';
       args = [
         '-m',
         this.modelPath,

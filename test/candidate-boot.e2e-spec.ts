@@ -135,7 +135,7 @@ describe('Candidate B1 + B2.6 Real AppModule Boot & Boundary Verification', () =
     expect(deniedRead.status).toBe(403);
 
     const okRead = await request(app.getHttpServer())
-      .get('/jarbees/telemetry/gpu?requestedModel=qwen2.5-coder:14b')
+      .get('/jarbees/telemetry/gpu?requestedModel=qwen2.5-coder:7b')
       .set('Authorization', `Bearer ${readOnlyToken}`);
     expect(okRead.status).toBe(200);
     expect(okRead.body.success).toBe(true);

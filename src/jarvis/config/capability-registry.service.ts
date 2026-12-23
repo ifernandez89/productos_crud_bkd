@@ -109,7 +109,7 @@ export class CapabilityRegistryService implements OnModuleInit {
     const defaults: CapabilityEntry[] = [
       {
         id: 'LLM_LOCAL_CODER',
-        label: 'Qwen2.5-Coder-14B (llama.cpp GPU)',
+        label: 'Qwen2.5-Coder-7B (llama.cpp GPU)',
         category: 'inference',
         status: useLlamaCppCoder ? 'AVAILABLE' : 'DEGRADED',
         reason: useLlamaCppCoder

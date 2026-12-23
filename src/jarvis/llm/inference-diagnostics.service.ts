@@ -99,7 +99,7 @@ export class InferenceDiagnosticsService {
     const requestedModel =
       options.requestedModel ||
       this.llamaCppProvider.getDefaultModel() ||
-      'qwen2.5-coder:14b';
+      'qwen2.5-coder:7b';
 
     const aliasVerification =
       typeof this.llamaCppProvider.verifyModelAlias === 'function'
@@ -205,7 +205,7 @@ export class InferenceDiagnosticsService {
     const recommendations: string[] = [];
     if (failureCode === 'UNREGISTERED_MODEL_ALIAS') {
       recommendations.push(
-        `El modelo '${requestedModel}' no está registrado en los presets GGUF de llama.cpp; utilice un alias verificado como 'qwen2.5-coder:14b'.`,
+        `El modelo '${requestedModel}' no está registrado en los presets GGUF de llama.cpp; utilice un alias verificado como 'qwen2.5-coder:7b'.`,
       );
     } else if (failureCode === 'CIRCUIT_BREAKER_OPEN') {
       recommendations.push(

@@ -178,9 +178,9 @@ describe('JarBees Etapa 3 — Validación en Código Real Multicomponente (3A), 
     process.env.LLAMACPP_BINARY_PATH =
       'C:\\AI\\llama.cpp\\b11935\\llama-server.exe';
     process.env.LLAMACPP_MODEL_PATH =
-      'C:\\AI\\models\\qwen2.5-coder-14b-q4_k_m.gguf';
-    process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:14b';
-    process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:14b';
+      'C:\\AI\\models\\qwen2.5-coder-7b-q4_k_m.gguf';
+    process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:7b';
+    process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:7b';
     process.env.LLAMACPP_ROUTER_MODE = 'false';
     process.env.LLAMACPP_CTX_SIZE = '8192';
     process.env.LLAMACPP_PARALLEL = '1';
@@ -832,7 +832,7 @@ export function evaluateContextWindowBudget(
     let attemptCallIdx = 0;
     const regressionThenRealLlamaProvider: ILLMProvider = {
       getProviderName: () => 'llamacpp',
-      getDefaultModel: () => 'qwen2.5-coder:14b',
+      getDefaultModel: () => 'qwen2.5-coder:7b',
       embed: (t) => llamaCppProvider.embed(t),
       generate: async (opts) => {
         attemptCallIdx++;
@@ -848,7 +848,7 @@ export function evaluateContextWindowBudget(
               '}',
               '```',
             ].join('\n'),
-            model: 'qwen2.5-coder:14b',
+            model: 'qwen2.5-coder:7b',
             provider: 'llamacpp-regression-injector',
             requestId: 'reg_inject_stage3a_03',
             httpStatus: 200,

@@ -89,6 +89,7 @@ describe('InferenceSupervisorService', () => {
 
       const mockChild: any = {
         pid: 12345,
+        exitCode: null,
         on: jest.fn(),
         kill: jest.fn(),
       };

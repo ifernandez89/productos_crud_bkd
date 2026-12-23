@@ -83,7 +83,7 @@ export class LlamaCppProvider implements ILLMProvider {
   }
 
   /**
-   * Normaliza alias comunes hacia los presets del router (incluyendo Qwen2.5-Coder-14B y 7B)
+   * Normaliza alias comunes hacia los presets del router (incluyendo alias antiguos de Coder)
    */
   resolveModelAlias(modelName?: string): string {
     if (!modelName) return this.getDefaultModel();
@@ -96,10 +96,12 @@ export class LlamaCppProvider implements ILLMProvider {
       'qwen3:4b': 'qwen3:8b',
       qwen3: 'qwen3:8b',
       'qwen2.5-coder:7b': 'qwen2.5-coder:7b',
-      'qwen2.5-coder:14b': 'qwen2.5-coder:14b',
-      'qwen2.5-coder-14b': 'qwen2.5-coder:14b',
-      'qwen-coder-14b': 'qwen2.5-coder:14b',
-      'coder-14b': 'qwen2.5-coder:14b',
+      'qwen2.5-coder:14b': 'qwen2.5-coder:7b',
+      'qwen2.5-coder-7b': 'qwen2.5-coder:7b',
+      'coder-7b': 'qwen2.5-coder:7b',
+      'qwen2.5-coder-14b': 'qwen2.5-coder:7b',
+      'qwen-coder-14b': 'qwen2.5-coder:7b',
+      'coder-14b': 'qwen2.5-coder:7b',
       'qwen-coder': configuredCoder,
       coder: configuredCoder,
     };
@@ -119,9 +121,8 @@ export class LlamaCppProvider implements ILLMProvider {
     const requested = modelName || this.getDefaultModel();
     const resolvedAlias = this.resolveModelAlias(requested);
     const ggufMap: Record<string, string> = {
-      'qwen3:8b': 'Qwen3-8B-Q4_K_M.gguf',
-      'qwen2.5-coder:7b': 'qwen2.5-coder-7b-instruct-q4_k_m.gguf',
-      'qwen2.5-coder:14b': 'qwen2.5-coder-14b-q4_k_m.gguf',
+      'qwen3:8b': 'qwen3-8b-q4_k_m.gguf',
+      'qwen2.5-coder:7b': 'qwen2.5-coder-7b-q4_k_m.gguf',
     };
     const expectedGgufFile = ggufMap[resolvedAlias];
     return {

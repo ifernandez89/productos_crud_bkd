@@ -58,7 +58,7 @@ DIRECTRICES DE RESPUESTA:
     if (this.isLlamaCppEnabled() && this.llamaCppProvider) {
       try {
         const coderModel =
-          process.env.LLAMACPP_CODER_MODEL || 'qwen2.5-coder:14b';
+          process.env.LLAMACPP_CODER_MODEL || 'qwen2.5-coder:7b';
         const aliasCheck =
           typeof this.llamaCppProvider.verifyModelAlias === 'function'
             ? this.llamaCppProvider.verifyModelAlias(coderModel)
@@ -98,7 +98,7 @@ DIRECTRICES DE RESPUESTA:
   }
 
   /**
-   * Invocación con mensajes estructurados: intenta primero llama-server.exe (Qwen2.5-Coder-14B, -c 6144)
+   * Invocación con mensajes estructurados: intenta primero llama-server.exe (Qwen2.5-Coder-7B, -c 6144)
    * si está habilitado manualmente (USE_LLAMACPP_CODER=true) y el alias GGUF es válido,
    * y cae de forma reversible a ChatOllama en caso contrario.
    */
@@ -110,7 +110,7 @@ DIRECTRICES DE RESPUESTA:
     if (this.isLlamaCppEnabled() && this.llamaCppProvider) {
       try {
         const coderModel =
-          process.env.LLAMACPP_CODER_MODEL || 'qwen2.5-coder:14b';
+          process.env.LLAMACPP_CODER_MODEL || 'qwen2.5-coder:7b';
         const aliasCheck =
           typeof this.llamaCppProvider.verifyModelAlias === 'function'
             ? this.llamaCppProvider.verifyModelAlias(coderModel)

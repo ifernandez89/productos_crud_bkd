@@ -401,7 +401,7 @@ export class GpuObserverService {
     const requestedModel =
       options?.requestedModel ||
       this.modelLifecycle?.getCurrentModel() ||
-      'qwen2.5-coder:14b';
+      'qwen2.5-coder:7b';
     const profile = this.modelLifecycle?.getCalibratedProfile(requestedModel);
     const requestedCtxTokens =
       options?.requestedCtxTokens ?? profile?.recommendedCtx ?? 6144;

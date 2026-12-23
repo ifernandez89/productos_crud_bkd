@@ -173,7 +173,7 @@ describe('LlamaCppProvider', () => {
 
       expect(tokens).toEqual(['export const ', 'x = 42;']);
       expect(res.content).toBe('export const x = 42;');
-      expect(res.model).toBe('qwen2.5-coder:14b');
+      expect(res.model).toBe('qwen2.5-coder:7b');
     });
 
     it('debe cancelar inmediatamente si abortSignal ya está abortado', async () => {

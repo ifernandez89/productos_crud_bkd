@@ -47,7 +47,7 @@ describe('VerificationHarnessService + Best-Checkpoint Rollback (12 Mandatory Te
     return {
       calls,
       getProviderName: () => 'mock-gateway',
-      getDefaultModel: () => 'qwen2.5-coder:14b',
+      getDefaultModel: () => 'qwen2.5-coder:7b',
       embed: async () => ({
         embedding: [0.1, 0.2],
         model: 'bge-m3',
@@ -63,7 +63,7 @@ describe('VerificationHarnessService + Best-Checkpoint Rollback (12 Mandatory Te
         idx++;
         return {
           content,
-          model: options.model || 'qwen2.5-coder:14b',
+          model: options.model || 'qwen2.5-coder:7b',
           provider: 'mock-gateway',
           latencyMs: 12,
         };

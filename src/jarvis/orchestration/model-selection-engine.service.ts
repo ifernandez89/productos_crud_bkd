@@ -49,14 +49,14 @@ export class ModelSelectionEngineService {
       },
     ],
     [
-      'qwen2.5-coder-14b',
+      'qwen2.5-coder-7b',
       {
-        id: 'qwen2.5-coder-14b',
-        name: 'Qwen 2.5 Coder 14B Instruct (Q4_K_M)',
+        id: 'qwen2.5-coder-7b',
+        name: 'Qwen 2.5 Coder 7B Instruct (Q4_K_M)',
         tier: 'TIER_2_DEEP',
-        vramWeightMb: 9200,
-        kvCachePer1kTokensMb: 160,
-        maxContextTokens: 32768,
+        vramWeightMb: 4491,
+        kvCachePer1kTokensMb: 30,
+        maxContextTokens: 12288,
         defaultQuantization: 'Q4_K_M',
         targetLatencyMs: 4000,
         isResidentByDefault: false,
@@ -117,7 +117,7 @@ export class ModelSelectionEngineService {
       request.estimatedTokens > 4000;
 
     if (isCode) {
-      targetModelId = 'qwen2.5-coder-14b';
+      targetModelId = 'qwen2.5-coder-7b';
       reason = 'Programación profunda, depuración y análisis sintáctico (Tier 2)';
     } else if (isComplexReasoning) {
       targetModelId = 'qwen2.5-7b';
@@ -156,7 +156,7 @@ export class ModelSelectionEngineService {
         }
       }
 
-      // Si aún no cabe y es un modelo masivo (14B con contexto extremo), se debe descargar temporalmente incluso el 3B residente
+      // Si aún no cabe y es un modelo masivo, se debe descargar temporalmente incluso el 3B residente
       if (projectedVram > usableVramMb) {
         for (const loadedId of [...this.hardwareState.loadedModelIds]) {
           if (loadedId === candidate.id || modelsToOffload.includes(loadedId)) continue;
@@ -170,7 +170,7 @@ export class ModelSelectionEngineService {
       }
     }
 
-    // 4. Si incluso tras todos los offloads excede la VRAM de la GPU (e.g. contexto de 32k en 14B que supera 12GB)
+    // 4. Si incluso tras todos los offloads excede la VRAM de la GPU
     const fitsInGpu = projectedVram <= usableVramMb;
     if (!fitsInGpu) {
       this.logger.warn(

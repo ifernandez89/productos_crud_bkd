@@ -52,10 +52,10 @@ describe('InferenceDiagnosticsService + Misión Interactiva Real + Prueba de Est
     it('LlamaCppProvider.verifyModelAlias valida presets GGUF registrados y rechaza tags arbitrarios de Ollama', () => {
       const provider = new LlamaCppProvider();
 
-      const valid14b = provider.verifyModelAlias('qwen2.5-coder:14b');
-      expect(valid14b.isRegisteredPreset).toBe(true);
-      expect(valid14b.resolvedAlias).toBe('qwen2.5-coder:14b');
-      expect(valid14b.expectedGgufFile).toBe('qwen2.5-coder-14b-q4_k_m.gguf');
+      const valid7b = provider.verifyModelAlias('qwen2.5-coder:7b');
+      expect(valid7b.isRegisteredPreset).toBe(true);
+      expect(valid7b.resolvedAlias).toBe('qwen2.5-coder:7b');
+      expect(valid7b.expectedGgufFile).toBe('qwen2.5-coder-7b-q4_k_m.gguf');
 
       const unknownOllamaTag = provider.verifyModelAlias('codellama:13b-instruct');
       expect(unknownOllamaTag.isRegisteredPreset).toBe(false);
@@ -64,14 +64,14 @@ describe('InferenceDiagnosticsService + Misión Interactiva Real + Prueba de Est
 
     it('InferenceDiagnosticsService clasifica CIRCUIT_BREAKER_OPEN, MODEL_LOADING, CONNECTION_REFUSED, VRAM_PRESSURE, DEGRADED_LATENCY y UNREGISTERED_MODEL_ALIAS', async () => {
       const mockLlama: any = {
-        getDefaultModel: () => 'qwen2.5-coder:14b',
+        getDefaultModel: () => 'qwen2.5-coder:7b',
         resolveModelAlias: (m: string) => m,
-        verifyModelAlias: (m = 'qwen2.5-coder:14b') => ({
+        verifyModelAlias: (m = 'qwen2.5-coder:7b') => ({
           requested: m,
           resolvedAlias: m,
-          isRegisteredPreset: m === 'qwen2.5-coder:14b',
+          isRegisteredPreset: m === 'qwen2.5-coder:7b',
           expectedGgufFile:
-            m === 'qwen2.5-coder:14b' ? 'qwen2.5-coder-14b-q4_k_m.gguf' : undefined,
+            m === 'qwen2.5-coder:7b' ? 'qwen2.5-coder-7b-q4_k_m.gguf' : undefined,
         }),
         getDetailedHealth: jest.fn().mockResolvedValue({
           healthy: true,
@@ -80,7 +80,7 @@ describe('InferenceDiagnosticsService + Misión Interactiva Real + Prueba de Est
         }),
         generate: jest.fn().mockResolvedValue({
           content: 'OK',
-          model: 'qwen2.5-coder:14b',
+          model: 'qwen2.5-coder:7b',
           provider: 'llamacpp',
           latencyMs: 45,
           tokensPerSecond: 51.2,
@@ -177,7 +177,7 @@ describe('InferenceDiagnosticsService + Misión Interactiva Real + Prueba de Est
       // 7. Latencia degradada en micro-probe
       mockLlama.generate.mockResolvedValueOnce({
         content: 'OK',
-        model: 'qwen2.5-coder:14b',
+        model: 'qwen2.5-coder:7b',
         provider: 'llamacpp',
         latencyMs: 500,
       });
@@ -194,7 +194,7 @@ describe('InferenceDiagnosticsService + Misión Interactiva Real + Prueba de Est
   describe('2. Misión Interactiva Real desde Endpoint JarBees y Prueba de Estrés de Recuperación (20 Misiones en RTX 5070)', () => {
     const MISSION_PORT = '8096';
     const MISSION_BASE_URL = `http://127.0.0.1:${MISSION_PORT}`;
-    const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-14b-q4_k_m.gguf';
+    const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-7b-q4_k_m.gguf';
     const BINARY_PATH = 'C:\\AI\\llama.cpp\\b11935\\llama-server.exe';
 
     let supervisor: InferenceSupervisorService;
@@ -238,8 +238,8 @@ describe('InferenceDiagnosticsService + Misión Interactiva Real + Prueba de Est
       process.env.LLAMACPP_NGL = '99';
       process.env.LLAMACPP_PARALLEL = '1';
       process.env.LLAMACPP_ROUTER_MODE = 'false';
-      process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:14b';
-      process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:14b';
+      process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:7b';
+      process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:7b';
       process.env.LLAMACPP_TIMEOUT_MS = '60000';
       process.env.LLAMACPP_CONNECT_TIMEOUT_MS = '5000';
 
@@ -593,10 +593,10 @@ export async function evaluateInferenceHealth(
         ),
       ).toBe(true);
 
-      // Ahora consultamos el endpoint interactivo GET /jarbees/inference/diagnostics?probe=true&model=qwen2.5-coder:14b
+      // Ahora consultamos el endpoint interactivo GET /jarbees/inference/diagnostics?probe=true&model=qwen2.5-coder:7b
       const liveDiagRes = await controller.getInferenceDiagnostics(
         'true',
-        'qwen2.5-coder:14b',
+        'qwen2.5-coder:7b',
       );
       expect(liveDiagRes.success).toBe(true);
       expect(liveDiagRes.report.overallStatus).toBe('HEALTHY');
@@ -607,7 +607,7 @@ export async function evaluateInferenceHealth(
       expect(liveDiagRes.report.llamaCpp.probeLatencyMs).toBeGreaterThan(0);
       expect(liveDiagRes.report.aliasVerification.isRegisteredPreset).toBe(true);
       expect(liveDiagRes.report.aliasVerification.expectedGgufFile).toBe(
-        'qwen2.5-coder-14b-q4_k_m.gguf',
+        'qwen2.5-coder-7b-q4_k_m.gguf',
       );
       expect(liveDiagRes.report.embeddingsIsolation.isolatedFromCoder).toBe(true);
       expect(liveDiagRes.report.embeddingsIsolation.model).toBe('bge-m3');
@@ -656,7 +656,7 @@ export async function evaluateInferenceHealth(
         const start = Date.now();
 
         if (i <= 5) {
-          // ── Misiones 1 a 5: 5 Misiones con Errores Deliberados reparadas por VerificationHarness + Qwen2.5-Coder-14B ──
+          // ── Misiones 1 a 5: 5 Misiones con Errores Deliberados reparadas por VerificationHarness + Qwen2.5-Coder-7B ──
           const mId = registerMission(`stress_deliberate_bug_${i}`);
           const fileRel = `buggy_mod_${i}.ts`;
           const factor = i + 1;
@@ -721,7 +721,7 @@ export async function evaluateInferenceHealth(
             );
 
           const res = await gateway.generate({
-            model: 'qwen2.5-coder:14b',
+            model: 'qwen2.5-coder:7b',
             messages: [
               {
                 role: 'user',
@@ -758,7 +758,7 @@ export async function evaluateInferenceHealth(
           let abortedCleanly = false;
           try {
             await gateway.generate({
-              model: 'qwen2.5-coder:14b',
+              model: 'qwen2.5-coder:7b',
               stream: true,
               maxTokens: 300,
               abortSignal: abortCtrl.signal,
