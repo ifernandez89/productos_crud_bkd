@@ -77,8 +77,9 @@ if sys.platform == "win32":
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 DEFAULT_RIOPLATENSE_PROMPT = (
-    "Conversación en español rioplatense de Argentina con el asistente JarBees. "
-    "Consultas y comandos de voz: buscá e ingestá información, adquirí o incorporá autores y personajes a la biblioteca o base de datos. "
+    "Conversación en español rioplatense de Argentina con el asistente JarBees (también llamado Jar). "
+    "Usuario habitual: Ignacio, de Paraná, Entre Ríos. "
+    "Consultas y comandos de voz: hola Jar, cómo estás Jar, buscá e ingestá información, adquirí o incorporá autores y personajes a la biblioteca o base de datos. "
     "Temas frecuentes: salud, ayuno, plantas medicinales, tarot, simbología, historia, ciencia, filosofía, programación y nombres propios. "
     "Deletreo del abecedario español letra por letra: "
     "a, be, ce, de, e, efe, ge, hache, i, jota, ka, ele, eme, ene, eñe, o, pe, cu, "

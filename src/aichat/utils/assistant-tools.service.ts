@@ -57,7 +57,7 @@ type NewtonResponse = { result: string; operation: string; expression: string };
 export class AssistantToolsService {
   private readonly logger = new Logger(AssistantToolsService.name);
   private readonly defaultWeatherLocation =
-    'Tala, Departamento Paraná, Entre Ríos, 3118, Argentina';
+    'Paraná, Entre Ríos, 3100, Argentina';
   private readonly dateMathTool = new DateMathTool();
   private readonly powerBalanceTool = new PowerBalanceTool();
 

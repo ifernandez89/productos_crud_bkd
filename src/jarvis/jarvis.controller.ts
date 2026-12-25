@@ -638,7 +638,7 @@ export class JarvisController {
   @UseGuards(SecurityKernelAuthGuard)
   @RequireSecurityPermission({ level: 2, requiredScope: 'jarbees:mutate' })
   @Post('query')
-  @ApiOperation({ summary: 'Consultar a Jarvis con selector de especialista opcional' })
+  @ApiOperation({ summary: 'Consultar a JarBees con selector de especialista opcional' })
   async query(
     @Body()
     body: {
@@ -649,13 +649,18 @@ export class JarvisController {
       discipline?: string;
       specialist?: string;
     },
+    @Req() req?: any,
   ) {
     const requestedProvider =
       body.provider === 'ollama' ? 'gateway' : body.provider;
+    const authenticatedUser = req?.user?.userId
+      ? { userId: String(req.user.userId), role: req.user.role }
+      : undefined;
     const result = await this.jarvisService.queryDetailed(body.message, {
       sessionId: body.sessionId,
       provider: requestedProvider,
       mode: body.mode || body.discipline || body.specialist,
+      authenticatedUser,
     });
     return {
       answer: result.answer,
@@ -2146,6 +2151,7 @@ export class JarvisController {
     @Body('sessionId') sessionIdBody?: string,
     @Headers('x-session-id') sessionIdHeader?: string,
     @Headers('x-user-id') userId?: string,
+    @Req() req?: any,
   ) {
     if (!file) {
       throw new BadRequestException('Se requiere un archivo de audio en el campo "audio"');
@@ -2186,8 +2192,15 @@ export class JarvisController {
         previousUserMessage,
       );
 
+      const authenticatedUser = req?.user?.userId
+        ? { userId: String(req.user.userId), role: req.user.role }
+        : userId
+          ? { userId }
+          : undefined;
+
       const answer = await this.jarvisService.query(effectiveQuery, {
         sessionId,
+        authenticatedUser,
         voiceContext: {
           rawTranscript: transcription.rawText || transcription.text,
           reconstructedWords: transcription.reconstructedWords,

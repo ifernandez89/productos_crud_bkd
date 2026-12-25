@@ -5,6 +5,12 @@ import { TelemetryInspectionService } from '../llm/telemetry-inspection.service'
 import { TripartiteMemoryService } from '../memory/tripartite-memory.service';
 import { UserProfileRepository } from '../repositories/user-profile.repository';
 
+export interface AuthenticatedUserContext {
+  userId?: string;
+  displayName?: string;
+  role?: string;
+}
+
 export interface CoreContextProfileInput {
   name?: string | null;
   country?: string | null;
@@ -12,6 +18,58 @@ export interface CoreContextProfileInput {
   timezone?: string | null;
   preferences?: string | null;
   location?: string | null;
+}
+
+export function resolveAuthenticatedUserDisplay(
+  profile: CoreContextProfileInput,
+  authenticatedUser?: AuthenticatedUserContext,
+): { displayName: string; shortName: string; loginId?: string } {
+  const profileName = (profile?.name || '').trim();
+  const loginId = (authenticatedUser?.userId || '').trim();
+  const authDisplay = (authenticatedUser?.displayName || '').trim();
+
+  if (authDisplay) {
+    const shortName = authDisplay.split(/\s+/)[0] || authDisplay;
+    return {
+      displayName: loginId && !authDisplay.toLowerCase().includes(loginId.toLowerCase())
+        ? `${authDisplay} (cuenta: ${loginId})`
+        : authDisplay,
+      shortName,
+      loginId: loginId || undefined,
+    };
+  }
+
+  if (loginId && profileName) {
+    const cleanLogin = loginId.replace(/^@/, '').toLowerCase();
+    const profileLower = profileName.toLowerCase();
+    const firstWord = profileName.split(/\s+/)[0]?.toLowerCase() || '';
+    const matchesProfile =
+      profileLower.includes(cleanLogin) ||
+      (firstWord.length >= 3 && cleanLogin.includes(firstWord)) ||
+      (cleanLogin.length >= 3 && profileLower.includes(cleanLogin.slice(0, 4)));
+
+    if (matchesProfile) {
+      return {
+        displayName: profileName,
+        shortName: profileName.split(/\s+/)[0] || profileName,
+        loginId,
+      };
+    }
+
+    // Otro operador autenticado distinto al perfil por defecto
+    return {
+      displayName: loginId,
+      shortName: loginId,
+      loginId,
+    };
+  }
+
+  const fallback = profileName || loginId || 'Operador';
+  return {
+    displayName: fallback,
+    shortName: fallback.split(/\s+/)[0] || fallback,
+    loginId: loginId || undefined,
+  };
 }
 
 export interface CoreContextResult {
@@ -50,6 +108,7 @@ export class CoreContextService {
     sessionId?: string;
     profileOverride?: CoreContextProfileInput;
     mode?: string;
+    authenticatedUser?: AuthenticatedUserContext;
   }): Promise<CoreContextResult> {
     let profile: CoreContextProfileInput = options?.profileOverride ?? {};
     if (!options?.profileOverride && this.userProfileRepo) {
@@ -61,13 +120,19 @@ export class CoreContextService {
     }
 
     const identity = this.identityService?.getIdentity();
-    const assistantName = identity?.name || 'JarBees';
-    const userName = profile.name || 'Operador';
+    const rawAssistantName = (identity?.name || 'JarBees').trim();
+    const assistantName =
+      rawAssistantName.toLowerCase() === 'jarbees' ? 'JarBees' : rawAssistantName;
+    const resolvedUser = resolveAuthenticatedUserDisplay(
+      profile,
+      options?.authenticatedUser,
+    );
+    const userName = resolvedUser.displayName;
     const userLang = profile.language || 'es-AR';
     const userTz = profile.timezone || 'America/Argentina/Buenos_Aires';
     const userCountry = profile.country || 'Argentina';
 
-    let userLocation = 'Tala, Departamento Paraná, Entre Ríos, 3118, Argentina';
+    let userLocation = 'Paraná, Entre Ríos, 3100, Argentina';
     if (profile.preferences) {
       try {
         const parsed =
@@ -134,13 +199,14 @@ export class CoreContextService {
     }
 
     const isCoderContext = options?.mode === 'coder' || options?.mode === 'code';
+    const loginSuffix = resolvedUser.loginId ? ` [logueo: ${resolvedUser.loginId}]` : '';
     const userLine = isCoderContext
-      ? `- Usuario: ${userName} | Zona: ${userTz} | Idioma: ${userLang}`
-      : `- Usuario: ${userName} | Ubicación: ${userLocation} | Zona: ${userTz} | Idioma: ${userLang}`;
+      ? `- Usuario autenticado: ${userName}${loginSuffix} | Zona: ${userTz} | Idioma: ${userLang}`
+      : `- Usuario autenticado: ${userName}${loginSuffix} | Ubicación del usuario: ${userLocation} | Zona: ${userTz} | Idioma: ${userLang}`;
 
     const rawLines: string[] = [
       `# ${assistantName} CoreContext (Max 25 Lines)`,
-      `- Identidad: ${assistantName} | Orquestador técnico multidisciplinario y especialista de ingeniería.`,
+      `- Identidad del Asistente (VOS): ${assistantName} (alias "Jar") | Asistente de IA personal y técnico (NO sos ${resolvedUser.shortName}).`,
       userLine,
       `- Anclaje Temporal: ${nowFullDateStr}, ${nowTimeStr} hs (${userTz}) | Año Oficial: ${nowYear}`,
       `- Modo Activo: ${options?.mode || 'auto'}`,

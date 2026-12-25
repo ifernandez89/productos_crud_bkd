@@ -73,6 +73,10 @@ import { WebSearchCapability } from './capabilities/web-search.capability';
 import type { MathResultData, WebSearchResultData } from './capabilities/capability.interface';
 import { randomUUID } from 'crypto';
 import { resolveCoderModel } from '../shared/ollama-config';
+import {
+  AuthenticatedUserContext,
+  resolveAuthenticatedUserDisplay,
+} from './prompt/core-context.service';
 import { DevelopmentOrchestratorService } from './developer/development-orchestrator.service';
 import type { DevMissionChatSummary } from './developer/dev-mission.types';
 
@@ -105,6 +109,7 @@ export interface JarvisQueryOptions {
   mode?: string;
   useDialectic?: boolean;
   voiceContext?: JarvisVoiceContext;
+  authenticatedUser?: AuthenticatedUserContext;
 }
 
 @Injectable()
@@ -120,6 +125,7 @@ export class JarvisService {
     { model?: string; provider?: string }
   >();
   private readonly sessionLastDevMission = new Map<string, DevMissionChatSummary>();
+  private readonly sessionAuthenticatedUser = new Map<string, AuthenticatedUserContext>();
 
   constructor(
     private readonly memoryRepo: MemoryRepository,
@@ -285,6 +291,13 @@ export class JarvisService {
     this.sessionLastSources.delete(sessionId);
     this.sessionLastMeta.delete(sessionId);
     this.sessionLastDevMission.delete(sessionId);
+    if (options.authenticatedUser) {
+      this.setBoundedMapEntry(
+        this.sessionAuthenticatedUser,
+        sessionId,
+        options.authenticatedUser,
+      );
+    }
     const taskSessionId = options.sessionId;
     const useMemory = options.useMemory !== false;
     const useDocuments = options.useDocuments !== false;
@@ -1937,6 +1950,7 @@ export class JarvisService {
       ? this.continuityService.resolveTurn(sessionId, userMessage)
       : null;
 
+    const authenticatedUser = this.sessionAuthenticatedUser.get(sessionId);
     const {
       systemPrompt,
       userPrompt,
@@ -1955,6 +1969,7 @@ export class JarvisService {
       prefetchedRagContext,
       disciplineMode,
       ragRetrievalStatus,
+      authenticatedUser,
     );
 
     const hasPriorAssistantTurn = Boolean(
@@ -2256,6 +2271,7 @@ export class JarvisService {
             undefined,
             undefined,
             'NOT_AUTHORIZED',
+            authenticatedUser,
           );
         const sp2Final = sp2
           .replace(
@@ -2322,6 +2338,31 @@ export class JarvisService {
       hasPriorAssistantTurn,
     );
     finalAnswer = greetingSanitized.text;
+
+    // JCAE-ID-001: Guarda determinista anti-inversión de identidad (nunca decir "Soy Ignacio" ni llamar "Char" al usuario)
+    const activeProfile =
+      typeof this.userProfileRepo?.getOrCreate === 'function'
+        ? await this.userProfileRepo.getOrCreate().catch(() => ({}))
+        : {};
+    const resolvedIdentityUser = resolveAuthenticatedUserDisplay(
+      activeProfile as any,
+      authenticatedUser,
+    );
+    const assistantDisplayName = (() => {
+      const raw = (this.jarvisIdentity?.getIdentity?.()?.name || 'JarBees').trim();
+      return raw.toLowerCase() === 'jarbees' ? 'JarBees' : raw;
+    })();
+    const identitySanitized = this.sanitizeAssistantIdentityInversion(
+      finalAnswer,
+      resolvedIdentityUser.shortName,
+      assistantDisplayName,
+    );
+    if (identitySanitized.repaired) {
+      this.logger.warn(
+        `[identity:guard] Corregida inversión de identidad/vocativo en respuesta de ${assistantDisplayName} (usuario=${resolvedIdentityUser.shortName})`,
+      );
+      finalAnswer = identitySanitized.text;
+    }
 
     await this.saveAndObserve(
       sessionId,
@@ -2582,6 +2623,68 @@ export class JarvisService {
     }
 
     return { text: remainder, stripped: true };
+  }
+
+  /**
+   * JCAE-ID-001: Guarda determinista contra inversión de identidad asistente/usuario.
+   * Impide que el modelo afirme en primera persona ser el usuario ("Soy Ignacio",
+   * "Me llamo Ignacio") o llame al usuario por el artefacto STT "Char".
+   */
+  public sanitizeAssistantIdentityInversion(
+    answer: string,
+    userShortName: string,
+    assistantName = 'JarBees',
+  ): { text: string; repaired: boolean } {
+    if (!answer || !userShortName) {
+      return { text: answer, repaired: false };
+    }
+    const cleanUser = userShortName.trim();
+    if (!cleanUser || cleanUser.length < 2) {
+      return { text: answer, repaired: false };
+    }
+    const escapedUser = cleanUser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let out = answer;
+    let repaired = false;
+
+    // 1. Corregir "Soy Ignacio..." / "Me llamo Ignacio..." / "Mi nombre es Ignacio..."
+    const selfImpersonationRe = new RegExp(
+      `\\b(?:Soy|Me llamo|Mi nombre es)\\s+${escapedUser}\\b`,
+      'gi',
+    );
+    if (selfImpersonationRe.test(out)) {
+      repaired = true;
+      out = out.replace(
+        selfImpersonationRe,
+        `Soy ${assistantName}, tu asistente. Vos sos ${cleanUser}`,
+      );
+      // Si a continuación invirtió atributos del usuario en primera persona ("Soy el que vive/trabaja...")
+      out = out.replace(
+        /\bSoy el que (vive|trabaja|estudia|desarrolla|crea)\b/gi,
+        (_m, verb: string) => {
+          const v = verb.toLowerCase();
+          const map: Record<string, string> = {
+            vive: 'vivís',
+            trabaja: 'trabajás',
+            estudia: 'estudiás',
+            desarrolla: 'desarrollás',
+            crea: 'creás',
+          };
+          return `Vos ${map[v] || verb}`;
+        },
+      );
+    }
+
+    // 2. Evitar llamar al usuario por el error fonético STT "Char" cuando su nombre real es otro
+    if (cleanUser.toLowerCase() !== 'char') {
+      const charVocativeRe =
+        /(\b(?:hola|buenas|claro que s[ií]|perfecto|genial|listo|entendido|disculp[aá]|perd[oó]n)[^.!?\n]{0,18},\s*)Char\b/gi;
+      if (charVocativeRe.test(out)) {
+        repaired = true;
+        out = out.replace(charVocativeRe, `$1${cleanUser}`);
+      }
+    }
+
+    return { text: out, repaired };
   }
 
   private async saveAndObserve(

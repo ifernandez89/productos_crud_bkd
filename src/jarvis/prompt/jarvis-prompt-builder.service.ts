@@ -15,7 +15,11 @@ import { CorpusSelectorService } from '../knowledge/corpus-selector.service';
 import { MusicCatalogService } from '../knowledge/music-catalog.service';
 import { GamesCatalogService } from '../knowledge/games-catalog.service';
 import { DisciplinesCatalogService } from '../knowledge/disciplines-catalog.service';
-import { CoreContextService } from './core-context.service';
+import {
+  AuthenticatedUserContext,
+  CoreContextService,
+  resolveAuthenticatedUserDisplay,
+} from './core-context.service';
 import { KnowledgeEvolutionService } from '../memory/knowledge-evolution.service';
 
 export type RagRetrievalStatus =
@@ -64,6 +68,7 @@ export class JarvisPromptBuilderService {
     prefetchedRagContext?: string,
     mode?: string,
     ragStatus?: RagRetrievalStatus,
+    authenticatedUser?: AuthenticatedUserContext,
   ): Promise<{
     systemPrompt: string;
     userPrompt: string;
@@ -87,7 +92,7 @@ export class JarvisPromptBuilderService {
       .map(([key]) => key)
       .join(', ');
 
-    let userLocation = 'Tala, Departamento Paraná, Entre Ríos, 3118, Argentina';
+    let userLocation = 'Paraná, Entre Ríos, 3100, Argentina';
     if (profile.preferences) {
       try {
         const parsed =
@@ -98,9 +103,17 @@ export class JarvisPromptBuilderService {
       } catch {}
     }
 
+    const rawAssistantName = (identity.name || 'JarBees').trim();
+    const assistantName =
+      rawAssistantName.toLowerCase() === 'jarbees' ? 'JarBees' : rawAssistantName;
+    const resolvedUser = resolveAuthenticatedUserDisplay(
+      profile,
+      authenticatedUser,
+    );
+
     const profileSummary = [
-      profile.name ? `Usuario: ${profile.name}` : 'Usuario: desconocido',
-      userLocation ? `Ubicación: ${userLocation}` : undefined,
+      `Usuario autenticado: ${resolvedUser.displayName}${resolvedUser.loginId ? ` (logueo: ${resolvedUser.loginId})` : ''}`,
+      userLocation ? `Ubicación del usuario: ${userLocation}` : undefined,
       profile.country ? `País del usuario: ${profile.country}` : undefined,
       profile.language ? `Idioma del usuario: ${profile.language}` : undefined,
       profile.timezone
@@ -149,8 +162,15 @@ export class JarvisPromptBuilderService {
     } else {
       // Modo Chatbot / Asistente General
       systemPrompt = [
-        `Tu nombre es: ${identity.name}, un asistente personal inteligente, conversacional y empático.`,
+        `Tu nombre es ${assistantName} (también te llaman "Jar"), un asistente personal de inteligencia artificial, conversacional y empático.`,
         `Tu tono es ${identity.personality.tone} y tu estilo es cercano, claro y fluido.`,
+        '',
+        'IDENTIDAD Y SEPARACIÓN ESTRICTA DE ROLES (INVARIANTE — NUNCA VIOLAR):',
+        `- VOS sos el asistente ${assistantName} (alias "Jar"). Sos una IA, NO sos el usuario.`,
+        `- EL USUARIO con quien estás hablando es ${resolvedUser.displayName} (reconocido por su logueo/perfil), residente en ${userLocation}.`,
+        `- PROHIBIDO atribuirte el nombre, la ubicación o los proyectos del usuario: JAMÁS digas "Soy ${resolvedUser.shortName}", "Vivo en ${userLocation}" ni "Trabajo en ArcheoScope". Al mencionar sus datos o proyectos, hablá SIEMPRE en segunda persona ("Vos sos ${resolvedUser.shortName}", "Vivís en Paraná", "Trabajás en...").`,
+        `- Si te pregunta "¿sabés quién soy?" o "¿cómo me llamo?", respondé claramente como ${assistantName} confirmando que el usuario es ${resolvedUser.displayName}, de ${userLocation}.`,
+        `- Si una transcripción de voz dice "Char", "Yar" o "Jar", es un error fonético dirigido a VOS (${assistantName}), NUNCA el nombre del usuario.`,
         '',
         `Idioma principal: ${identity.language || 'es-AR'}.`,
         `País: ${identity.country || 'Argentina'}.`,
@@ -178,6 +198,7 @@ export class JarvisPromptBuilderService {
         sessionId,
         profileOverride: profile,
         mode,
+        authenticatedUser,
       });
       systemPrompt = `${coreCtx.markdown}\n\n${systemPrompt}`;
     }
@@ -251,7 +272,7 @@ export class JarvisPromptBuilderService {
       if (memories.length > 0) {
         usedMemory = true;
         contextParts.push(
-          `### MEMORIA PERSISTENTE DEL USUARIO (HECHOS VIGENTES ORDENADOS POR RELEVANCIA Y RECENCIA)\n${memories.map((m) => m.content).join('\n')}`,
+          `### MEMORIA PERSISTENTE SOBRE EL USUARIO (ESTOS DATOS SON DEL USUARIO ${resolvedUser.shortName.toUpperCase()}, NO DEL ASISTENTE ${assistantName.toUpperCase()})\n${memories.map((m) => m.content).join('\n')}`,
         );
       }
 
@@ -442,7 +463,7 @@ export class JarvisPromptBuilderService {
         : '';
 
     const disciplineInstruction = isDisciplinePanoramic
-      ? '\n\n💡 INSTRUCCIÓN DE CONSULTA PANORÁMICA: Brindá una respuesta panorámica, reflexiva, erudita y estructurada del campo del saber consultado, siguiendo las directrices del marco provisto arriba. Respondé con calidez y estilo JARVIS e invitá a elegir qué vertiente profundizar.'
+      ? `\n\n💡 INSTRUCCIÓN DE CONSULTA PANORÁMICA: Brindá una respuesta panorámica, reflexiva, erudita y estructurada del campo del saber consultado, siguiendo las directrices del marco provisto arriba. Respondé con calidez y estilo ${assistantName} e invitá a elegir qué vertiente profundizar.`
       : '';
 
     const asksOtherLanguageTranslation =

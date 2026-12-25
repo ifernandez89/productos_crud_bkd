@@ -24,7 +24,7 @@ export class JarvisIdentityService {
     'jarvis.identity.json',
   );
   private readonly defaultIdentity: JarvisIdentity = {
-    name: 'Jarvis',
+    name: 'JarBees',
     language: 'es-AR',
     country: 'Argentina',
     timezone: 'America/Argentina/Buenos_Aires',

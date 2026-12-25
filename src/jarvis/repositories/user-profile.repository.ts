@@ -21,11 +21,11 @@ export interface UpdateProfileData {
 }
 
 const DEFAULT_PREFERENCES: UserPreferences = {
-  location: 'Tala, Departamento Paraná, Entre Ríos, 3118, Argentina',
-  city: 'Tala',
+  location: 'Paraná, Entre Ríos, 3100, Argentina',
+  city: 'Paraná',
   department: 'Departamento Paraná',
   state: 'Entre Ríos',
-  postalCode: '3118',
+  postalCode: '3100',
   country: 'Argentina',
 };
 

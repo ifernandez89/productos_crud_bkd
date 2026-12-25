@@ -13,9 +13,58 @@ import { MemoryRepository } from '../repositories/memory.repository';
  * Extrae automáticamente tras cada turno de conversación.
  * Corre en background — no bloquea la respuesta al usuario.
  */
+export const BLOCKED_EXTRACTED_NAMES = new Set([
+  'char', 'jar', 'yar', 'jarbees', 'jarvis', 'bot', 'asistente',
+  'quien', 'nadie', 'alguien', 'usuario', 'operador', 'ignorado',
+  'yo', 'tu', 'vos', 'el', 'ella', 'un', 'una', 'de', 'en', 'del',
+]);
+
+export const BLOCKED_EXTRACTED_GENERIC = new Set([
+  'actualmente', 'ahora', 'hoy', 'ayer', 'siempre', 'nunca',
+  'primera', 'segunda', 'tercera', 'primero', 'segundo', 'tercero',
+  'esto', 'eso', 'aquello', 'algo', 'nada', 'mucho', 'poco', 'todo',
+  'una', 'uno', 'esta', 'este', 'ese', 'esa', 'ver', 'saber', 'hacer',
+]);
+
 @Injectable()
 export class MemoryExtractorService {
   private readonly logger = new Logger(MemoryExtractorService.name);
+
+  private hasPrecedingNegation(text: string, matchIndex: number): boolean {
+    const prefix = text.slice(Math.max(0, matchIndex - 32), matchIndex);
+    // Solo considerar la cláusula actual (desde último signo de puntuación o corte)
+    const clause = prefix.split(/[.!?;,\n]/).pop() || '';
+    return /\b(?:no|nunca|jam[aá]s|tampoco|ni)\s+(?:me\s+|te\s+|se\s+)?$/i.test(clause.trimEnd() + ' ');
+  }
+
+  private isInsideQuestionClause(text: string, matchIndex: number): boolean {
+    const before = text.slice(0, matchIndex);
+    const after = text.slice(matchIndex);
+    const lastOpenQ = before.lastIndexOf('¿');
+    const lastCloseQ = before.lastIndexOf('?');
+    if (lastOpenQ > lastCloseQ) return true;
+    // Si la cláusula actual cierra con '?' antes de punto o coma
+    const nextPunct = after.search(/[.!?\n]/);
+    if (nextPunct >= 0 && after[nextPunct] === '?') return true;
+    return false;
+  }
+
+  private isValidExtractedFact(category: string, rawCapture: string): boolean {
+    const norm = rawCapture
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (norm.length < 3) return false;
+    const firstWord = norm.split(/\s+/)[0];
+    if (category === 'fact' && (BLOCKED_EXTRACTED_NAMES.has(norm) || BLOCKED_EXTRACTED_NAMES.has(firstWord))) {
+      return false;
+    }
+    if (BLOCKED_EXTRACTED_GENERIC.has(norm) || BLOCKED_EXTRACTED_GENERIC.has(firstWord)) {
+      return false;
+    }
+    return true;
+  }
 
   // Patrones que indican hechos memorizables
   private readonly MEMORY_PATTERNS: Array<{
@@ -112,7 +161,29 @@ export class MemoryExtractorService {
 
     for (const pattern of this.MEMORY_PATTERNS) {
       const match = userMessage.match(pattern.regex);
-      if (match) {
+      if (match && typeof match.index === 'number') {
+        const isExplicitCommand = pattern.regex.source.startsWith('^(?:record');
+        if (!isExplicitCommand) {
+          if (this.hasPrecedingNegation(userMessage, match.index)) {
+            this.logger.debug(
+              `[memory:extract] omitido por negación previa: "${match[0]}"`,
+            );
+            continue;
+          }
+          if (this.isInsideQuestionClause(userMessage, match.index)) {
+            this.logger.debug(
+              `[memory:extract] omitido por cláusula interrogativa: "${match[0]}"`,
+            );
+            continue;
+          }
+          const rawCapture = match[1] || '';
+          if (!this.isValidExtractedFact(pattern.category, rawCapture)) {
+            this.logger.debug(
+              `[memory:extract] omitido por término bloqueado/genérico: "${rawCapture}"`,
+            );
+            continue;
+          }
+        }
         const content = pattern.extract(match);
         if (content && content.length > 5) {
           extracted.push({
