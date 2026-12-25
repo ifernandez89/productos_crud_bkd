@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25 · Evaluación de especialistas NVIDIA (JCAE-009, JCAE-010 y JCAE-011) y saneamiento de modelos
+
+- **JCAE-009 ([docs/JCAE-009.md](docs/JCAE-009.md)) — Aprobado en GPU:** `nvidia/llama-nemotron-rerank-1b-v2` superó al reranker híbrido actual sobre 24 consultas reales (`5.725` chunks `bge-m3` de 21 libros): **Hit@1 +12,5 pp (`0,792 → 0,917`)**, **nDCG@5 +10,8 pp (`0,801 → 0,910`)**, **Herbario Hit@1 `100 %`** y `0` regresiones. En RTX 5070 (`bf16`) tardó **363 ms de mediana** (`2,74 GB` VRAM pico); quedó descartado en CPU (`31,9–38,3 s` en `fp32`, `88×` más lento).
+- **JCAE-010 ([docs/JCAE-010.md](docs/JCAE-010.md)) — Aprobado para OCR offline en GPU:** La auditoría de `jarbees_data` confirmó **11 libros completos (`1.015` páginas)** con `status = 'ready'` y `0` chunks (incluidos `id=59` de Grinberg y los 3 volúmenes de *Arquetipos* de Jung), todos PDF escaneados solo-imagen presentes en `I:\Documentos\Libros\`. `nvidia/Nemotron-3.5-Parse` (con decodificación KV-cache explícita para sortear un defecto de `transformers 5.27.1`) procesó páginas reales a **5,20 s/página de mediana** con **1,61 GB** de VRAM pico.
+- **JCAE-011 ([docs/JCAE-011.md](docs/JCAE-011.md)) — Descartado (`Parakeet`) / Conservado (`Faster-Whisper`):** Sobre 16:33 de audio real en español rioplatense (EP05), `faster-whisper large-v3-turbo` con Silero VAD + glosario superó a `nvidia/parakeet-tdt-0.6b-v3` en precisión (**WER `2,85 %`** vs. `4,83 %` bruto / `3,15 %` sin bucle de corte), nombres propios (`10/17` vs. `9/17`), carga offline (`2,29 s` vs. `2,86 s`) y soporte de `initial_prompt` + timestamps por palabra (`2.314`) listos para `JCAE-012`.
+- **Saneamiento de disco basado en evidencia:** Se eliminaron `nvidia/parakeet-tdt-0.6b-v3` (`2,34 GB`), los modelos huérfanos de Ollama `qwen2.5vl:3b` (`~3,0 GB`) y `moondream:latest` (`~1,6 GB`), `faster-whisper-tiny` (`0,07 GB`) y temporales de benchmark, elevando el espacio libre en `C:` de `44,36 GB` a `53,31 GB`.
+
 ## 2026-12-25 · JarBees incorpora Loyal 27B como especialista local
 
 - Se incorporó la selección de Loyal para razonamiento y planificación. Qwen3 8B sigue como modelo general y Qwen2.5-Coder 7B para programación.
