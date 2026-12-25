@@ -58,6 +58,7 @@ export class InferenceSupervisorService
   private readonly logger = new Logger(InferenceSupervisorService.name);
 
   private readonly binaryPath: string;
+  private readonly cudaBin?: string;
   private readonly modelPath: string;
   private readonly host: string;
   private readonly port: number;
@@ -110,6 +111,38 @@ export class InferenceSupervisorService
     this.modelsMax = process.env.LLAMACPP_MODELS_MAX || '1';
     this.ctk = process.env.LLAMACPP_CTK || 'q8_0';
     this.ctv = process.env.LLAMACPP_CTV || 'q8_0';
+    if (this.routerMode && process.env.JARBEES_LOYAL_ENABLED === 'true') {
+      const root = path.resolve('storage', 'loyal');
+      const binary = path.join(
+        root,
+        'llama.cpp-1f1e6cb26a478c772d8d1c1d456f62ecd1a3be6c',
+        'gpu',
+        'bin',
+        'llama-server.exe',
+      );
+      const preset = path.join(root, 'router.ini');
+      const cuda = path.join(root, 'cuda', 'bin');
+      if (
+        [
+          binary,
+          preset,
+          this.modelsDir,
+          path.join(root, 'loyal-6gb.gguf'),
+          path.join(cuda, 'cudart64_12.dll'),
+          path.join(cuda, 'cublas64_12.dll'),
+          path.join(cuda, 'cublasLt64_12.dll'),
+        ].every((file) => fs.existsSync(file))
+      ) {
+        this.binaryPath = binary;
+        this.presetsPath = preset;
+        this.cudaBin = cuda;
+        this.modelsMax = '1';
+      } else {
+        this.logger.warn(
+          'Perfil Loyal incompleto. Se conserva el servidor base de Qwen.',
+        );
+      }
+    }
   }
 
   async onModuleInit(): Promise<void> {
@@ -260,6 +293,9 @@ export class InferenceSupervisorService
         this.parallel,
       ];
 
+      if (this.cudaBin && process.env.JARBEES_LOYAL_FAST_LOAD !== 'false') {
+        args.push('--load-mode', 'none', '--no-warmup');
+      }
       if (fs.existsSync(this.presetsPath)) {
         args.splice(2, 0, '--models-preset', this.presetsPath);
       }
@@ -300,6 +336,14 @@ export class InferenceSupervisorService
       windowsHide: true,
       stdio: 'ignore',
       detached: false,
+      ...(this.cudaBin
+        ? {
+            env: {
+              ...process.env,
+              PATH: this.cudaBin + path.delimiter + process.env.PATH,
+            },
+          }
+        : {}),
     });
     this.serverProcess = proc;
 

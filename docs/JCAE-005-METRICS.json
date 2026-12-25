@@ -1,0 +1,245 @@
+{
+  "loyal": {
+    "doc": {
+      "sections": 47,
+      "valid": 47,
+      "cuts": 0,
+      "strict": 32,
+      "withVerifiedQuote": 41,
+      "verifiedQuotes": 55,
+      "quotes": 72,
+      "markersIn": 16,
+      "markersRetained": 4,
+      "ms": 245501
+    },
+    "transfer": {
+      "total": 8,
+      "pass": 8,
+      "ms": 98698,
+      "maxMs": 26479,
+      "tokens": 3824,
+      "errors": []
+    },
+    "known": {
+      "direct": {
+        "total": 12,
+        "pass": 6,
+        "errors": [
+          "original-1-false",
+          "original-2-false",
+          "original-3-false",
+          "original-3-true",
+          "original-4-false",
+          "original-5-false"
+        ],
+        "ms": 10057,
+        "cuts": 0
+      },
+      "adapted": {
+        "total": 12,
+        "pass": 12,
+        "errors": [],
+        "ms": 9973,
+        "cuts": 0
+      }
+    },
+    "new": {
+      "direct": {
+        "total": 12,
+        "pass": 6,
+        "errors": [
+          "faltante",
+          "conflicto",
+          "conflicto2",
+          "cero",
+          "repetido",
+          "vacio"
+        ],
+        "ms": 9926,
+        "cuts": 0
+      },
+      "adapted": {
+        "total": 12,
+        "pass": 8,
+        "errors": [
+          "conflicto",
+          "conflicto2",
+          "cero",
+          "repetido"
+        ],
+        "ms": 9847,
+        "cuts": 0
+      }
+    },
+    "reason": {
+      "direct": {
+        "total": 16,
+        "pass": 2,
+        "errors": [
+          "maquinas",
+          "tasas",
+          "descuento",
+          "stock",
+          "cajas",
+          "hora",
+          "union",
+          "camino",
+          "codigo",
+          "bucle",
+          "sql",
+          "orden",
+          "reloj",
+          "saldo"
+        ],
+        "ms": 10195,
+        "cuts": 0,
+        "lastNumber": 3
+      },
+      "adapted": {
+        "total": 16,
+        "pass": 9,
+        "errors": [
+          "maquinas",
+          "tasas",
+          "stock",
+          "hora",
+          "codigo",
+          "sql",
+          "reloj"
+        ],
+        "ms": 39036,
+        "cuts": 0
+      },
+      "native": {
+        "total": 16,
+        "pass": 16,
+        "lastNumber": 16,
+        "used": 16,
+        "cuts": 0,
+        "errors": [],
+        "ms": 96552,
+        "tokens": 3466
+      }
+    }
+  },
+  "qwen": {
+    "doc": {
+      "sections": 47,
+      "valid": 47,
+      "cuts": 0,
+      "strict": 33,
+      "withVerifiedQuote": 43,
+      "verifiedQuotes": 63,
+      "quotes": 79,
+      "markersIn": 16,
+      "markersRetained": 2,
+      "ms": 80767
+    },
+    "transfer": {
+      "total": 8,
+      "pass": 8,
+      "ms": 61992,
+      "maxMs": 9944,
+      "tokens": 6537,
+      "errors": []
+    },
+    "known": {
+      "direct": {
+        "total": 12,
+        "pass": 11,
+        "errors": [
+          "original-5-false"
+        ],
+        "ms": 986,
+        "cuts": 0
+      },
+      "adapted": {
+        "total": 12,
+        "pass": 12,
+        "errors": [],
+        "ms": 838,
+        "cuts": 0
+      }
+    },
+    "new": {
+      "direct": {
+        "total": 12,
+        "pass": 8,
+        "errors": [
+          "conflicto",
+          "conflicto2",
+          "cero",
+          "repetido"
+        ],
+        "ms": 714,
+        "cuts": 0
+      },
+      "adapted": {
+        "total": 12,
+        "pass": 8,
+        "errors": [
+          "conflicto",
+          "conflicto2",
+          "vacio",
+          "texto"
+        ],
+        "ms": 854,
+        "cuts": 0
+      }
+    },
+    "reason": {
+      "direct": {
+        "total": 16,
+        "pass": 0,
+        "errors": [
+          "maquinas",
+          "tasas",
+          "descuento",
+          "stock",
+          "cajas",
+          "hora",
+          "union",
+          "media",
+          "camino",
+          "codigo",
+          "bucle",
+          "sql",
+          "logica",
+          "orden",
+          "reloj",
+          "saldo"
+        ],
+        "ms": 18268,
+        "cuts": 7,
+        "lastNumber": 2
+      },
+      "adapted": {
+        "total": 16,
+        "pass": 9,
+        "errors": [
+          "stock",
+          "hora",
+          "camino",
+          "sql",
+          "logica",
+          "orden",
+          "reloj"
+        ],
+        "ms": 13457,
+        "cuts": 0
+      },
+      "native": {
+        "total": 16,
+        "pass": 15,
+        "lastNumber": 15,
+        "used": 16,
+        "cuts": 1,
+        "errors": [
+          "camino"
+        ],
+        "ms": 114335,
+        "tokens": 12189
+      }
+    }
+  }
+}

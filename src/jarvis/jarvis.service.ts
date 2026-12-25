@@ -1,3 +1,4 @@
+import { reasonLocally, wantsLoyal } from './llm/loyal-reasoning';
 import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
 import { MemoryRepository } from './repositories/memory.repository';
 import { ConversationRepository } from './repositories/conversation.repository';
@@ -2048,38 +2049,66 @@ export class JarvisService {
 
     const targetModel = this.resolveTargetModelForDiscipline(disciplineMode);
 
+    const useLoyal =
+      process.env.JARBEES_LOYAL_ENABLED === 'true' &&
+      (providerName === 'gateway' || providerName === 'llamacpp') &&
+      (!disciplineMode ||
+        ['auto', 'general', 'chat'].includes(disciplineMode)) &&
+      !targetModel &&
+      !voiceContext &&
+      !webContext &&
+      !prefetchedRagContext &&
+      !retrievedChunks?.length &&
+      !usedDocs &&
+      !usedLocalKnowledge &&
+      !verifiedPartialAnswer &&
+      wantsLoyal(userMessage);
+
     let response: any;
-    try {
-      response = await provider.generate({
-        messages: [
+    if (useLoyal) {
+      response = await reasonLocally(
+        this.inferenceGateway,
+        [
           { role: 'system', content: finalSystemPrompt },
           { role: 'user', content: userPrompt },
         ],
-        ...(targetModel ? { model: targetModel } : {}),
-        ...(needsExtendedOutput ? { maxTokens: 2048 } : {}),
-      });
-    } catch (genErr: any) {
-      this.logger.warn(
-        `[jarvis:respondWithLLM] Error en generación con ${provider.getProviderName()}: ${genErr.message}. Intentando recuperación local directa sin RAG/contexto pesado...`,
+        userMessage,
+        () => toolsUsed.push('local_second_opinion'),
       );
+    } else {
       try {
-        response = await this.llamaCppProvider.generate({
+        response = await provider.generate({
           messages: [
-            {
-              role: 'system',
-              content:
-                'Sos JarBees, un asistente inteligente y riguroso. Respondé en español de forma analítica, precisa y fundamentada a la pregunta del usuario.' + verifiedToolInstruction,
-            },
-            { role: 'user', content: userMessage },
+            { role: 'system', content: finalSystemPrompt },
+            { role: 'user', content: userPrompt },
           ],
           ...(targetModel ? { model: targetModel } : {}),
-          timeoutMs: 30000,
+          ...(needsExtendedOutput ? { maxTokens: 2048 } : {}),
         });
-      } catch (localFallbackErr: any) {
-        this.logger.error(
-          `[jarvis:respondWithLLM] Falló la recuperación local directa: ${localFallbackErr.message}`,
+      } catch (genErr: any) {
+        this.logger.warn(
+          `[jarvis:respondWithLLM] Error en generación con ${provider.getProviderName()}: ${genErr.message}. Intentando recuperación local directa sin RAG/contexto pesado...`,
         );
-        throw genErr;
+        try {
+          response = await this.llamaCppProvider.generate({
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'Sos JarBees, un asistente inteligente y riguroso. Respondé en español de forma analítica, precisa y fundamentada a la pregunta del usuario.' +
+                  verifiedToolInstruction,
+              },
+              { role: 'user', content: userMessage },
+            ],
+            ...(targetModel ? { model: targetModel } : {}),
+            timeoutMs: 30000,
+          });
+        } catch (localFallbackErr: any) {
+          this.logger.error(
+            `[jarvis:respondWithLLM] Falló la recuperación local directa: ${localFallbackErr.message}`,
+          );
+          throw genErr;
+        }
       }
     }
     let responseContent = this.formatProviderResponse(
@@ -2182,6 +2211,7 @@ export class JarvisService {
     // JCAE-RAG-001: Nunca descartar respuestas fundadas en RAG, Herbario/conocimiento local
     // ni en modos técnicos especializados mediante web_fallback.
     const isEvasiveResponse =
+      !useLoyal &&
       !verifiedPartialAnswer &&
       !webContext &&
       !isAutobiographical &&

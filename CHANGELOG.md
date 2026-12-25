@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-25 · JarBees incorpora Loyal 27B como especialista local
+
+- Se incorporó la selección de Loyal para razonamiento y planificación. Qwen3 8B sigue como modelo general y Qwen2.5-Coder 7B para programación.
+- El supervisor usa una plaza de GPU y carga rápida con el perfil Loyal. En cuatro regresos a Qwen por configuración la mediana bajó de 47,14 a 1,93 segundos.
+- Jar comprueba igualdades enteras sencillas y citas literales de fuentes proporcionadas. Si detecta dudas o fallos, puede pedir una segunda opinión local a Qwen.
+- Pasaron 76 pruebas Jest, seis de validación y cinco misiones de agentes en el router. [Configuración, resultados, límites y reversión](docs/JCAE-008.md).
+
 ## 2026-12-22 · JarBees usa Coder 7B para programación
 
 - JarBees mantiene Qwen3 8B como modelo general y usa Qwen2.5 Coder 7B para código. El proveedor de llama.cpp redirige los alias antiguos de Coder 14B al 7B.

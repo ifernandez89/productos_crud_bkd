@@ -189,6 +189,35 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
     expect(mockProvider.generate).toHaveBeenCalledTimes(1);
   });
 
+  it('JCAE-006: el chat local selecciona Loyal y registra el modelo efectivo', async () => {
+    const previous = process.env.JARBEES_LOYAL_ENABLED;
+    process.env.JARBEES_LOYAL_ENABLED = 'true';
+    try {
+      const { service, mockProvider } = createMinimalJarvis();
+      mockProvider.generate.mockResolvedValueOnce({
+        content: 'La duración mínima es de 21 minutos.',
+        model: 'loyal:27b',
+        provider: 'llamacpp',
+        latencyMs: 120,
+      });
+      const result = await service.queryDetailed(
+        'Loyal: calculá la duración mínima de tareas en paralelo con dependencias.',
+        { mode: 'auto', provider: 'gateway', useDocuments: false },
+      );
+      expect(mockProvider.generate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          model: 'llamacpp:loyal:27b',
+          think: true,
+          allowRemoteFallback: false,
+        }),
+      );
+      expect(result.model).toBe('loyal:27b');
+    } finally {
+      if (previous === undefined) delete process.env.JARBEES_LOYAL_ENABLED;
+      else process.env.JARBEES_LOYAL_ENABLED = previous;
+    }
+  });
+
   it('JCAE-MOD-001: mode="coder" debe enrutar al modelo coder y queryDetailed() debe retornar model, provider y sessionId real', async () => {
     const { service, mockProvider } = createMinimalJarvis();
 

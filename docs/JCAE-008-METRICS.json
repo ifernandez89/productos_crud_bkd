@@ -1,0 +1,93 @@
+{
+  "smokeMs": [
+    1732,
+    18724,
+    1862
+  ],
+  "review": [
+    {
+      "calls": [
+        "llamacpp:loyal:27b"
+      ],
+      "model": "loyal:27b",
+      "content": "120",
+      "ms": 4754,
+      "expected": "120",
+      "simulatedFirst": false
+    },
+    {
+      "calls": [
+        "llamacpp:loyal:27b"
+      ],
+      "model": "loyal:27b",
+      "content": "<Los trenes salen de Retiro.>",
+      "ms": 3281,
+      "expected": "Los trenes salen de Retiro.",
+      "simulatedFirst": false
+    },
+    {
+      "calls": [
+        "llamacpp:loyal:27b",
+        "llamacpp:qwen3:8b"
+      ],
+      "reason": "igualdad incorrecta",
+      "model": "qwen3:8b",
+      "content": "56",
+      "ms": 4734,
+      "expected": "56",
+      "simulatedFirst": true
+    }
+  ],
+  "missions": {
+    "E2E-01": {
+      "success": true,
+      "totalAttempts": 1,
+      "durationMs": 777,
+      "publicPassed": 3,
+      "hiddenPassed": 2,
+      "streamTokensPerSecond": 3.98,
+      "gpuTelemetry": {
+        "vramUsedMiB": 4989,
+        "vramFreeMiB": 6954,
+        "vramTotalMiB": 12227,
+        "gpuTempC": 47,
+        "gpuUtilPercent": 12
+      }
+    },
+    "E2E-02": {
+      "success": true,
+      "totalAttempts": 2,
+      "repairsAttempted": 1,
+      "bestAttemptIndex": 1,
+      "attempt0Diagnostics": [
+        "STATIC_SCOPE_ERROR",
+        "FUNCTIONAL_TEST_FAILURE"
+      ],
+      "durationMs": 1171
+    },
+    "E2E-03": {
+      "success": true,
+      "rollbacksCount": 1,
+      "attempt1Decision": "ROLLBACK_SCORE_REGRESSION",
+      "attempt1Regressions": [
+        "P1_within_range",
+        "P2_below_min"
+      ],
+      "bestAttemptIndex": 2,
+      "durationMs": 987
+    },
+    "E2E-04": {
+      "interruptedPhase": "INTERRUPTED_WAITING_RECOVERY",
+      "resumedFromDisk": true,
+      "finalSuccess": true,
+      "totalAttempts": 2,
+      "bestAttemptIndex": 1,
+      "durationMs": 760
+    },
+    "E2E-05": {
+      "serverStoppedCleanly": true,
+      "externalOllamaCalls": 0,
+      "duplicatedChunks": false
+    }
+  }
+}

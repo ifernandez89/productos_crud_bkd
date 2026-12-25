@@ -25,6 +25,7 @@ import { VerificationHarnessService } from './verification-harness.service';
 jest.setTimeout(240000);
 
 describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5-Coder-7B, RTX 5070, -c 6144, -np 1)', () => {
+  const router = process.env.JCAE008_ROUTER === 'true';
   const E2E_PORT = '8095';
   const E2E_BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
   const MODEL_GGUF = 'C:\\AI\\models\\qwen2.5-coder-7b-q4_k_m.gguf';
@@ -47,6 +48,7 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
   const e2eMetricsSummary: Record<string, any> = {};
 
   const registerMission = (id: string): string => {
+    if (router) id = 'jcae008_' + process.pid + '_' + id;
     createdMissionIds.push(id);
     return id;
   };
@@ -66,7 +68,11 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
     process.env.LLAMACPP_CTX_SIZE = '6144';
     process.env.LLAMACPP_NGL = '99';
     process.env.LLAMACPP_PARALLEL = '1';
-    process.env.LLAMACPP_ROUTER_MODE = 'false';
+    process.env.LLAMACPP_ROUTER_MODE = String(router);
+    if (router) {
+      process.env.JARBEES_LOYAL_ENABLED = 'true';
+      process.env.INFERENCE_AUTO_FALLBACK = 'false';
+    }
     process.env.LLAMACPP_DEFAULT_MODEL = 'qwen2.5-coder:7b';
     process.env.LLAMACPP_CODER_MODEL = 'qwen2.5-coder:7b';
     process.env.LLAMACPP_TIMEOUT_MS = '60000';
@@ -74,8 +80,19 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
     process.env.USE_LLAMACPP_CODER = 'true';
 
     supervisor = new InferenceSupervisorService();
+    if (router) {
+      expect(await supervisor.isServerAlive()).toBe(false);
+      supervisor.freeOllamaVram = async () => {};
+    }
     await supervisor.startServer();
 
+    if (router) {
+      const response = await fetch(E2E_BASE_URL + '/v1/models');
+      const { data } = await response.json();
+      expect(data.map((model: {id: string}) => model.id.toLowerCase())).toEqual(
+        expect.arrayContaining(['loyal:27b','qwen3:8b','qwen2.5-coder:7b']),
+      );
+    }
     llamaCppProvider = new LlamaCppProvider();
     const readyDeadline = Date.now() + 45000;
     while (Date.now() < readyDeadline) {
@@ -185,7 +202,7 @@ describe('JarBees Fase 4 — Suite End-to-End Real con llama-server.exe (Qwen2.5
     }
     try {
       const outPath =
-        './storage/artifacts';
+        router ? './storage/loyal/jcae008-missions.json' : './storage/artifacts';
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(
         outPath,

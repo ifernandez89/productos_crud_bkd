@@ -1,0 +1,595 @@
+{
+  "router": [
+    {
+      "model": "qwen3:8b",
+      "id": "stock",
+      "stage": "direct",
+      "a": "Sin respuesta",
+      "expected": 156,
+      "ok": false,
+      "ms": 22770,
+      "tokens": 1536
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "lotes",
+      "stage": "direct",
+      "a": "9",
+      "expected": 9,
+      "ok": true,
+      "ms": 4076,
+      "tokens": 419
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "rutas",
+      "stage": "direct",
+      "a": "Sin respuesta",
+      "expected": 27,
+      "ok": false,
+      "ms": 14822,
+      "tokens": 1536
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "reloj",
+      "stage": "direct",
+      "a": "300",
+      "expected": 300,
+      "ok": true,
+      "ms": 8209,
+      "tokens": 868
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "restos",
+      "stage": "direct",
+      "a": "123",
+      "expected": 123,
+      "ok": true,
+      "ms": 14198,
+      "tokens": 1488
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "mezcla",
+      "stage": "direct",
+      "a": "15",
+      "expected": 15,
+      "ok": true,
+      "ms": 9403,
+      "tokens": 989
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "conteo",
+      "stage": "direct",
+      "a": "72",
+      "expected": 72,
+      "ok": true,
+      "ms": 9860,
+      "tokens": 1037
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "viaje",
+      "stage": "direct",
+      "a": "60",
+      "expected": 60,
+      "ok": true,
+      "ms": 12388,
+      "tokens": 1304
+    },
+    {
+      "model": "loyal:27b",
+      "id": "stock",
+      "stage": "direct",
+      "a": "173",
+      "expected": 156,
+      "ok": false,
+      "ms": 28951,
+      "tokens": 1030
+    },
+    {
+      "model": "loyal:27b",
+      "id": "lotes",
+      "stage": "direct",
+      "a": "9",
+      "expected": 9,
+      "ok": true,
+      "ms": 6985,
+      "tokens": 269
+    },
+    {
+      "model": "loyal:27b",
+      "id": "rutas",
+      "stage": "direct",
+      "a": "27",
+      "expected": 27,
+      "ok": true,
+      "ms": 10230,
+      "tokens": 403
+    },
+    {
+      "model": "loyal:27b",
+      "id": "reloj",
+      "stage": "direct",
+      "a": "300 minutos",
+      "expected": 300,
+      "ok": false,
+      "ms": 10449,
+      "tokens": 413
+    },
+    {
+      "model": "loyal:27b",
+      "id": "restos",
+      "stage": "direct",
+      "a": "123",
+      "expected": 123,
+      "ok": true,
+      "ms": 5866,
+      "tokens": 224
+    },
+    {
+      "model": "loyal:27b",
+      "id": "mezcla",
+      "stage": "direct",
+      "a": "15",
+      "expected": 15,
+      "ok": true,
+      "ms": 7579,
+      "tokens": 294
+    },
+    {
+      "model": "loyal:27b",
+      "id": "conteo",
+      "stage": "direct",
+      "a": "72",
+      "expected": 72,
+      "ok": true,
+      "ms": 4337,
+      "tokens": 160
+    },
+    {
+      "model": "loyal:27b",
+      "id": "viaje",
+      "stage": "direct",
+      "a": "60 km/h",
+      "expected": 60,
+      "ok": false,
+      "ms": 12676,
+      "tokens": 503
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "stock",
+      "stage": "review",
+      "a": "173",
+      "expected": 156,
+      "ok": false,
+      "ms": 8318,
+      "tokens": 8
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "lotes",
+      "stage": "review",
+      "a": "9",
+      "expected": 9,
+      "ok": true,
+      "ms": 5739,
+      "tokens": 604
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "rutas",
+      "stage": "review",
+      "a": "27",
+      "expected": 27,
+      "ok": true,
+      "ms": 14187,
+      "tokens": 1481
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "reloj",
+      "stage": "review",
+      "a": "300",
+      "expected": 300,
+      "ok": true,
+      "ms": 8894,
+      "tokens": 938
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "restos",
+      "stage": "review",
+      "a": "123",
+      "expected": 123,
+      "ok": true,
+      "ms": 7268,
+      "tokens": 769
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "mezcla",
+      "stage": "review",
+      "a": "15",
+      "expected": 15,
+      "ok": true,
+      "ms": 11882,
+      "tokens": 1251
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "conteo",
+      "stage": "review",
+      "a": "72",
+      "expected": 72,
+      "ok": true,
+      "ms": 8976,
+      "tokens": 951
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "viaje",
+      "stage": "review",
+      "a": "60",
+      "expected": 60,
+      "ok": true,
+      "ms": 4195,
+      "tokens": 438
+    },
+    {
+      "model": "loyal:27b",
+      "id": "stock",
+      "stage": "review",
+      "a": "139",
+      "expected": 156,
+      "ok": false,
+      "ms": 29391,
+      "tokens": 1030
+    },
+    {
+      "model": "loyal:27b",
+      "id": "lotes",
+      "stage": "review",
+      "a": "9",
+      "expected": 9,
+      "ok": true,
+      "ms": 8528,
+      "tokens": 328
+    },
+    {
+      "model": "loyal:27b",
+      "id": "rutas",
+      "stage": "review",
+      "a": "27",
+      "expected": 27,
+      "ok": true,
+      "ms": 11918,
+      "tokens": 467
+    },
+    {
+      "model": "loyal:27b",
+      "id": "reloj",
+      "stage": "review",
+      "a": "300",
+      "expected": 300,
+      "ok": true,
+      "ms": 8996,
+      "tokens": 349
+    },
+    {
+      "model": "loyal:27b",
+      "id": "restos",
+      "stage": "review",
+      "a": "123",
+      "expected": 123,
+      "ok": true,
+      "ms": 8780,
+      "tokens": 340
+    },
+    {
+      "model": "loyal:27b",
+      "id": "mezcla",
+      "stage": "review",
+      "a": "15",
+      "expected": 15,
+      "ok": true,
+      "ms": 9138,
+      "tokens": 356
+    },
+    {
+      "model": "loyal:27b",
+      "id": "conteo",
+      "stage": "review",
+      "a": "72",
+      "expected": 72,
+      "ok": true,
+      "ms": 5755,
+      "tokens": 216
+    },
+    {
+      "model": "loyal:27b",
+      "id": "viaje",
+      "stage": "review",
+      "a": "60 km/h",
+      "expected": 60,
+      "ok": false,
+      "ms": 13699,
+      "tokens": 538
+    },
+    {
+      "model": "loyal:27b",
+      "id": "nullish",
+      "stage": "code",
+      "a": "7",
+      "expected": 4,
+      "ok": false,
+      "ms": 6535,
+      "tokens": 247
+    },
+    {
+      "model": "loyal:27b",
+      "id": "alias",
+      "stage": "code",
+      "a": "19",
+      "expected": 19,
+      "ok": true,
+      "ms": 12698,
+      "tokens": 501
+    },
+    {
+      "model": "loyal:27b",
+      "id": "sql",
+      "stage": "code",
+      "a": "2",
+      "expected": 2,
+      "ok": true,
+      "ms": 12229,
+      "tokens": 481
+    },
+    {
+      "model": "loyal:27b",
+      "id": "closure",
+      "stage": "code",
+      "a": "8",
+      "expected": 8,
+      "ok": true,
+      "ms": 6735,
+      "tokens": 258
+    },
+    {
+      "model": "loyal:27b",
+      "id": "slice",
+      "stage": "code",
+      "a": "16",
+      "expected": 15,
+      "ok": false,
+      "ms": 5402,
+      "tokens": 203
+    },
+    {
+      "model": "loyal:27b",
+      "id": "join",
+      "stage": "code",
+      "a": "4",
+      "expected": 11,
+      "ok": false,
+      "ms": 5133,
+      "tokens": 192
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "nullish",
+      "stage": "code",
+      "a": "7",
+      "expected": 4,
+      "ok": false,
+      "ms": 43205,
+      "tokens": 2
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "alias",
+      "stage": "code",
+      "a": "15",
+      "expected": 19,
+      "ok": false,
+      "ms": 46,
+      "tokens": 3
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "sql",
+      "stage": "code",
+      "a": "1",
+      "expected": 2,
+      "ok": false,
+      "ms": 39,
+      "tokens": 2
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "closure",
+      "stage": "code",
+      "a": "3",
+      "expected": 8,
+      "ok": false,
+      "ms": 37,
+      "tokens": 2
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "slice",
+      "stage": "code",
+      "a": "0",
+      "expected": 15,
+      "ok": false,
+      "ms": 52,
+      "tokens": 2
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "join",
+      "stage": "code",
+      "a": "4",
+      "expected": 11,
+      "ok": false,
+      "ms": 48,
+      "tokens": 2
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "nullish",
+      "stage": "code",
+      "a": "7",
+      "expected": 4,
+      "ok": false,
+      "ms": 50121,
+      "tokens": 341
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "alias",
+      "stage": "code",
+      "a": "Sin respuesta",
+      "expected": 19,
+      "ok": false,
+      "ms": 14588,
+      "tokens": 1536
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "sql",
+      "stage": "code",
+      "a": "2",
+      "expected": 2,
+      "ok": true,
+      "ms": 6588,
+      "tokens": 698
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "closure",
+      "stage": "code",
+      "a": "8",
+      "expected": 8,
+      "ok": true,
+      "ms": 3248,
+      "tokens": 346
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "slice",
+      "stage": "code",
+      "a": "15",
+      "expected": 15,
+      "ok": true,
+      "ms": 3561,
+      "tokens": 380
+    },
+    {
+      "model": "qwen3:8b",
+      "id": "join",
+      "stage": "code",
+      "a": "11",
+      "expected": 11,
+      "ok": true,
+      "ms": 5061,
+      "tokens": 539
+    }
+  ],
+  "generation": [
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "clamp",
+      "a": "```javascript\nfunction clamp(x, min, max) {\n  return Math.min(Math.max(x, min), max);\n}\n```",
+      "ms": 42911,
+      "tokens": 27
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "unique",
+      "a": "```javascript\nfunction unique(xs) {\n  return [...new Set(xs)];\n}\n```",
+      "ms": 191,
+      "tokens": 18
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "zero",
+      "a": "function precio(x: number | null | undefined): number {\n  return x === null || x === undefined ? 25 : x;\n}",
+      "ms": 292,
+      "tokens": 30
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "sql",
+      "a": "```sql\nSELECT c.id, COUNT(o.id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON c.id = o.customer_id\nGROUP BY c.id;\n```",
+      "ms": 353,
+      "tokens": 38
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "partition",
+      "a": "def batches(xs, n):\n    for i in range(0, len(xs), n):\n        yield xs[i:i + n]",
+      "ms": 266,
+      "tokens": 28
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "id": "sum",
+      "a": "```javascript\nfunction sumPositive(xs) {\n  return xs.filter(x => x > 0).reduce((acc, x) => acc + x, 0);\n}\n```",
+      "ms": 344,
+      "tokens": 37
+    },
+    {
+      "model": "loyal:27b",
+      "id": "clamp",
+      "a": "function clamp(x, min, max) {\n  return Math.min(Math.max(x, min), max);\n}",
+      "ms": 6373,
+      "tokens": 105
+    },
+    {
+      "model": "loyal:27b",
+      "id": "unique",
+      "a": "function unique(xs) {\n  return [...new Set(xs)];\n}",
+      "ms": 3059,
+      "tokens": 110
+    },
+    {
+      "model": "loyal:27b",
+      "id": "zero",
+      "a": "function precio(x: number | null | undefined): number {\n  return x === null || x === undefined ? 25 : x;\n}",
+      "ms": 5551,
+      "tokens": 214
+    },
+    {
+      "model": "loyal:27b",
+      "id": "sql",
+      "a": "SELECT c.id, COUNT(o.id) AS cantidad_de_pedidos\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;",
+      "ms": 3792,
+      "tokens": 140
+    },
+    {
+      "model": "loyal:27b",
+      "id": "partition",
+      "a": "def batches(xs, n):\n    for i in range(0, len(xs), n):\n        yield xs[i:i + n]",
+      "ms": 5021,
+      "tokens": 191
+    },
+    {
+      "model": "loyal:27b",
+      "id": "sum",
+      "a": "function sumPositive(xs) {\n  return xs.filter(x => x > 0).reduce((acc, x) => acc + x, 0);\n}",
+      "ms": 3784,
+      "tokens": 139
+    }
+  ],
+  "smokeMs": [
+    46879,
+    19187,
+    47012
+  ]
+}

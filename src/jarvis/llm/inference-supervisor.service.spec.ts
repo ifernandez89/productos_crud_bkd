@@ -80,6 +80,41 @@ describe('InferenceSupervisorService', () => {
     });
   });
 
+  it.each([true, false])(
+    'JCAE-006: selecciona el motor según disponibilidad de Loyal (%s)',
+    async (ready) => {
+      const old = process.env.JARBEES_LOYAL_ENABLED;
+      process.env.JARBEES_LOYAL_ENABLED = 'true';
+      try {
+        mockedFs.existsSync.mockImplementation(
+          (file) => ready || !String(file).endsWith('loyal-6gb.gguf'),
+        );
+        const instance = new InferenceSupervisorService();
+        mockedAxios.get
+          .mockRejectedValueOnce(new Error('offline'))
+          .mockResolvedValueOnce({ data: { models: [] } })
+          .mockResolvedValueOnce({ status: 200, data: { status: 'ok' } });
+        mockedChildProcess.spawn.mockReturnValueOnce({
+          pid: 12345,
+          exitCode: null,
+          on: jest.fn(),
+          kill: jest.fn(),
+        } as any);
+        await instance.startServer();
+        const [binary, args, options] = mockedChildProcess.spawn.mock
+          .calls[0] as any;
+        expect(binary.includes('llama.cpp-1f1e6cb')).toBe(ready);
+        expect(args.includes('--no-warmup')).toBe(ready);
+        if (ready) expect(args[args.indexOf('--load-mode') + 1]).toBe('none');
+        expect(args.some((a: string) => a.endsWith('router.ini'))).toBe(ready);
+        if (ready) expect(options.env.PATH).toContain('cuda');
+      } finally {
+        if (old === undefined) delete process.env.JARBEES_LOYAL_ENABLED;
+        else process.env.JARBEES_LOYAL_ENABLED = old;
+      }
+    },
+  );
+
   describe('startServer', () => {
     it('debe liberar VRAM de Ollama y spawnear llama-server.exe', async () => {
       // 1. isServerAlive inicial (false)
