@@ -1,7 +1,7 @@
 # Catálogo de Libros y Obras Ingestadas en `jarbees_data`
 
 - **Base de datos consultada:** `jarbees_data` (PostgreSQL local)
-- **Fecha de relevamiento:** 2026-12-21
+- **Fecha de relevamiento:** 2026-12-21 *(actualizado 2026-12-25 tras recuperación OCR JCAE-010 de 11 libros escaneados: `+2.493` chunks, `0` libros `ready` con `0` chunks, `86.174` chunks totales)*
 - **Total de documentos en BD:** **278** (`268` en estado `ready`, `1` `approved`, `9` `quarantined`)
   - **Libros, tratados, manuales y artículos escritos (PDF/MD):** 159 registros (+ 37 entregas del *Curso de Esoterismo Práctico / AFR* = 196 PDFs + 3 guías MD)
   - **Audiolibros de obras completas (MP3/MP4/M4A/YT):** 19 registros
@@ -20,7 +20,7 @@
 | 2 | *Obras completas* | Sigmund Freud | Psicoanálisis | Edición completa (6.926 págs.) |
 | 3 | *El hombre y sus símbolos* | Carl Gustav Jung (y colaboradores) | Psicología Analítica | Base prevista EP09 |
 | 4 | *Los complejos y el inconsciente* | Carl Gustav Jung | Psicología Analítica | |
-| 5 | *Conflictos del alma infantil* | Carl Gustav Jung | Psicología Analítica | |
+| 5 | *Conflictos del alma infantil* | Carl Gustav Jung | Psicología Analítica | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`282` chunks, 2026-12-25) |
 | 6 | *La interpretación de la naturaleza y la psique* | Carl Gustav Jung (y Wolfgang Pauli) | Psicología Analítica | |
 | 7 | *Recuerdos, sueños, pensamientos* | Carl Gustav Jung (ed. Aniela Jaffé) | Psicología Analítica | |
 | 8 | *Tipos psicológicos — Tomo I* | Carl Gustav Jung | Psicología Analítica | |
@@ -29,11 +29,11 @@
 | 11 | *Psicología de la religión oriental* | Carl Gustav Jung | Psicología Analítica | |
 | 12 | *Correspondencia Freud–Jung* | Sigmund Freud y Carl Gustav Jung | Psicología Analítica | Editorial Trotta |
 | 13 | *Dream Interpretation Ancient and Modern (1936–1941)* | Carl Gustav Jung | Psicología Analítica | Inglés |
-| 27 | *Arquetipos e inconsciente colectivo (Parte 1)* | Carl Gustav Jung | Psicología Analítica | |
-| 28 | *Arquetipos e inconsciente colectivo (Parte 2)* | Carl Gustav Jung | Psicología Analítica | |
-| 29 | *Arquetipos e inconsciente colectivo (Parte 3)* | Carl Gustav Jung | Psicología Analítica | |
-| 30 | *La psicología de la transferencia (Parte 1)* | Carl Gustav Jung | Psicología Analítica | |
-| 31 | *La psicología de la transferencia (Parte 2)* | Carl Gustav Jung | Psicología Analítica | |
+| 27 | *Arquetipos e inconsciente colectivo (Parte 1)* | Carl Gustav Jung | Psicología Analítica | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`205` chunks, 2026-12-25) |
+| 28 | *Arquetipos e inconsciente colectivo (Parte 2)* | Carl Gustav Jung | Psicología Analítica | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`207` chunks, 2026-12-25) |
+| 29 | *Arquetipos e inconsciente colectivo (Parte 3)* | Carl Gustav Jung | Psicología Analítica | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`161` chunks, 2026-12-25) |
+| 30 | *La psicología de la transferencia (Parte 1)* | Carl Gustav Jung | Psicología Analítica | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`306` chunks, 2026-12-25) |
+| 31 | *La psicología de la transferencia (Parte 2)* | Carl Gustav Jung | Psicología Analítica | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`256` chunks, 2026-12-25) |
 | 42 | *Consciencia más allá de la vida: La ciencia de la experiencia cercana a la muerte* | Pim van Lommel | Neurociencia y ECM | |
 | 43 | *Más allá del ego* | Roger N. Walsh y Frances Vaughan (eds.) | Psicología Transpersonal | Textos de Maslow, Grof, Tart, Capra, Wilber, etc. |
 | 72 | *El poder curativo de la mente* | Tulku Thondup | Sanación y Mente Tibetana | |
@@ -56,23 +56,23 @@
 | 52 | *Curaciones chamánicas: Pachita, el milagro de México* | Artículo sobre Jacobo Grinberg (Scenia.org) | Sanación Tradicional | Artículo breve |
 | 53 | *Misticismo indígena (Los chamanes de México Vol. II)* | Jacobo Grinberg-Zylberbaum | Misticismo y Antropología | Copia adicional de `id=49` |
 | 54 | *El cerebro consciente* | Jacobo Grinberg-Zylberbaum | Neurofisiología y Consciencia | |
-| 55 | *La experiencia interna* | Jacobo Grinberg-Zylberbaum | Psicofisiología | Escaneo |
+| 55 | *La experiencia interna* | Jacobo Grinberg-Zylberbaum | Psicofisiología | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`188` chunks, 2026-12-25) |
 | 56 | *Meditación autoalusiva: Teoría y práctica* | Jacobo Grinberg-Zylberbaum | Meditación y Neurofisiología | |
 | 57 | *La teoría sintérgica* | Jacobo Grinberg-Zylberbaum | Teoría Sintérgica | Base EP05 (145 chunks completos) |
 | 58 | *El potencial transferido* | Jacobo Grinberg-Zylberbaum / Leah Bella Attie | Comunicación Directa | Reparado BCD-hex y re-vectorizado (`bge-m3`, 76 chunks, 2026-12-22) |
-| 59 | *La construcción de la realidad* | Jacobo Grinberg-Zylberbaum | Epistemología y Realidad | |
+| 59 | *La construcción de la realidad* | Jacobo Grinberg-Zylberbaum | Epistemología y Realidad | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`197` chunks, 2026-12-25) |
 | 60 | *Fluir en El sin yo* | Jacobo Grinberg-Zylberbaum | Filosofía y Mística | Ver también `id=210` |
 | 61 | *La conquista del templo* | Jacobo Grinberg-Zylberbaum | Psicofisiología y Mística | |
 | 62 | *La fuerza creativa del amor* | Jacobo Grinberg-Zylberbaum | Filosofía y Consciencia | Ver también `id=211` |
-| 63 | *La fuerza vital del cielo anterior* | Jacobo Grinberg-Zylberbaum | Meditación y Tradición Oriental | |
+| 63 | *La fuerza vital del cielo anterior* | Jacobo Grinberg-Zylberbaum | Meditación y Tradición Oriental | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`184` chunks, 2026-12-25) |
 | 64 | *La percepción de la realidad según Grinberg: una aplicación posible* | Ensayo sobre Jacobo Grinberg | Neurofisiología y Percepción | Artículo / ensayo |
 | 65 | *La real tecnología* | Jacobo Grinberg-Zylberbaum | Tecnología de la Consciencia | |
 | 66 | *Los cristales de la galaxia* | Jacobo Grinberg-Zylberbaum | Cosmología y Consciencia | |
-| 67 | *Más allá de los lenguajes* | Jacobo Grinberg-Zylberbaum | Semiótica y Experiencia Pura | |
+| 67 | *Más allá de los lenguajes* | Jacobo Grinberg-Zylberbaum | Semiótica y Experiencia Pura | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`322` chunks, 2026-12-25) |
 | 68 | *Retorno a la luz* | Jacobo Grinberg-Zylberbaum | Espiritualidad y Trascendencia | |
 | 69 | *Cantos de ignorancia iluminada* | Jacobo Grinberg-Zylberbaum | Poesía y Mística | |
 | 70 | *El sabor de la iluminación* (1994) | Jacobo Grinberg-Zylberbaum | Autobiografía y Despertar | |
-| 71 | *El vehículo de las transformaciones* | Jacobo Grinberg-Zylberbaum | Evolución de la Consciencia | |
+| 71 | *El vehículo de las transformaciones* | Jacobo Grinberg-Zylberbaum | Evolución de la Consciencia | Recuperado OCR `Nemotron-3.5-Parse` + `bge-m3` (`185` chunks, 2026-12-25) |
 | 209 | *Los chamanes de México — Vol. IV* | Jacobo Grinberg-Zylberbaum | Tradiciones y Chamanismo | Copia adicional de `id=51` |
 | 210 | *Fluir en El sin yo* | Jacobo Grinberg-Zylberbaum | Filosofía y Espiritualidad | Copia adicional de `id=60` |
 | 211 | *La fuerza creativa del amor* | Jacobo Grinberg-Zylberbaum | Filosofía y Espiritualidad | Copia adicional de `id=62` |

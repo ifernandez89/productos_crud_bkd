@@ -12,7 +12,7 @@ La auditoría forense de `jarbees_data` reveló que **11 libros completos (`1.01
 
 Durante la evaluación se detectó y resolvió además un defecto de compatibilidad en `transformers 5.27.1` que provocaba una ralentización de ~50× al invocar `model.generate()` por omisión del caché KV.
 
-No se modificó `jarbees_data` ni se ejecutaron reingestas durante este diagnóstico.
+No se modificó `jarbees_data` durante el diagnóstico inicial; la recuperación e ingesta completa de los 11 libros (previo respaldo y con respaldo posterior verificado) quedó documentada en la sección final de este informe.
 
 ## Auditoría de documentos activos con 0 fragmentos
 
@@ -88,7 +88,33 @@ A `~4,8–5,2 s/página` en régimen estable (+~55 s de calentamiento único por
 - **`id=27–29` (Jung, *Arquetipos e Inconsciente Colectivo* Vols. 1–3, 183 páginas):** ~16 minutos.
 - **Los 11 libros completos (1.015 páginas):** ~82–88 minutos totales en lote nocturno/offline, ocupando solo `1,6 GB` de VRAM.
 
-## Próximos pasos recomendados
+## Ejecución completa de recuperación e ingesta (25 de diciembre de 2026)
 
-1. Incorporar una guarda en el pipeline de ingesta PDF para detectar `caracteres_por_página < 30` y derivar a `Nemotron-3.5-Parse` en lugar de marcar `status = 'ready'` con `0` fragmentos.
-2. Antes de reingestar los 11 libros, generar respaldo obligatorio de `jarbees_data` en `G:\Backups\jarbees_data\` y persistir el Markdown OCR página a página en disco antes de fragmentar y vectorizar con `bge-m3:latest`.
+Tras aprobar la evaluación y generar el respaldo previo obligatorio (`G:\Backups\jarbees_data\jarbees_data_before_jcae010_ocr_recovery_20261225.dump`, `733,2 MB`), se ejecutó la recuperación integral de los **11 libros escaneados (`1.015` páginas)** con [recover-scanned-books-nemotron.py](../scripts/recover-scanned-books-nemotron.py) (caché atómico página a página en `storage/nvidia/jcae010_ocr_cache/`) y su reingesta con `bge-m3:latest` (1024D) mediante [ingest-recovered-books-bge.mjs](../scripts/ingest-recovered-books-bge.mjs):
+
+- **Tiempo total OCR en RTX 5070:** `4.264,0 s` (`71,1 min`, promedio `4,20 s/página`), **VRAM pico `1.588,7 MB`**.
+- **Resultado global:** **`1.009 / 1.015` páginas con contenido**, **`337.295` palabras**, **`2.045.517` caracteres** y **`2.493` fragmentos vectorizados** nuevos (total en `jarbees_data`: `86.174` chunks).
+- **Libros activos `status = 'ready'` con `0` fragmentos restantes:** **`0`** (bajó de `11` a `0`).
+
+| ID | Autor | Obra | Páginas OCR | Palabras | Chunks `bge-m3` | Caracteres en BD |
+|---:|---|---|---:|---:|---:|---:|
+| 5 | C. G. Jung | *Conflictos del Alma Infantil* | 126/126 | 36.610 | **282** | 224.312 |
+| 27 | C. G. Jung | *Arquetipos e Inconsciente Colectivo 1* | 69/69 | 27.013 | **205** | 163.759 |
+| 28 | C. G. Jung | *Arquetipos e Inconsciente Colectivo 2* | 65/65 | 26.469 | **207** | 162.870 |
+| 29 | C. G. Jung | *Arquetipos e Inconsciente Colectivo 3* | 49/49 | 20.369 | **161** | 127.060 |
+| 30 | C. G. Jung | *La Psicología de la Transferencia 1* | 105/106 | 39.382 | **306** | 242.313 |
+| 31 | C. G. Jung | *La Psicología de la Transferencia 2* | 90/90 | 33.699 | **256** | 206.156 |
+| 55 | J. Grinberg-Z. | *La Experiencia Interna* | 104/105 | 27.442 | **188** | 165.091 |
+| 59 | J. Grinberg-Z. | *La Construcción de la Realidad* | 106/106 | 28.687 | **197** | 169.320 |
+| 63 | J. Grinberg-Z. | *La Fuerza Vital del Cielo Anterior* | 101/102 | 26.797 | **184** | 155.631 |
+| 67 | J. Grinberg-Z. | *Más Allá de los Lenguajes* | 143/146 | 44.150 | **322** | 268.590 |
+| 71 | J. Grinberg-Z. | *El Vehículo de las Transformaciones* | 51/51 | 26.677 | **185** | 160.415 |
+| **Total** | **2 autores** | **11 libros recuperados (100 %)** | **1.009/1.015** | **337.295** | **2.493** | **2.045.517** |
+
+### Verificación en vivo de recuperación semántica y guarda anti-PDF fantasma
+
+- Consulta de prueba sobre `id=59` (*activación de células cerebrales y sueños*): Top-1 `page=1` (`sim = 0,7002`), recuperando la tesis textual de la Introducción.
+- Consulta de prueba sobre `id=27` (*Archetypus e inconsciente colectivo*): Top-1 `page=11` (`sim = 0,5916`) y Top-2 `page=10` (`sim = 0,4797`).
+- **Guarda incorporada en producción ([document-ingest.service.ts](../src/jarvis/library/document-ingest.service.ts)):** `assessPdfTextLayer()` rechaza PDFs con `< 30` caracteres/página sugiriendo OCR con `Nemotron-3.5-Parse`, y tanto `processDocumentEmbeddings` como `processHierarchicalIndexing` marcan `status = 'needs_ocr'` (nunca `ready`) si un documento genera `0` fragmentos ([document-ingest-ocr-guard.spec.ts](../src/jarvis/library/document-ingest-ocr-guard.spec.ts): `4/4` pruebas aprobadas).
+- **Prueba E2E integrada (`bge-m3` + `Nemotron Rerank 1B v2` GPU sobre los `2.493` chunks nuevos):** consulta comparativa Grinberg + Jung completada en **`415,8 ms`** (`VRAM pico = 2.620,7 MB`, descarga `POST /unload` → `8,1 MB`), promoviendo `id=59` pág. 1 al puesto #1 por encima de un candidato de mayor coseno `bge-m3` y recuperando ambos autores en el top-5.
+- **Respaldo posterior verificado con `pg_restore` (`757,53 MB`, SHA-256 `8AFE6B227B6C461FD5CC0EEEDF8B512AA0241CD1C11258295BA2A1A29F25D549`):** generado mediante [backup-db.ps1](../scripts/backup-db.ps1) (`G:\Backups\jarbees_data\jarbees_data_auto_20261225_161816_777.dump`), guardado como hito en `G:\Backups\jarbees_data\jarbees_data_after_jcae010_013_20261225.dump` y replicado con hash verificado en `K:\Projects-BackUp\jarbees_data\jarbees_data_after_jcae010_013_20261225.dump`.
