@@ -49,7 +49,7 @@ export class DocumentRepository {
 
   async updateDocumentStatus(
     id: number,
-    status: 'not_indexed' | 'indexing' | 'ready' | 'quarantined',
+    status: 'not_indexed' | 'indexing' | 'ready' | 'quarantined' | 'needs_ocr',
   ): Promise<void> {
     await this.prisma.document.update({ where: { id }, data: { status } });
   }

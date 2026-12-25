@@ -65,6 +65,7 @@ import { YouTubeService } from './tools/google/youtube.service';
 import { JarvisKnowledgeService } from './knowledge/jarvis-knowledge.service';
 import { CorpusSelectorService } from './knowledge/corpus-selector.service';
 import { EvidenceService } from './knowledge/evidence.service';
+import { NemotronRerankService } from './knowledge/nemotron-rerank.service';
 import { JarvisCommandService } from './commands/jarvis-command.service';
 import { JarvisWebSearchService } from './tools/web/jarvis-web-search.service';
 import { JarvisPromptBuilderService } from './prompt/jarvis-prompt-builder.service';
@@ -222,6 +223,7 @@ import { DevelopmentOrchestratorService } from './developer/development-orchestr
     JarvisKnowledgeService,
     CorpusSelectorService,
     EvidenceService,
+    NemotronRerankService,
     JarvisCommandService,
     JarvisWebSearchService,
     JarvisPromptBuilderService,
@@ -311,6 +313,7 @@ import { DevelopmentOrchestratorService } from './developer/development-orchestr
     JarvisKnowledgeService,
     CorpusSelectorService,
     EvidenceService,
+    NemotronRerankService,
     JarvisCommandService,
     JarvisWebSearchService,
     JarvisPromptBuilderService,

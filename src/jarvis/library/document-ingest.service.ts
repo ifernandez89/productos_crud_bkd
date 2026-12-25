@@ -21,6 +21,60 @@ export interface IngestResult {
   answer?: string; // resumen o respuesta a la pregunta del usuario
 }
 
+export interface PdfTextLayerAssessment {
+  usable: boolean;
+  needsOcr: boolean;
+  totalChars: number;
+  pageCount: number;
+  charsPerPage: number;
+  reason?: string;
+}
+
+/**
+ * JCAE-010: Detecta PDFs escaneados solo-imagen o con capa de texto insuficiente
+ * (< 30 caracteres útiles por página) para evitar ingestar libros vacíos con status='ready'.
+ */
+export function assessPdfTextLayer(
+  extractedText: string | undefined | null,
+  pageCount: number | undefined | null,
+  minCharsPerPage = 30,
+): PdfTextLayerAssessment {
+  const clean = String(extractedText || '').replace(/\s+/g, ' ').trim();
+  const totalChars = clean.length;
+  const pages = typeof pageCount === 'number' && pageCount > 0 ? pageCount : 1;
+  const charsPerPage = Number((totalChars / pages).toFixed(1));
+
+  if (totalChars === 0) {
+    return {
+      usable: false,
+      needsOcr: true,
+      totalChars: 0,
+      pageCount: pages,
+      charsPerPage: 0,
+      reason: 'SCANNED_IMAGE_ONLY (0 caracteres extraíbles)',
+    };
+  }
+
+  if (pages >= 2 && charsPerPage < minCharsPerPage) {
+    return {
+      usable: false,
+      needsOcr: true,
+      totalChars,
+      pageCount: pages,
+      charsPerPage,
+      reason: `LOW_TEXT_DENSITY (${charsPerPage} chars/página < ${minCharsPerPage})`,
+    };
+  }
+
+  return {
+    usable: true,
+    needsOcr: false,
+    totalChars,
+    pageCount: pages,
+    charsPerPage,
+  };
+}
+
 @Injectable()
 export class DocumentIngestService {
   private readonly logger = new Logger(DocumentIngestService.name);
@@ -100,11 +154,13 @@ export class DocumentIngestService {
       this.logger.log(
         `[pdf:parse] OK — páginas=${result.total ?? '?'} | chars=${result.text?.length ?? 0}`,
       );
-      text = result.text?.trim();
-      if (!text)
+      const assessment = assessPdfTextLayer(result.text, result.total);
+      if (assessment.needsOcr) {
         throw new Error(
-          'PDF sin texto extraíble (puede ser un PDF escaneado/imagen)',
+          `PDF requiere OCR (${assessment.reason}). Ejecutá Nemotron-3.5-Parse (scripts/recover-scanned-books-nemotron.py) antes de indexar.`,
         );
+      }
+      text = result.text.trim();
 
       // Limpiar caracteres nulos y otros caracteres problemáticos para PostgreSQL
       text = this.sanitizeText(text);
@@ -256,8 +312,10 @@ Si no hizo pregunta, generá un resumen completo del documento.`;
     chunks: Array<{ id: number; content: string }>,
   ): Promise<void> {
     if (chunks.length === 0) {
-      await this.documentRepo.updateDocumentStatus(documentId, 'ready');
-      this.logger.log(`[ingest] docId=${documentId} marcado READY sin chunks`);
+      await this.documentRepo.updateDocumentStatus(documentId, 'needs_ocr');
+      this.logger.warn(
+        `[ingest] docId=${documentId} produjo 0 chunks — marcado NEEDS_OCR (no READY) para evitar libros fantasma sin índice`,
+      );
       return;
     }
 
@@ -893,6 +951,15 @@ Respondé SOLO con la categoría (una palabra, sin explicaciones).`;
             savedChunks.push({ id: dbChunk.id, content: chunk.content });
           }
         }
+      }
+
+      // JCAE-010: Nunca marcar READY un documento con 0 fragmentos indexables
+      if (savedChunks.length === 0) {
+        await this.documentRepo.updateDocumentStatus(documentId, 'needs_ocr');
+        this.logger.warn(
+          `[ingest] Documento docId=${documentId} generó 0 chunks tras parseo jerárquico — marcado NEEDS_OCR`,
+        );
+        return;
       }
 
       // Actualizar progreso de indexación estructural (Fase 3 finalizada)

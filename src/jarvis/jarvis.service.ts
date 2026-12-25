@@ -45,6 +45,7 @@ import {
 } from './knowledge/rag-selection.helper';
 import { DocumentIngestService } from './library/document-ingest.service';
 import { EvidenceService } from './knowledge/evidence.service';
+import { NemotronRerankService } from './knowledge/nemotron-rerank.service';
 import { CognitiveOrchestratorService } from './cognitive/cognitive-orchestrator.service';
 import { CognitiveTraceService } from './cognitive/cognitive-trace.service';
 import { ClaimExtractorService } from './cognitive/claim-extractor.service';
@@ -181,6 +182,8 @@ export class JarvisService {
     private readonly noveltyGuard?: ResponseNoveltyGuardService,
     @Optional()
     private readonly devOrchestrator?: DevelopmentOrchestratorService,
+    @Optional()
+    private readonly nemotronRerank?: NemotronRerankService,
   ) {
     this.providers = new Map([
       ['gateway', this.inferenceGateway],
@@ -681,22 +684,24 @@ export class JarvisService {
               );
             // JCAE2-RAG-004: Si los documentos preseleccionados devolvieron 0 chunks, hacer fallback a búsqueda global
             if (chunks.length === 0) {
+              const globalLimit = this.nemotronRerank?.isEnabled() ? 20 : 15;
               this.logger.log(
-                `[rag] Documentos preseleccionados [${targetDocIds.join(', ')}] sin hits (>=${minSimilarity}); ejecutando fallback global...`,
+                `[rag] Documentos preseleccionados [${targetDocIds.join(', ')}] sin hits (>=${minSimilarity}); ejecutando fallback global (limit=${globalLimit})...`,
               );
               chunks = await this.documentRepo.searchChunksSemantic(
                 queryEmbedding,
-                15,
+                globalLimit,
                 minSimilarity,
               );
             }
           } else {
+            const globalLimit = this.nemotronRerank?.isEnabled() ? 20 : 15;
             this.logger.log(
-              `[rag] Sin coincidencias en el índice. Ejecutando búsqueda global (minSimilarity: ${minSimilarity}).`,
+              `[rag] Sin coincidencias en el índice. Ejecutando búsqueda global (limit=${globalLimit}, minSimilarity: ${minSimilarity}).`,
             );
             chunks = await this.documentRepo.searchChunksSemantic(
               queryEmbedding,
-              15,
+              globalLimit,
               minSimilarity,
             );
           }
@@ -743,8 +748,12 @@ export class JarvisService {
           ragRetrievalStatus = 'EXECUTED_WITH_RESULTS';
           hasRagHits = true;
 
-          // Aplicar reranker híbrido con similitud real (usando ragSearchQuery sin cláusulas excluidas)
-          const rerankedChunks = this.rerankChunks(chunks, ragSearchQuery);
+          // Aplicar reranker híbrido (preserva scores base + fallback determinista)
+          const hybridChunks = this.rerankChunks(chunks, ragSearchQuery);
+          // JCAE-013: Reordenamiento neuronal GPU con NVIDIA Llama Nemotron Rerank 1B v2
+          const rerankedChunks = this.nemotronRerank?.isEnabled()
+            ? (await this.nemotronRerank.rerank(hybridChunks, ragSearchQuery)).chunks
+            : hybridChunks;
           const isMultiAuthorMode =
             selectionMode === 'multi_bibliography' ||
             (selectionMode === 'explicit_author' && explicitAuthors.length >= 2);
@@ -2066,6 +2075,10 @@ export class JarvisService {
 
     let response: any;
     if (useLoyal) {
+      // JCAE-013: Liberar VRAM del reranker GPU antes de cargar Loyal 27B (política 1 plaza en 12 GB VRAM)
+      if (this.nemotronRerank?.isEnabled()) {
+        await this.nemotronRerank.unloadIfLoaded('loyal_preempt');
+      }
       response = await reasonLocally(
         this.inferenceGateway,
         [

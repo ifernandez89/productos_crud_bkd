@@ -1,4 +1,4 @@
-import { draft, narrate } from './producer';
+import { draft, narrate, auditProducerEpisodeQa } from './producer';
 import {
   Controller,
   Post,
@@ -77,6 +77,7 @@ import {
 import { DevelopmentOrchestratorService } from './developer/development-orchestrator.service';
 import { WorkspaceExplorerService } from './developer/workspace-explorer.service';
 import type { DevMissionRequest } from './developer/dev-mission.types';
+import { NemotronRerankService } from './knowledge/nemotron-rerank.service';
 
 @ApiTags('jarbees')
 @UseGuards(SecurityKernelAuthGuard)
@@ -130,6 +131,8 @@ export class JarvisController {
     private readonly devOrchestrator?: DevelopmentOrchestratorService,
     @Optional()
     private readonly workspaceExplorer?: WorkspaceExplorerService,
+    @Optional()
+    private readonly nemotronRerank?: NemotronRerankService,
   ) {}
 
 
@@ -1471,6 +1474,55 @@ export class JarvisController {
   async episodeVoice(@Param('id') id: string, @Body() body: any) {
     if (id !== String(body?.script?.documentId ?? 'pilot')) throw new BadRequestException();
     return narrate(body, this.voiceService);
+  }
+
+  @RequireSecurityPermission({ level: 1, requiredScope: 'jarbees:read' })
+  @Post('producer/episodes/:id/qa')
+  @ApiOperation({
+    summary: 'JCAE-012: Auditar calidad de locución y cumplimiento ANSI de subtítulos .srt',
+  })
+  async auditEpisodeQa(
+    @Param('id') _id: string,
+    @Body()
+    body: {
+      clips: Array<{ expected: string; transcript: string }>;
+      glossary?: string[];
+      srtBase64?: string;
+      srtContent?: string;
+      expectedDurationSec?: number;
+      engine?: string;
+    },
+  ) {
+    const srtBuffer =
+      typeof body?.srtBase64 === 'string' && body.srtBase64.trim()
+        ? Buffer.from(body.srtBase64, 'base64')
+        : body?.srtContent;
+    return auditProducerEpisodeQa({
+      clips: body?.clips,
+      glossary: body?.glossary,
+      srtContent: srtBuffer,
+      expectedDurationSec: body?.expectedDurationSec,
+      engine: body?.engine,
+    });
+  }
+
+  @Public()
+  @Get('rerank/health')
+  @ApiOperation({
+    summary: 'JCAE-013: Estado y consumo VRAM del especialista NVIDIA Nemotron Rerank 1B v2',
+  })
+  async getRerankHealth() {
+    if (!this.nemotronRerank) {
+      return {
+        enabled: false,
+        reachable: false,
+        loaded: false,
+        model: 'nvidia/llama-nemotron-rerank-1b-v2',
+        device: 'not_injected',
+        vramMb: 0,
+      };
+    }
+    return this.nemotronRerank.getHealth();
   }
 
   @UseGuards(SecurityKernelAuthGuard)
