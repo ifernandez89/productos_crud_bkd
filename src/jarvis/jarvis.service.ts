@@ -2074,7 +2074,7 @@ export class JarvisService {
     const targetModel = this.resolveTargetModelForDiscipline(disciplineMode);
 
     const useLoyal =
-      process.env.JARBEES_LOYAL_ENABLED === 'true' &&
+      (process.env.JARBEES_BONSAI_ENABLED === 'true' || process.env.JARBEES_LOYAL_ENABLED === 'true') &&
       (providerName === 'gateway' || providerName === 'llamacpp') &&
       (!disciplineMode ||
         ['auto', 'general', 'chat'].includes(disciplineMode)) &&
@@ -2091,7 +2091,7 @@ export class JarvisService {
     let response: any;
     if (useLoyal) {
       // JCAE-013: Liberar VRAM del reranker GPU antes de cargar Loyal 27B (política 1 plaza en 12 GB VRAM)
-      if (this.nemotronRerank?.isEnabled()) {
+      if (process.env.JARBEES_BONSAI_ENABLED !== 'true' && this.nemotronRerank?.isEnabled()) {
         await this.nemotronRerank.unloadIfLoaded('loyal_preempt');
       }
       response = await reasonLocally(

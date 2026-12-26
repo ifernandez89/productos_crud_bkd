@@ -151,7 +151,21 @@ export class OllamaProvider implements ILLMProvider {
   }
 
   async embed(text: string): Promise<LLMEmbeddingResponse> {
-    throw new Error('Embeddings not yet implemented for Ollama provider');
+    const model = process.env.OLLAMA_EMBEDDING_MODEL || 'bge-m3:latest';
+    const response = await fetch('http://127.0.0.1:11434/api/embed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, input: text }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!response.ok) throw new Error('Ollama embed HTTP ' + response.status);
+    const embedding = (await response.json()).embeddings?.[0];
+    if (!Array.isArray(embedding) || embedding.length !== 1024 ||
+        !embedding.every(Number.isFinite)) {
+      throw new Error('Se esperaba un vector de 1024 dimensiones');
+    }
+    return { embedding, model, provider: 'ollama' };
   }
 
   /**

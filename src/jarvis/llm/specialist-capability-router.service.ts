@@ -42,6 +42,13 @@ export class SpecialistCapabilityRouterService {
     const taskType = this.classifyTaskType(options);
 
     // Verificación de capacidad multimodal (visión)
+    if (process.env.JARBEES_BONSAI_ENABLED === 'true') {
+      return {
+        taskType,
+        selectedModel: ['coding', 'vision_multimodal', 'dialectic_reasoning'].includes(taskType) ? 'bonsai25' : 'qwen3:8b',
+        provider: 'llamacpp', hardwareSuitability: 'optimal', reason: 'Perfil local JCAE-017',
+      };
+    }
     if (taskType === 'vision_multimodal') {
       if (!hasVisionModelLoaded) {
         this.logger.warn(

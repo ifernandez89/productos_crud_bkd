@@ -99,12 +99,12 @@ export class InferenceGatewayService implements ILLMProvider {
     this.primaryProviderName =
       process.env.INFERENCE_PRIMARY_PROVIDER || 'llamacpp';
     this.fallbackProviderName =
-      process.env.INFERENCE_FALLBACK_PROVIDER || 'openrouter';
+      process.env.INFERENCE_FALLBACK_PROVIDER || 'ollama';
     this.autoFallback = process.env.INFERENCE_AUTO_FALLBACK !== 'false';
 
     this.providers = new Map<string, ILLMProvider>([
       ['llamacpp', this.llamaCppProvider],
-      ['ollama', this.llamaCppProvider], // Mapeo transparente hacia llama.cpp
+      ['ollama', this.ollamaProvider],
       ['openrouter', this.openRouterProvider],
     ]);
 
@@ -132,9 +132,6 @@ export class InferenceGatewayService implements ILLMProvider {
 
   getProvider(name: string): ILLMProvider | undefined {
     const n = name.toLowerCase();
-    if (n === 'ollama') {
-      return this.llamaCppProvider;
-    }
     return this.providers.get(n);
   }
 
@@ -551,7 +548,11 @@ export class InferenceGatewayService implements ILLMProvider {
         this.jneObserver?.recordFallback(primaryName, fallbackName, requestedModel, errMsg);
 
         try {
-          const fallbackRes = await fallback.generate(effectiveOptions);
+          const fallbackRes = await fallback.generate(
+            fallbackName === 'ollama' && effectiveOptions.model === 'bonsai25'
+              ? { ...effectiveOptions, model: 'qwen3:8b', think: false }
+              : effectiveOptions,
+          );
           this.failoverCount++;
           this.recordSuccess(fallbackRes, requestedModel, false);
           this.jneObserver?.recordInferenceSuccess(effectiveOptions, fallbackRes, fallbackName);

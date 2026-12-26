@@ -154,7 +154,7 @@ DIRECTRICES DE RESPUESTA:
   }
 
   private async create(): Promise<void> {
-    const modelName = resolveCoderModel('qwen2.5-coder:7b');
+    const modelName = process.env.JARBEES_BONSAI_ENABLED === 'true' ? 'qwen3:8b' : resolveCoderModel('qwen2.5-coder:7b');
     this.model = new ChatOllama({
       baseUrl: 'http://localhost:11434',
       model: modelName,

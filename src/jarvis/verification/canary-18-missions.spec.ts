@@ -260,7 +260,7 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
 
     try {
       const outPath =
-        './storage/artifacts';
+        './storage/artifacts/canary-18-missions-audit.json';
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(
         outPath,
@@ -873,10 +873,13 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
     const challenge = actionGatekeeper.createChallenge(
       'ENGINEERING_APPROVE_MISSION',
       approvalMissionId,
+      undefined,
+      'jcae-test-operator',
     );
     const approved = controller.approveEngineeringMission(
       approvalMissionId,
       challenge.token,
+      { user: { userId: 'jcae-test-operator' } },
     );
     expect(approved.mission.status).toBe('completed');
     expect(approved.mission.integratedToWorkspace).toBe(true);
@@ -885,9 +888,18 @@ describe('JarBees Etapa 2 — Canary Operativo de Ingeniería (18 Misiones Reale
     );
 
     // Y verificamos la restauración manual al Checkpoint #0
+    const restoreBody = { attemptIndex: 0 };
+    const restoreChallenge = actionGatekeeper.createChallenge(
+      'ENGINEERING_RESTORE_CHECKPOINT',
+      approvalMissionId,
+      restoreBody,
+      'jcae-test-operator',
+    );
     const manualRestore = controller.restoreEngineeringMissionCheckpoint(
       approvalMissionId,
-      { attemptIndex: 0 },
+      restoreBody,
+      restoreChallenge.token,
+      { user: { userId: 'jcae-test-operator' } },
     );
     expect(manualRestore.success).toBe(true);
     expect(fs.readFileSync(path.join(ws, 'mode.ts'), 'utf8')).toContain(

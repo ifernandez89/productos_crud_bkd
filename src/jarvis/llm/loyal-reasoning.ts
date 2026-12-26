@@ -11,6 +11,7 @@ export function wantsLoyal(message: string): boolean {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/\bbonsai(?:25)?\b/g, 'loyal')
     .trim();
   if (/\b(?:no (?:uses|usar|utilices)|sin) (?:a )?loyal\b/.test(text))
     return false;
@@ -130,7 +131,7 @@ export async function reasonLocally(
   try {
     const result = await gateway.generate({
       ...options,
-      model: 'llamacpp:' + LOYAL_MODEL,
+      model: 'llamacpp:' + (process.env.JARBEES_BONSAI_ENABLED === 'true' ? 'bonsai25' : LOYAL_MODEL),
     });
     reason = reviewReason(result.content, input);
     if (!reason) return result;

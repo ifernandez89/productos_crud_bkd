@@ -189,14 +189,18 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
     expect(mockProvider.generate).toHaveBeenCalledTimes(1);
   });
 
-  it('JCAE-006: el chat local selecciona Loyal y registra el modelo efectivo', async () => {
+  const oldEnv = process.env;
+  afterEach(() => { process.env = oldEnv; });
+
+  it.each(['loyal:27b','bonsai25'])('el chat local selecciona %s y registra el modelo efectivo', async (model) => {
+    process.env = { ...oldEnv, JARBEES_BONSAI_ENABLED: String(model === 'bonsai25') };
     const previous = process.env.JARBEES_LOYAL_ENABLED;
     process.env.JARBEES_LOYAL_ENABLED = 'true';
     try {
       const { service, mockProvider } = createMinimalJarvis();
       mockProvider.generate.mockResolvedValueOnce({
         content: 'La duración mínima es de 21 minutos.',
-        model: 'loyal:27b',
+        model,
         provider: 'llamacpp',
         latencyMs: 120,
       });
@@ -206,20 +210,22 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
       );
       expect(mockProvider.generate).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: 'llamacpp:loyal:27b',
+          model: 'llamacpp:' + model,
           think: true,
           allowRemoteFallback: false,
         }),
       );
-      expect(result.model).toBe('loyal:27b');
+      expect(result.model).toBe(model);
     } finally {
       if (previous === undefined) delete process.env.JARBEES_LOYAL_ENABLED;
       else process.env.JARBEES_LOYAL_ENABLED = previous;
     }
   });
 
-  it('JCAE-MOD-001: mode="coder" debe enrutar al modelo coder y queryDetailed() debe retornar model, provider y sessionId real', async () => {
+  it.each(['qwen2.5-coder:7b','bonsai25'])('mode coder usa %s y conserva la sesión', async (model) => {
+    process.env = { ...oldEnv, JARBEES_BONSAI_ENABLED: String(model === 'bonsai25'), OLLAMA_CODER_MODEL: 'qwen2.5-coder:7b' };
     const { service, mockProvider } = createMinimalJarvis();
+    mockProvider.generate.mockResolvedValueOnce({content:'Código', model, provider:'llamacpp', latencyMs:120});
 
     const result = await service.queryDetailed(
       'Escribí una función TypeScript corta que valide un email con regex',
@@ -228,11 +234,11 @@ describe('JCAE-001 Cycle 3 Regression — RAG Evasive Protection & Real Model Ro
 
     expect(mockProvider.generate).toHaveBeenCalledWith(
       expect.objectContaining({
-        model: expect.stringMatching(/coder/i),
+        model,
       }),
     );
     expect(result.sessionId).toBeDefined();
-    expect(result.model).toBe('qwen2.5-coder:7b');
+    expect(result.model).toBe(model);
     expect(result.provider).toBe('llamacpp');
   });
 

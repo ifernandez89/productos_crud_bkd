@@ -430,10 +430,10 @@ export class GpuObserverService {
         );
       } else {
         recommendedAction = 'DOWNSHIFT_TO_8B_OR_7B';
-        recommendedModel = 'qwen2.5-coder:7b';
+        recommendedModel = process.env.JARBEES_BONSAI_ENABLED === 'true' ? 'qwen3:8b' : 'qwen2.5-coder:7b';
         recommendedCtxTokens = 8192;
         warnings.push(
-          `El modelo ${requestedModel} (${estimatedRequiredMiB} MiB) excede el margen disponible (${budget.effectiveHeadroomForSwapMiB} MiB). Se recomienda downshift a qwen2.5-coder:7b.`,
+          `El modelo ${requestedModel} (${estimatedRequiredMiB} MiB) excede el margen disponible (${budget.effectiveHeadroomForSwapMiB} MiB). Se recomienda downshift a ${recommendedModel}.`,
         );
       }
     }

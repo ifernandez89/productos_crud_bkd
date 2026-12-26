@@ -58,7 +58,7 @@ export function getAvailableDisciplines(): SpecialistDescriptor[] {
       name: 'Traductor Especializado',
       icon: '🌐',
       category: 'Traducción',
-      model: resolveTranslatorModel('RogerBen/hy-mt1.5-1.8b:latest'),
+      model: resolveTranslatorModel(),
       description: 'Traducción directa y eficiente sin sobrecargar modelos pesados.',
       suggestedPrompt: 'Traduce este texto al español manteniendo el tono técnico...',
       tags: ['traduccion', 'translate', 'idiomas', 'srt', 'pdf'],

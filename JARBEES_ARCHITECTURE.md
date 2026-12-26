@@ -1,4 +1,6 @@
 # JarBees 3.2 — Arquitectura del Sistema y Marco Cognitivo
+
+El [perfil de inferencia local JCAE-017](docs/JCAE-017.md) usa Qwen3 8B y Bonsai 2.5 27B en una sola plaza GPU. VisionService utiliza el gateway local con proyector Q8.
 **Última revisión:** 1 de Noviembre 2026 (Actualizado: Cognitive Evolution Lab, Persistencia HITL con Rollback, Faster-Whisper + Edge-TTS, Inference Gateway RTX 5070 con Qwen 3:8B)  
 **Stack real del repo:** NestJS + Prisma 6.x + PostgreSQL 18 (pgvector bge-m3 1024D) + Inference Gateway (RTX 5070 GPU) + Python (faster-whisper, edge-tts) + TypeScript  
 **Ruta base real:** /api/jarbees/* (prefijo global /api)
@@ -51,7 +53,7 @@ El LLM es un **componente reemplazable**. La inteligencia real está en las capa
 | **`JarvisModule`** | `src/jarvis/` | **Agente principal — todo lo nuevo va aquí** |
 | **`BalanceModule`** | `src/modules/balance/` | **Balance Energético turn-by-turn adaptativo y basado en ciclos** |
 | **`ReaderModule`** | `src/modules/reader/` | **Audiolibros: lista de libros, bloques de texto, TTS con Orpheus, caché WAV. Filtra documentos con `hidden=true`.** |
-| **`TranslatorModule`** | `src/modules/translator/translator.service.ts` | **Motor Traductor Universal: Libros (PDF/Texto) y Subtítulos cinematográficos (`.srt`) con preservación exacta de timestamps, salida en codificación ANSI (Windows-1252) antirotura de caracteres (`¿`, `¡`, `ñ`, acentos), persistencia incremental obligatoria a disco (`.json`), batching con `RogerBen/hy-mt1.5-1.8b` / `qwen3:4b` y cero ingesta en BD.** |
+| **`TranslatorModule`** | `src/modules/translator/translator.service.ts` | **Motor Traductor Universal: Libros (PDF/Texto) y Subtítulos cinematográficos (`.srt`) con preservación exacta de timestamps, salida en codificación ANSI (Windows-1252) antirotura de caracteres (`¿`, `¡`, `ñ`, acentos), persistencia incremental obligatoria a disco (`.json`), batching con `qwen3:8b` y cero ingesta en BD.** |
 | `JobsModule` | `src/jobs/` | Crons diarios (Morning Briefing, Nightly Processing) |
 | `HRM` | `src/hrm/` | Python ML standalone (invocado por spawn) |
 
@@ -196,7 +198,7 @@ storage/
 
 | Variable | Valor | Uso |
 |----------|-------|-----|
-| `OLLAMA_TRADUCTOR_MODEL` | `qwen3:4b` | Traducción de libros (TranslatorService + ReaderService fallback) |
+| `OLLAMA_TRADUCTOR_MODEL` | `qwen3:8b` | Traducción de libros (TranslatorService + ReaderService fallback) |
 
 ---
 

@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   resolveCoderModel,
+  resolveTranslatorModel,
   resolveOllamaModelName,
 } from '../../shared/ollama-config';
 import {
@@ -174,7 +175,7 @@ export class ModelRouterService {
     // 3. Si el frontend especificó cualquier otra disciplina fija
     if (discipline !== 'auto') {
       return {
-        model: generalModel,
+        model: discipline === 'traductor' ? resolveTranslatorModel() : generalModel,
         discipline,
         reason: `Disciplina ${discipline} seleccionada por el selector de la UI`,
         keywords: [],
@@ -196,7 +197,7 @@ export class ModelRouterService {
       )
     ) {
       return {
-        model: generalModel,
+        model: resolveTranslatorModel(),
         discipline: 'traductor',
         reason: 'Solicitud de traducción detectada automáticamente en modo AUTO',
         keywords: ['traduccion'],

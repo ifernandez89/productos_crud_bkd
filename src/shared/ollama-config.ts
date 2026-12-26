@@ -95,6 +95,7 @@ export function resolveIntentModel(defaultModel = 'llama3.2:3b'): string {
  * Caso de uso: OllamaQwenModelService, tareas de código, refactorización y análisis técnico
  */
 export function resolveTechModel(defaultModel = 'qwen2.5-coder:7b'): string {
+  if (process.env.JARBEES_BONSAI_ENABLED === 'true') return 'bonsai25';
   const configured = [
     process.env.OLLAMA_CODER_MODEL,
     process.env.OLLAMA_MODEL_CODER,
@@ -115,21 +116,21 @@ export const resolveCoderModel = resolveTechModel;
 export function resolveVisionModel(
   defaultModel = 'yemifo/qwen25-vl-3b-q4km:latest',
 ): string {
+  if (process.env.JARBEES_BONSAI_ENABLED === 'true') return 'bonsai25';
   return process.env.OLLAMA_MODEL_VL_NAME?.trim() || defaultModel;
 }
 
-/**
- * Modelo de traducción rápida / especializada — OLLAMA_TRADUCTOR_MODEL
- * Caso de uso: Traductor rápido sin sobrecargar un 7B
- */
-export function resolveTranslatorModel(
-  defaultModel = 'RogerBen/hy-mt1.5-1.8b:latest',
-): string {
-  return (
-    process.env.OLLAMA_TRADUCTOR_MODEL?.trim() ||
-    process.env.OLLAMA_MODEL_TEST4_NAME?.trim() ||
-    defaultModel
-  );
+export const TRANSLATION_SYSTEM = [
+  'Traduce al español natural y preciso. Devuelve solo la traducción, sin comentarios ni encabezados añadidos.',
+  'Conserva párrafos, formato, nombres, identificadores, cantidades, negaciones y plazos.',
+  'Según el contexto, usa estas equivalencias:',
+  'legal hearing = audiencia judicial, primary key = clave primaria,',
+  'roll back the transaction = revierte la transacción, queue worker = proceso de trabajo.',
+].join(' ');
+
+/** Modelo compartido para documentos, lectura y chat de traducción. */
+export function resolveTranslatorModel(defaultModel = 'qwen3:8b'): string {
+  return process.env.OLLAMA_TRADUCTOR_MODEL?.trim() || defaultModel;
 }
 
 /**

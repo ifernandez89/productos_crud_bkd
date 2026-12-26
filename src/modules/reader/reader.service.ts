@@ -1,3 +1,4 @@
+import { resolveTranslatorModel, TRANSLATION_SYSTEM } from '../../shared/ollama-config';
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TtsService } from './tts.service';
@@ -335,12 +336,7 @@ export class ReaderService {
    */
   private async translateBlockToSpanish(text: string): Promise<string> {
     const ollamaHost = process.env.OLLAMA_HOST || 'http://localhost:11434';
-    // Priorizar qwen3:4b (traductor dedicado) o fallback a modelos menores para velocidad
-    const translationModel =
-      process.env.OLLAMA_TRADUCTOR_MODEL ||
-      process.env.OLLAMA_MODEL_TEST4_NAME ||
-      process.env.OLLAMA_MODEL_TEST5_NAME ||
-      'gemma3:1b';
+    const translationModel = resolveTranslatorModel();
 
     // Dividir en párrafos para evitar timeouts en Ollama con textos largos
     const paragraphs = text.split(/\n+/).filter((p) => p.trim().length > 0);
@@ -359,16 +355,18 @@ export class ReaderService {
           `${ollamaHost}/api/generate`,
           {
             model: translationModel,
+            system: TRANSLATION_SYSTEM,
+            think: false,
             prompt,
             stream: false,
             options: {
-              temperature: 0.2,
+              temperature: 0,
             },
           },
-          { timeout: 30000 }
+          { timeout: 90000 }
         );
 
-        if (res.data && res.data.response && res.data.response.trim().length > 0) {
+        if (res.data && res.data.done_reason !== 'length' && res.data.response && res.data.response.trim().length > 0) {
           translatedParts.push(res.data.response.trim());
         } else {
           translatedParts.push(para);

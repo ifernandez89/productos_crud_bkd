@@ -738,7 +738,7 @@ Categoría:`;
           temperature: 0,
           maxTokens: 32,
           think: false,
-          timeoutMs: 8_000,
+          timeoutMs: process.env.JARBEES_BONSAI_ENABLED === 'true' ? 25_000 : 8_000,
         });
         rawContent = gwRes?.content ?? '';
         viaSource = 'gateway';

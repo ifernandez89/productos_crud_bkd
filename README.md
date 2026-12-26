@@ -47,7 +47,7 @@ JarBees no es un simple chatbot ni un wrapper de modelos externos. Es un **siste
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │                      INFERENCE GATEWAY (RTX 5070)                      │
-│   Runtime local GPU: Qwen 3:8B (llama-server / CUDA 13 / Ollama)       │
+│   Runtime local GPU: Qwen3 8B + Bonsai 2.5 27B (PrismML/CUDA)       │
 │   Circuit Breaker │ Timeouts adaptativos │ Auto-healing en crash       │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -93,9 +93,9 @@ JarBees no es un simple chatbot ni un wrapper de modelos externos. Es un **siste
 - **Backend Core:** NestJS 10.x, TypeScript 5.x, Node.js 20+.
 - **Base de Datos y Vectores:** PostgreSQL 18, `pgvector`, Prisma ORM 6.x.
 - **Modelos de Inferencia Local:**
-  - Razonamiento y Chat: `qwen3:8b` (GPU local vía `llama-server` / Ollama).
+  - Chat y traducción con `qwen3:8b`. Programación, razonamiento y visión con `bonsai25`. Consultar [JCAE-017](docs/JCAE-017.md).
   - Embeddings: `bge-m3:latest` (1024 dimensiones nativas).
-  - Traducción: `RogerBen/hy-mt1.5-1.8b` / `qwen3:4b`.
+  - Traducción: `qwen3:8b`.
 
 ---
 

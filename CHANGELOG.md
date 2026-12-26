@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 · Consolidación de inferencia local (JCAE-014 a JCAE-017)
+
+- Qwen3 8B asume traducción documental y del lector tras retirar HY-MT. Se unificó la resolución de modelo con el catálogo de especialistas.
+- Bonsai 2.5 27B con proyector Q8 asume código, visión y razonamiento. El supervisor precarga Qwen3 y alterna modelos en una sola plaza de GPU. Se conservaron alias para solicitudes anteriores.
+- Se corrigió el enrutamiento explícito de Ollama, el respaldo local por defecto y la ruta de embeddings de 1024 dimensiones. Se respeta la configuración explícita de respaldo.
+- Coder, Qwen VL y Loyal se respaldaron en K: y se retiraron de C: tras validar los servicios. Se liberaron 11,90 GiB en esta operación. [Instalación, pruebas y recuperación](docs/JCAE-017.md).
+
 ## 2026-12-25 · Corrección de identidad JarBees, reconocimiento por logueo, ubicación Paraná y guarda de memoria (JCAE-ID-001)
 
 - **Separación estricta asistente/usuario y reconocimiento por logueo:** `JarvisController` ahora reenvía la identidad JWT (`req.user.userId` / `x-user-id`) en chat y voz hacia `JarvisService`, [src/jarvis/prompt/core-context.service.ts](src/jarvis/prompt/core-context.service.ts) y [src/jarvis/prompt/jarvis-prompt-builder.service.ts](src/jarvis/prompt/jarvis-prompt-builder.service.ts). Se incorporó contrato invariante de roles (VOS sos `JarBees`, el usuario es `Ignacio` de `Paraná`) y guarda determinista `sanitizeAssistantIdentityInversion()` en [src/jarvis/jarvis.service.ts](src/jarvis/jarvis.service.ts) para impedir respuestas como *«Soy Ignacio»* o vocativos *«Char»*.

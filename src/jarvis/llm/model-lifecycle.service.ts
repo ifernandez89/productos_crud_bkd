@@ -85,6 +85,13 @@ export class ModelLifecycleService implements OnApplicationShutdown {
       calibrationSource: 'Baseline estimado (pendiente descarga/captura GPUTaskman)',
       description: 'Especialista en síntesis, resúmenes largos y estilo conversacional',
     },
+    bonsai25: {
+      name: 'bonsai25', estimatedVramMb: 9000, contextLimit: 16384,
+      recommendedCtx: 8192, maxSafeCtx: 16384, calibrated: false,
+      weightsMiB: 6317, runtimeBuffersMiB: 1659, kvBytesPerToken: 65536,
+      kvQuant: 'fp16', calibrationSource: 'JCAE-016 estimación conservadora, no calibrada',
+      description: 'Bonsai 2.5 con proyector Q8',
+    },
     'qwen2.5-coder:7b': {
       name: 'qwen2.5-coder:7b',
       estimatedVramMb: 4967,
@@ -154,20 +161,6 @@ export class ModelLifecycleService implements OnApplicationShutdown {
       calibrated: true,
       calibrationSource: 'GPUTaskman v0.3.5 Ollama Exp B (2621 MiB @ 4k ctx)',
       description: 'Intent router ligero (KV fp16 en Ollama = 112 KiB/token)',
-    },
-    'rogerben/hy-mt1.5-1.8b:latest': {
-      name: 'RogerBen/hy-mt1.5-1.8b:latest',
-      estimatedVramMb: 2303,
-      contextLimit: 4096,
-      recommendedCtx: 4096,
-      maxSafeCtx: 16384,
-      weightsMiB: 1815,
-      runtimeBuffersMiB: 232,
-      kvBytesPerToken: 65536,
-      kvQuant: 'fp16',
-      calibrated: true,
-      calibrationSource: 'GPUTaskman v0.3.5 Ollama Exp B (2303 MiB @ 4k ctx)',
-      description: 'Traductor especializado de libros y documentos',
     },
     'yemifo/qwen25-vl-3b-q4km:latest': {
       name: 'yemifo/qwen25-vl-3b-q4km:latest',
@@ -249,7 +242,6 @@ export class ModelLifecycleService implements OnApplicationShutdown {
     if (raw.includes('gemma3') && raw.includes('4b')) return this.VRAM_PROFILES['gemma3:4b'];
     if (raw.includes('deepseek') && raw.includes('8b')) return this.VRAM_PROFILES['deepseek-r1:8b'];
     if (raw.includes('llama3.2')) return this.VRAM_PROFILES['llama3.2:3b'];
-    if (raw.includes('hy-mt1.5')) return this.VRAM_PROFILES['rogerben/hy-mt1.5-1.8b:latest'];
     if (raw.includes('qwen25-vl') || raw.includes('qwen2.5-vl')) return this.VRAM_PROFILES['yemifo/qwen25-vl-3b-q4km:latest'];
     if (raw.includes('bge-m3')) return this.VRAM_PROFILES['bge-m3:latest'];
     return undefined;

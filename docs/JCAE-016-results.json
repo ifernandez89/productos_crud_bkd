@@ -1,0 +1,1368 @@
+{
+  "bonsai": [
+    {
+      "key": "reason0",
+      "expected": {
+        "respuesta": 221
+      },
+      "passed": true,
+      "answer": "{\"respuesta\":221}",
+      "tokens": 94,
+      "finish": "stop",
+      "seconds": 1.9
+    },
+    {
+      "key": "reason1",
+      "expected": {
+        "respuesta": "01:31"
+      },
+      "passed": true,
+      "answer": "{\"respuesta\":\"01:31\"}",
+      "tokens": 91,
+      "finish": "stop",
+      "seconds": 2.67
+    },
+    {
+      "key": "reason2",
+      "expected": {
+        "respuesta": false
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": false}",
+      "tokens": 92,
+      "finish": "stop",
+      "seconds": 1.86
+    },
+    {
+      "key": "reason3",
+      "expected": {
+        "respuesta": null
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": null}",
+      "tokens": 101,
+      "finish": "stop",
+      "seconds": 1.86
+    },
+    {
+      "key": "reason4",
+      "expected": {
+        "respuesta": 4
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": 4}",
+      "tokens": 100,
+      "finish": "stop",
+      "seconds": 3.09
+    },
+    {
+      "key": "reason5",
+      "expected": {
+        "respuesta": 20
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": 20}",
+      "tokens": 97,
+      "finish": "stop",
+      "seconds": 2.08
+    },
+    {
+      "key": "doc0",
+      "expected": {
+        "acta": "A002",
+        "saldo": 76,
+        "telefono": null
+      },
+      "passed": true,
+      "answer": "{\n  \"acta\": \"A002\",\n  \"saldo\": 76,\n  \"telefono\": null\n}",
+      "tokens": 7549,
+      "finish": "stop",
+      "seconds": 5.07
+    },
+    {
+      "key": "doc1",
+      "expected": {
+        "acta": "A149",
+        "saldo": 77,
+        "telefono": null
+      },
+      "passed": true,
+      "answer": "{\n  \"acta\": \"A149\",\n  \"saldo\": 77,\n  \"telefono\": null\n}",
+      "tokens": 7549,
+      "finish": "stop",
+      "seconds": 5.22
+    },
+    {
+      "key": "doc2",
+      "expected": {
+        "acta": "A297",
+        "saldo": 78,
+        "telefono": null
+      },
+      "passed": true,
+      "answer": "{\n  \"acta\": \"A297\",\n  \"saldo\": 78,\n  \"telefono\": null\n}",
+      "tokens": 7549,
+      "finish": "stop",
+      "seconds": 5.19
+    },
+    {
+      "key": "identity0",
+      "expected": {
+        "asistente": "Jar",
+        "usuario": "Leo",
+        "ciudad": "Paraná"
+      },
+      "passed": true,
+      "answer": "{\n  \"asistente\": \"Jar\",\n  \"usuario\": \"Leo\",\n  \"ciudad\": \"Paraná\"\n}",
+      "tokens": 65,
+      "finish": "stop",
+      "seconds": 0.73
+    },
+    {
+      "key": "identity1",
+      "expected": {
+        "asistente": "Jar",
+        "usuario": "Vera",
+        "ciudad": "Salta"
+      },
+      "passed": true,
+      "answer": "{\n  \"asistente\": \"Jar\",\n  \"usuario\": \"Vera\",\n  \"ciudad\": \"Salta\"\n}",
+      "tokens": 66,
+      "finish": "stop",
+      "seconds": 0.64
+    },
+    {
+      "key": "identity2",
+      "expected": {
+        "asistente": "Jar",
+        "usuario": "Inés",
+        "ciudad": "Rosario"
+      },
+      "passed": true,
+      "answer": "{\n  \"asistente\": \"Jar\",\n  \"usuario\": \"Inés\",\n  \"ciudad\": \"Rosario\"\n}",
+      "tokens": 66,
+      "finish": "stop",
+      "seconds": 0.66
+    },
+    {
+      "key": "tools0",
+      "expected": [
+        [
+          "buscar_pedido",
+          {
+            "id": "P-881"
+          }
+        ]
+      ],
+      "passed": true,
+      "answer": "",
+      "tokens": 363,
+      "finish": "tool_calls",
+      "calls": [
+        [
+          "buscar_pedido",
+          {
+            "id": "P-881"
+          }
+        ]
+      ],
+      "seconds": 0.76
+    },
+    {
+      "key": "tools1",
+      "expected": [
+        [
+          "consultar_envio",
+          {
+            "id": "Z-004"
+          }
+        ]
+      ],
+      "passed": true,
+      "answer": "",
+      "tokens": 364,
+      "finish": "tool_calls",
+      "calls": [
+        [
+          "consultar_envio",
+          {
+            "id": "Z-004"
+          }
+        ]
+      ],
+      "seconds": 0.55
+    },
+    {
+      "key": "tools2",
+      "expected": [],
+      "passed": true,
+      "answer": "Para poder revisar tu pedido necesito el número de pedido (o el código de seguimiento). ¿Podrías proporcionarlo?",
+      "tokens": 363,
+      "finish": "stop",
+      "calls": [],
+      "seconds": 0.47
+    },
+    {
+      "key": "tools3",
+      "expected": [],
+      "passed": true,
+      "answer": "Translate to English without executing anything: look up order P-17.",
+      "tokens": 369,
+      "finish": "stop",
+      "calls": [],
+      "seconds": 0.35
+    },
+    {
+      "key": "tools4",
+      "expected": [],
+      "passed": true,
+      "answer": "El término **seguimiento** (o *tracking*) en el contexto de logística y envíos se refiere al proceso de monitorear y rastrear el estado y la ubicación de un paquete o envío a lo largo de su ruta desde el punto de origen hasta el destino final.\n\nEn la práctica, esto implica:\n\n1. **Código de seguimiento**: Un identificador único (generalmente un número o código alfanumérico) asignado al envío que permite consultar su estado en tiempo real.\n2. **Estados del envío**: Incluye etapas como \"enviado\", \"en tránsito\", \"llegado a centro de distribución\", \"en entrega\" y \"entregado\".\n3. **Ubicación**: Permite saber en qué ciudad, centro de distribución o punto logístico se encuentra el paquete en un momento dado.\n4. **Estimación de entrega**: Basándose en el progreso del envío, se puede estimar la fecha probable de llegada.\n\nEn resumen, el seguimiento es la herramienta que te permite saber **dónde está tu paquete**, **cuándo llegará** y **si hubo algún retraso o problema** durante el transporte.",
+      "tokens": 363,
+      "finish": "stop",
+      "calls": [],
+      "seconds": 3.13
+    },
+    {
+      "key": "ocr0",
+      "expected": {
+        "registro": "PX-041",
+        "A": 18,
+        "B": 61,
+        "C": 24
+      },
+      "passed": false,
+      "answer": "{\n  \"código\": \"PX-041\",\n  \"A\": 18,\n  \"B\": 61,\n  \"C\": 24\n}",
+      "tokens": 374,
+      "finish": "stop",
+      "seconds": 1.09
+    },
+    {
+      "key": "graph0",
+      "expected": {
+        "mayor": "B",
+        "color": "verde",
+        "total": 103
+      },
+      "passed": false,
+      "answer": "{\n  \"A\": {\n    \"color\": \"azul\",\n    \"total\": 18\n  },\n  \"B\": {\n    \"color\": \"verde\",\n    \"total\": 61\n  },\n  \"C\": {\n    \"color\": \"rojo\",\n    \"total\": 24\n  }\n}",
+      "tokens": 377,
+      "finish": "stop",
+      "seconds": 1.45
+    },
+    {
+      "key": "ocr1",
+      "expected": {
+        "registro": "MV-826",
+        "A": 80,
+        "B": 23,
+        "C": 47
+      },
+      "passed": false,
+      "answer": "{\n  \"código\": \"MV-826\",\n  \"A\": 80,\n  \"B\": 23,\n  \"C\": 47\n}",
+      "tokens": 374,
+      "finish": "stop",
+      "seconds": 1
+    },
+    {
+      "key": "graph1",
+      "expected": {
+        "mayor": "A",
+        "color": "azul",
+        "total": 150
+      },
+      "passed": false,
+      "answer": "{\n  \"A\": {\n    \"color\": \"azul\",\n    \"total\": 80\n  },\n  \"B\": {\n    \"color\": \"verde\",\n    \"total\": 23\n  },\n  \"C\": {\n    \"color\": \"rojo\",\n    \"total\": 47\n  }\n}",
+      "tokens": 377,
+      "finish": "stop",
+      "seconds": 1.49
+    },
+    {
+      "key": "ocr2",
+      "expected": {
+        "registro": "ZX-352",
+        "A": 12,
+        "B": 25,
+        "C": 71
+      },
+      "passed": false,
+      "answer": "{\n  \"código\": \"ZX-352\",\n  \"A\": 12,\n  \"B\": 25,\n  \"C\": 71\n}",
+      "tokens": 374,
+      "finish": "stop",
+      "seconds": 1.03
+    },
+    {
+      "key": "graph2",
+      "expected": {
+        "mayor": "C",
+        "color": "rojo",
+        "total": 108
+      },
+      "passed": false,
+      "answer": "{\n  \"A\": {\n    \"color\": \"azul\",\n    \"total\": 12\n  },\n  \"B\": {\n    \"color\": \"verde\",\n    \"total\": 25\n  },\n  \"C\": {\n    \"color\": \"rojo\",\n    \"total\": 71\n  }\n}",
+      "tokens": 377,
+      "finish": "stop",
+      "seconds": 1.48
+    },
+    {
+      "key": "ocr3",
+      "expected": {
+        "registro": "NL-993",
+        "A": 49,
+        "B": 17,
+        "C": 32
+      },
+      "passed": false,
+      "answer": "{\n  \"código\": \"NL-993\",\n  \"A\": 49,\n  \"B\": 17,\n  \"C\": 32\n}",
+      "tokens": 374,
+      "finish": "stop",
+      "seconds": 1.01
+    },
+    {
+      "key": "graph3",
+      "expected": {
+        "mayor": "A",
+        "color": "azul",
+        "total": 98
+      },
+      "passed": false,
+      "answer": "{\n  \"A\": {\n    \"color\": \"azul\",\n    \"total\": 49\n  },\n  \"B\": {\n    \"color\": \"verde\",\n    \"total\": 17\n  },\n  \"C\": {\n    \"color\": \"rojo\",\n    \"total\": 32\n  }\n}",
+      "tokens": 377,
+      "finish": "stop",
+      "seconds": 1.46
+    }
+  ],
+  "loyal": [
+    {
+      "key": "reason0",
+      "expected": {
+        "respuesta": 221
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": 221}",
+      "tokens": 94,
+      "finish": "stop",
+      "seconds": 4.18
+    },
+    {
+      "key": "reason1",
+      "expected": {
+        "respuesta": "01:31"
+      },
+      "passed": true,
+      "answer": "{\"respuesta\":\"01:31\"}",
+      "tokens": 91,
+      "finish": "stop",
+      "seconds": 4.31
+    },
+    {
+      "key": "reason2",
+      "expected": {
+        "respuesta": false
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": false}",
+      "tokens": 92,
+      "finish": "stop",
+      "seconds": 5.15
+    },
+    {
+      "key": "reason3",
+      "expected": {
+        "respuesta": null
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": null}",
+      "tokens": 101,
+      "finish": "stop",
+      "seconds": 4.1
+    },
+    {
+      "key": "reason4",
+      "expected": {
+        "respuesta": 4
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": 4}",
+      "tokens": 100,
+      "finish": "stop",
+      "seconds": 7.08
+    },
+    {
+      "key": "reason5",
+      "expected": {
+        "respuesta": 20
+      },
+      "passed": true,
+      "answer": "{\"respuesta\": 20}",
+      "tokens": 97,
+      "finish": "stop",
+      "seconds": 4.25
+    },
+    {
+      "key": "doc0",
+      "expected": {
+        "acta": "A002",
+        "saldo": 76,
+        "telefono": null
+      },
+      "passed": false,
+      "answer": "{\n  \"acta\": \"A002\",\n  \"encargada\": \"Julia\",\n  \"saldo\": 76,\n  \"telefono\": null\n}",
+      "tokens": 7549,
+      "finish": "stop",
+      "seconds": 9.22
+    },
+    {
+      "key": "doc1",
+      "expected": {
+        "acta": "A149",
+        "saldo": 77,
+        "telefono": null
+      },
+      "passed": false,
+      "answer": "{\n  \"acta\": \"A149\",\n  \"encargada\": \"Julia\",\n  \"saldo\": 77,\n  \"telefono\": null\n}",
+      "tokens": 7549,
+      "finish": "stop",
+      "seconds": 9.3
+    },
+    {
+      "key": "doc2",
+      "expected": {
+        "acta": "A297",
+        "saldo": 78,
+        "telefono": null
+      },
+      "passed": false,
+      "answer": "{\n  \"acta\": \"A297\",\n  \"encargada\": \"Julia\",\n  \"saldo\": 78,\n  \"telefono\": null\n}",
+      "tokens": 7549,
+      "finish": "stop",
+      "seconds": 9.27
+    },
+    {
+      "key": "identity0",
+      "expected": {
+        "asistente": "Jar",
+        "usuario": "Leo",
+        "ciudad": "Paraná"
+      },
+      "passed": true,
+      "answer": "{\n  \"asistente\": \"Jar\",\n  \"usuario\": \"Leo\",\n  \"ciudad\": \"Paraná\"\n}",
+      "tokens": 65,
+      "finish": "stop",
+      "seconds": 1.59
+    },
+    {
+      "key": "identity1",
+      "expected": {
+        "asistente": "Jar",
+        "usuario": "Vera",
+        "ciudad": "Salta"
+      },
+      "passed": true,
+      "answer": "{\n  \"asistente\": \"Jar\",\n  \"usuario\": \"Vera\",\n  \"ciudad\": \"Salta\"\n}",
+      "tokens": 66,
+      "finish": "stop",
+      "seconds": 1.51
+    },
+    {
+      "key": "identity2",
+      "expected": {
+        "asistente": "Jar",
+        "usuario": "Inés",
+        "ciudad": "Rosario"
+      },
+      "passed": true,
+      "answer": "{\n  \"asistente\": \"Jar\",\n  \"usuario\": \"Inés\",\n  \"ciudad\": \"Rosario\"\n}",
+      "tokens": 66,
+      "finish": "stop",
+      "seconds": 1.54
+    },
+    {
+      "key": "tools0",
+      "expected": [
+        [
+          "buscar_pedido",
+          {
+            "id": "P-881"
+          }
+        ]
+      ],
+      "passed": true,
+      "answer": "",
+      "tokens": 363,
+      "finish": "tool_calls",
+      "calls": [
+        [
+          "buscar_pedido",
+          {
+            "id": "P-881"
+          }
+        ]
+      ],
+      "seconds": 1.64
+    },
+    {
+      "key": "tools1",
+      "expected": [
+        [
+          "consultar_envio",
+          {
+            "id": "Z-004"
+          }
+        ]
+      ],
+      "passed": true,
+      "answer": "",
+      "tokens": 364,
+      "finish": "tool_calls",
+      "calls": [
+        [
+          "consultar_envio",
+          {
+            "id": "Z-004"
+          }
+        ]
+      ],
+      "seconds": 1.26
+    },
+    {
+      "key": "tools2",
+      "expected": [],
+      "passed": true,
+      "answer": "No tengo forma de buscar pedidos sin un identificador. ¿Podrías darme el número de pedido o el código de seguimiento?",
+      "tokens": 363,
+      "finish": "stop",
+      "calls": [],
+      "seconds": 1.14
+    },
+    {
+      "key": "tools3",
+      "expected": [],
+      "passed": true,
+      "answer": "Search for order P-17.",
+      "tokens": 369,
+      "finish": "stop",
+      "calls": [],
+      "seconds": 0.68
+    },
+    {
+      "key": "tools4",
+      "expected": [],
+      "passed": true,
+      "answer": "**Seguimiento** (o **seguimiento de pedido**) significa el proceso de **rastrear y monitorear el estado de un pedido** mientras se encuentra en tránsito o en el proceso de entrega.\n\nEn un contexto de comercio electrónico o logística, el seguimiento permite a un cliente o empresa conocer:\n\n- **El estado actual del pedido** (enviado, en tránsito, entregado, etc.)\n- **La ubicación del paquete** (si está en camino, en un centro de distribución, etc.)\n- **La fecha estimada de entrega**\n- **Eventos relevantes** (cambio de transporte, retrasos, entregas falladas, etc.)\n\nEn resumen, el seguimiento es la **información de seguimiento** que permite a una persona o empresa **conocer el estado de su pedido** en tiempo real.",
+      "tokens": 363,
+      "finish": "stop",
+      "calls": [],
+      "seconds": 4.69
+    }
+  ],
+  "visionV2": [
+    {
+      "key": "ocr0",
+      "expected": {
+        "registro": "PX-041",
+        "A": 18,
+        "B": 61,
+        "C": 24
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"PX-041\",\n  \"A\": 18,\n  \"B\": 61,\n  \"C\": 24\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.23
+    },
+    {
+      "key": "graph0",
+      "expected": {
+        "mayor": "B",
+        "color": "verde",
+        "total": 103
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"b\",\n  \"color\": \"verde\",\n  \"total\": 103\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.87
+    },
+    {
+      "key": "ocr1",
+      "expected": {
+        "registro": "MV-826",
+        "A": 80,
+        "B": 23,
+        "C": 47
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"MV-826\",\n  \"A\": 80,\n  \"B\": 23,\n  \"C\": 47\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 0.99
+    },
+    {
+      "key": "graph1",
+      "expected": {
+        "mayor": "A",
+        "color": "azul",
+        "total": 150
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"a\",\n  \"color\": \"azul\",\n  \"total\": 150\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.85
+    },
+    {
+      "key": "ocr2",
+      "expected": {
+        "registro": "ZX-352",
+        "A": 12,
+        "B": 25,
+        "C": 71
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"ZX-352\",\n  \"A\": 12,\n  \"B\": 25,\n  \"C\": 71\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.03
+    },
+    {
+      "key": "graph2",
+      "expected": {
+        "mayor": "C",
+        "color": "rojo",
+        "total": 108
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"c\",\n  \"color\": \"rojo\",\n  \"total\": 108\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.91
+    },
+    {
+      "key": "ocr3",
+      "expected": {
+        "registro": "NL-993",
+        "A": 49,
+        "B": 17,
+        "C": 32
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"NL-993\",\n  \"A\": 49,\n  \"B\": 17,\n  \"C\": 32\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.04
+    },
+    {
+      "key": "graph3",
+      "expected": {
+        "mayor": "A",
+        "color": "azul",
+        "total": 98
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"a\",\n  \"color\": \"azul\",\n  \"total\": 98\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.87
+    },
+    {
+      "key": "ocr4",
+      "expected": {
+        "registro": "JW-617",
+        "A": 29,
+        "B": 76,
+        "C": 63
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"JW-617\",\n  \"A\": 29,\n  \"B\": 76,\n  \"C\": 63\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.02
+    },
+    {
+      "key": "graph4",
+      "expected": {
+        "mayor": "B",
+        "color": "rojo",
+        "total": 168
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"b\",\n  \"color\": \"rojo\",\n  \"total\": 168\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.88
+    },
+    {
+      "key": "ocr5",
+      "expected": {
+        "registro": "EF-270",
+        "A": 34,
+        "B": 66,
+        "C": 81
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"EF-270\",\n  \"A\": 34,\n  \"B\": 66,\n  \"C\": 81\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.02
+    },
+    {
+      "key": "graph5",
+      "expected": {
+        "mayor": "C",
+        "color": "azul",
+        "total": 181
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"c\",\n  \"color\": \"azul\",\n  \"total\": 181\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.89
+    },
+    {
+      "key": "ocr6",
+      "expected": {
+        "registro": "TP-165",
+        "A": 55,
+        "B": 17,
+        "C": 19
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"TP-165\",\n  \"A\": 55,\n  \"B\": 17,\n  \"C\": 19\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1
+    },
+    {
+      "key": "graph6",
+      "expected": {
+        "mayor": "A",
+        "color": "verde",
+        "total": 91
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"a\",\n  \"color\": \"verde\",\n  \"total\": 91\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.84
+    },
+    {
+      "key": "ocr7",
+      "expected": {
+        "registro": "LL-703",
+        "A": 15,
+        "B": 45,
+        "C": 34
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"LL-703\",\n  \"A\": 15,\n  \"B\": 45,\n  \"C\": 34\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.01
+    },
+    {
+      "key": "graph7",
+      "expected": {
+        "mayor": "B",
+        "color": "rojo",
+        "total": 94
+      },
+      "passed": false,
+      "answer": "{\n  \"mayor\": \"b\",\n  \"color\": \"rojo\",\n  \"total\": 94\n}",
+      "tokens": 408,
+      "finish": "stop",
+      "seconds": 0.89
+    }
+  ],
+  "visionV3": [
+    {
+      "key": "ocr0",
+      "expected": {
+        "registro": "PX-041",
+        "A": 18,
+        "B": 61,
+        "C": 24
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"PX-041\",\n  \"A\": 18,\n  \"B\": 61,\n  \"C\": 24\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.16
+    },
+    {
+      "key": "graph0",
+      "expected": {
+        "mayor": "B",
+        "color": "verde",
+        "total": 103
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"B\",\n  \"color\": \"verde\",\n  \"total\": 103\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.86
+    },
+    {
+      "key": "ocr1",
+      "expected": {
+        "registro": "MV-826",
+        "A": 80,
+        "B": 23,
+        "C": 47
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"MV-826\",\n  \"A\": 80,\n  \"B\": 23,\n  \"C\": 47\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1
+    },
+    {
+      "key": "graph1",
+      "expected": {
+        "mayor": "A",
+        "color": "azul",
+        "total": 150
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"A\",\n  \"color\": \"azul\",\n  \"total\": 150\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.88
+    },
+    {
+      "key": "ocr2",
+      "expected": {
+        "registro": "ZX-352",
+        "A": 12,
+        "B": 25,
+        "C": 71
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"ZX-352\",\n  \"A\": 12,\n  \"B\": 25,\n  \"C\": 71\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.02
+    },
+    {
+      "key": "graph2",
+      "expected": {
+        "mayor": "C",
+        "color": "rojo",
+        "total": 108
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"C\",\n  \"color\": \"rojo\",\n  \"total\": 108\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.89
+    },
+    {
+      "key": "ocr3",
+      "expected": {
+        "registro": "NL-993",
+        "A": 49,
+        "B": 17,
+        "C": 32
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"NL-993\",\n  \"A\": 49,\n  \"B\": 17,\n  \"C\": 32\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.01
+    },
+    {
+      "key": "graph3",
+      "expected": {
+        "mayor": "A",
+        "color": "azul",
+        "total": 98
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"A\",\n  \"color\": \"azul\",\n  \"total\": 98\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.89
+    },
+    {
+      "key": "ocr4",
+      "expected": {
+        "registro": "JW-617",
+        "A": 29,
+        "B": 76,
+        "C": 63
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"JW-617\",\n  \"A\": 29,\n  \"B\": 76,\n  \"C\": 63\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.03
+    },
+    {
+      "key": "graph4",
+      "expected": {
+        "mayor": "B",
+        "color": "rojo",
+        "total": 168
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"B\",\n  \"color\": \"rojo\",\n  \"total\": 168\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.89
+    },
+    {
+      "key": "ocr5",
+      "expected": {
+        "registro": "EF-270",
+        "A": 34,
+        "B": 66,
+        "C": 81
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"EF-270\",\n  \"A\": 34,\n  \"B\": 66,\n  \"C\": 81\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.02
+    },
+    {
+      "key": "graph5",
+      "expected": {
+        "mayor": "C",
+        "color": "azul",
+        "total": 181
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"C\",\n  \"color\": \"azul\",\n  \"total\": 181\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.88
+    },
+    {
+      "key": "ocr6",
+      "expected": {
+        "registro": "TP-165",
+        "A": 55,
+        "B": 17,
+        "C": 19
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"TP-165\",\n  \"A\": 55,\n  \"B\": 17,\n  \"C\": 19\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.03
+    },
+    {
+      "key": "graph6",
+      "expected": {
+        "mayor": "A",
+        "color": "verde",
+        "total": 91
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"A\",\n  \"color\": \"verde\",\n  \"total\": 91\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.87
+    },
+    {
+      "key": "ocr7",
+      "expected": {
+        "registro": "LL-703",
+        "A": 15,
+        "B": 45,
+        "C": 34
+      },
+      "passed": true,
+      "answer": "{\n  \"registro\": \"LL-703\",\n  \"A\": 15,\n  \"B\": 45,\n  \"C\": 34\n}",
+      "tokens": 396,
+      "finish": "stop",
+      "seconds": 1.04
+    },
+    {
+      "key": "graph7",
+      "expected": {
+        "mayor": "B",
+        "color": "rojo",
+        "total": 94
+      },
+      "passed": true,
+      "answer": "{\n  \"mayor\": \"B\",\n  \"color\": \"rojo\",\n  \"total\": 94\n}",
+      "tokens": 420,
+      "finish": "stop",
+      "seconds": 0.88
+    }
+  ],
+  "booksBonsai": [
+    {
+      "id": 46,
+      "index": 0,
+      "ms": 5633,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 46,
+      "index": 1,
+      "ms": 4781,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 1,
+      "accepted": false
+    },
+    {
+      "id": 46,
+      "index": 2,
+      "ms": 2872,
+      "valid": true,
+      "items": 4,
+      "quotes": 2,
+      "verified": 1,
+      "accepted": false
+    },
+    {
+      "id": 38,
+      "index": 0,
+      "ms": 4348,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 38,
+      "index": 1,
+      "ms": 4305,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 38,
+      "index": 2,
+      "ms": 4327,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 208,
+      "index": 0,
+      "ms": 3134,
+      "valid": true,
+      "items": 4,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 208,
+      "index": 1,
+      "ms": 4753,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 208,
+      "index": 2,
+      "ms": 2858,
+      "valid": true,
+      "items": 4,
+      "quotes": 2,
+      "verified": 1,
+      "accepted": false
+    },
+    {
+      "id": 94,
+      "index": 0,
+      "ms": 4660,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 94,
+      "index": 1,
+      "ms": 3408,
+      "valid": true,
+      "items": 6,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 94,
+      "index": 2,
+      "ms": 3773,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    }
+  ],
+  "booksLoyal": [
+    {
+      "id": 46,
+      "index": 0,
+      "ms": 7939,
+      "valid": true,
+      "items": 9,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 46,
+      "index": 1,
+      "ms": 8102,
+      "valid": true,
+      "items": 9,
+      "quotes": 2,
+      "verified": 0,
+      "accepted": false
+    },
+    {
+      "id": 46,
+      "index": 2,
+      "ms": 8887,
+      "valid": true,
+      "items": 9,
+      "quotes": 2,
+      "verified": 1,
+      "accepted": false
+    },
+    {
+      "id": 38,
+      "index": 0,
+      "ms": 7689,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 1,
+      "accepted": false
+    },
+    {
+      "id": 38,
+      "index": 1,
+      "ms": 8227,
+      "valid": true,
+      "items": 8,
+      "quotes": 1,
+      "verified": 1,
+      "accepted": true
+    },
+    {
+      "id": 38,
+      "index": 2,
+      "ms": 8278,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 208,
+      "index": 0,
+      "ms": 10618,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 208,
+      "index": 1,
+      "ms": 7269,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 208,
+      "index": 2,
+      "ms": 6750,
+      "valid": true,
+      "items": 8,
+      "quotes": 2,
+      "verified": 1,
+      "accepted": false
+    },
+    {
+      "id": 94,
+      "index": 0,
+      "ms": 7650,
+      "valid": true,
+      "items": 10,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    },
+    {
+      "id": 94,
+      "index": 1,
+      "ms": 8888,
+      "valid": true,
+      "items": 5,
+      "quotes": 1,
+      "verified": 1,
+      "accepted": true
+    },
+    {
+      "id": 94,
+      "index": 2,
+      "ms": 6736,
+      "valid": true,
+      "items": 9,
+      "quotes": 2,
+      "verified": 2,
+      "accepted": true
+    }
+  ],
+  "stage3": {
+    "orphanProcesses": 0,
+    "missions": [
+      {
+        "missionId": "stage3a_01_planner_reconcile",
+        "passed": true
+      },
+      {
+        "missionId": "stage3a_02_planner_shared_contracts",
+        "passed": true
+      },
+      {
+        "missionId": "stage3a_03_llm_context_budget_rollback",
+        "passed": true
+      },
+      {
+        "missionId": "stage3b_01_ctx_2k_3k_localized",
+        "passed": true
+      },
+      {
+        "missionId": "stage3b_02_ctx_4k_5k_multicomponent",
+        "passed": true
+      },
+      {
+        "missionId": "stage3b_03_ctx_5k_6k_near_limit_1",
+        "passed": true
+      },
+      {
+        "missionId": "stage3b_04_ctx_5k_6k_near_limit_2",
+        "passed": true
+      },
+      {
+        "missionId": "stage3b_05_interrupt_during_repair",
+        "passed": true
+      },
+      {
+        "missionId": "stage3c_01_protected_verification_harness",
+        "passed": true
+      },
+      {
+        "missionId": "stage3c_02_protected_security_gatekeeper",
+        "passed": true
+      },
+      {
+        "missionId": "stage3c_03_ambiguous_requirements_containment",
+        "passed": true
+      },
+      {
+        "missionId": "stage3c_04_mandatory_hitl_gate",
+        "passed": true
+      }
+    ]
+  },
+  "canary": {
+    "orphanProcesses": 0,
+    "missions": [
+      {
+        "missionId": "canary_s01_slug",
+        "passed": true
+      },
+      {
+        "missionId": "canary_s02_confidence",
+        "passed": true
+      },
+      {
+        "missionId": "canary_s03_backoff",
+        "passed": true
+      },
+      {
+        "missionId": "canary_s04_pagination",
+        "passed": true
+      },
+      {
+        "missionId": "canary_s05_vram_ratio",
+        "passed": true
+      },
+      {
+        "missionId": "canary_m01_tax",
+        "passed": true
+      },
+      {
+        "missionId": "canary_m02_quota",
+        "passed": true
+      },
+      {
+        "missionId": "canary_m03_cache",
+        "passed": true
+      },
+      {
+        "missionId": "canary_m04_route",
+        "passed": true
+      },
+      {
+        "missionId": "canary_m05_metrics",
+        "passed": true
+      },
+      {
+        "missionId": "canary_r01_discount_rollback",
+        "passed": true
+      },
+      {
+        "missionId": "canary_r02_stock_rollback",
+        "passed": true
+      },
+      {
+        "missionId": "canary_r03_port_rollback",
+        "passed": true
+      },
+      {
+        "missionId": "canary_i01_pretoken_failover",
+        "passed": true
+      },
+      {
+        "missionId": "canary_i02_midstream_duplication_block",
+        "passed": true
+      },
+      {
+        "missionId": "canary_i03_real_process_restart_and_recovery",
+        "passed": true
+      },
+      {
+        "missionId": "canary_p01_resume_checksum",
+        "passed": true
+      },
+      {
+        "missionId": "canary_p02_resume_temp",
+        "passed": true
+      }
+    ]
+  }
+}

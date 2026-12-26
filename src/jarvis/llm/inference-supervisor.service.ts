@@ -111,7 +111,16 @@ export class InferenceSupervisorService
     this.modelsMax = process.env.LLAMACPP_MODELS_MAX || '1';
     this.ctk = process.env.LLAMACPP_CTK || 'q8_0';
     this.ctv = process.env.LLAMACPP_CTV || 'q8_0';
-    if (this.routerMode && process.env.JARBEES_LOYAL_ENABLED === 'true') {
+    if (this.routerMode && process.env.JARBEES_BONSAI_ENABLED === 'true') {
+      this.binaryPath = 'C:/AI/bonsai25/runtime/llama-server.exe';
+      this.presetsPath = path.resolve('src/jarvis/llm/bonsai_presets.ini');
+      this.modelsDir = path.resolve('storage/bonsai-router');
+      fs.mkdirSync(this.modelsDir, { recursive: true });
+      this.cudaBin = path.resolve('storage/loyal/cuda/bin');
+      this.modelsMax = '1';
+      this.ctk = 'f16';
+      this.ctv = 'f16';
+    } else if (this.routerMode && process.env.JARBEES_LOYAL_ENABLED === 'true') {
       const root = path.resolve('storage', 'loyal');
       const binary = path.join(
         root,
@@ -293,7 +302,7 @@ export class InferenceSupervisorService
         this.parallel,
       ];
 
-      if (this.cudaBin && process.env.JARBEES_LOYAL_FAST_LOAD !== 'false') {
+      if (this.cudaBin && process.env.JARBEES_BONSAI_ENABLED !== 'true' && process.env.JARBEES_LOYAL_FAST_LOAD !== 'false') {
         args.push('--load-mode', 'none', '--no-warmup');
       }
       if (fs.existsSync(this.presetsPath)) {
@@ -372,6 +381,13 @@ export class InferenceSupervisorService
       await this.waitUntilReady(SERVER_STARTUP_TIMEOUT_MS, proc);
       this.status = InferenceServerStatus.RUNNING;
       this.lastStarted = new Date();
+      if (this.routerMode && process.env.JARBEES_BONSAI_ENABLED === 'true') {
+        // Warm the first request before short classification deadlines apply.
+        await axios.post(`http://${this.host}:${this.port}/v1/chat/completions`, {
+          model: 'qwen3:8b', messages: [{ role: 'user', content: 'OK' }],
+          max_tokens: 1, chat_template_kwargs: { enable_thinking: false },
+        }, { timeout: 180000, proxy: false, headers: { Connection: 'close' } });
+      }
       this.logger.log(
         `✅ [supervisor] llama-server listo en ${this.host}:${this.port} (PID: ${proc.pid})`,
       );

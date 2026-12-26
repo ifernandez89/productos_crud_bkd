@@ -660,7 +660,7 @@ async function main() {
     console.log(model, rows.length);
   }
 }
-module.exports = { check, grade };
+module.exports = { check, grade, loadBooks, sample, schema };
 if (require.main === module)
   main().catch((e) => {
     console.error(e.message);

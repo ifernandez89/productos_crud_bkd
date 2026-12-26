@@ -1,3 +1,4 @@
+import { resolveTranslatorModel, TRANSLATION_SYSTEM } from '../../shared/ollama-config';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import axios from 'axios';
@@ -301,12 +302,12 @@ export class TranslatorService {
   }
 
   // ──────────────────────────────────────────────────────────────────────────────
-  // TRADUCCIÓN CON MODELO DEDICADO (OLLAMA_TRADUCTOR_MODEL)
+  // TRADUCCIÓN (OLLAMA_TRADUCTOR_MODEL)
   // ──────────────────────────────────────────────────────────────────────────────
 
   private async translateChunkWithModel(text: string, bookTitle: string): Promise<string> {
     const ollamaHost = process.env.OLLAMA_HOST || 'http://localhost:11434';
-    const model = process.env.OLLAMA_TRADUCTOR_MODEL || 'RogerBen/hy-mt1.5-1.8b:latest';
+    const model = resolveTranslatorModel();
 
     const prompt = `Translate the following excerpt from "${bookTitle}" into fluent Spanish:\n\n${text}`;
 
@@ -318,21 +319,22 @@ export class TranslatorService {
           `${ollamaHost}/api/generate`,
           {
             model,
-            system: 'You are a professional translator. Translate the text accurately into clear Spanish. Preserve paragraph breaks and formatting. Output ONLY the Spanish translation without commentary or instructions.',
+            system: TRANSLATION_SYSTEM,
+            think: false,
             prompt,
             stream: false,
             options: {
-              temperature: 0.1,
+              temperature: 0,
               top_p: 0.9,
               num_predict: 4096,
             },
           },
-          { timeout: 90000 }, // 90s por chunk (modelo 1.8B ultra rápido)
+          { timeout: 90000 }, // 90s por chunk
         );
 
         let response = res.data?.response?.trim();
-        if (!response) {
-          this.logger.warn(`[TranslatorService] ${model} devolvió respuesta vacía (intento ${attempt}/${maxRetries})`);
+        if (!response || res.data.done_reason === 'length') {
+          this.logger.warn(`[TranslatorService] ${model} devolvió respuesta vacía o truncada (intento ${attempt}/${maxRetries})`);
           if (attempt === maxRetries) return text;
           continue;
         }
@@ -462,7 +464,7 @@ export class TranslatorService {
       size: 10, font: font, color: colorMeta,
     });
     coverY -= 16;
-    coverPage.drawText(`Modelo: ${process.env.OLLAMA_TRADUCTOR_MODEL || 'qwen3:4b'} | ${new Date().toLocaleDateString('es-AR')}`, {
+    coverPage.drawText(`Modelo: ${resolveTranslatorModel()} | ${new Date().toLocaleDateString('es-AR')}`, {
       x: marginLeft, y: coverY,
       size: 9, font: font, color: colorMeta,
     });

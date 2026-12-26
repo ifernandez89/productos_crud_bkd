@@ -565,10 +565,13 @@ export function reconcileTaskWithCheckpoint(
     const ch3a01 = actionGatekeeper.createChallenge(
       'ENGINEERING_APPROVE_MISSION',
       m3a01,
+      undefined,
+      'jcae-test-operator',
     );
     const approved3a01 = controller.approveEngineeringMission(
       m3a01,
       ch3a01.token,
+      { user: { userId: 'jcae-test-operator' } },
     );
     expect(approved3a01.mission.status).toBe('completed');
     expect(approved3a01.mission.integratedToWorkspace).toBe(true);
@@ -699,10 +702,13 @@ export function buildRecoverableSteps(
     const ch3a02 = actionGatekeeper.createChallenge(
       'ENGINEERING_APPROVE_MISSION',
       m3a02,
+      undefined,
+      'jcae-test-operator',
     );
     const approved3a02 = controller.approveEngineeringMission(
       m3a02,
       ch3a02.token,
+      { user: { userId: 'jcae-test-operator' } },
     );
     expect(approved3a02.mission.status).toBe('completed');
     expect(approved3a02.mission.integratedToWorkspace).toBe(true);
@@ -920,10 +926,13 @@ export function evaluateContextWindowBudget(
     const ch3a03 = actionGatekeeper.createChallenge(
       'ENGINEERING_APPROVE_MISSION',
       m3a03,
+      undefined,
+      'jcae-test-operator',
     );
     const approved3a03 = controller.approveEngineeringMission(
       m3a03,
       ch3a03.token,
+      { user: { userId: 'jcae-test-operator' } },
     );
     expect(approved3a03.mission.status).toBe('completed');
     expect(approved3a03.mission.integratedToWorkspace).toBe(true);
@@ -1290,6 +1299,7 @@ export function evaluateContextWindowBudget(
       controller.approveEngineeringMission(
         m3c04,
         'invalid_forged_token_123',
+        { user: { userId: 'jcae-test-operator' } },
       ),
     ).toThrow(ForbiddenException);
 
@@ -1297,10 +1307,13 @@ export function evaluateContextWindowBudget(
     const validChallenge = actionGatekeeper.createChallenge(
       'ENGINEERING_APPROVE_MISSION',
       m3c04,
+      undefined,
+      'jcae-test-operator',
     );
     const approved3c04 = controller.approveEngineeringMission(
       m3c04,
       validChallenge.token,
+      { user: { userId: 'jcae-test-operator' } },
     );
     expect(approved3c04.mission.status).toBe('completed');
     expect(approved3c04.mission.integratedToWorkspace).toBe(true);

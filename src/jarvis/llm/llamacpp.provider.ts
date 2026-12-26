@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { NemotronRerankService } from '../knowledge/nemotron-rerank.service';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import axios from 'axios';
 import {
   ILLMProvider,
@@ -20,7 +21,7 @@ export class LlamaCppProvider implements ILLMProvider {
   private readonly defaultConnectTimeoutMs: number;
   private readonly reservedOutputTokens: number;
 
-  constructor() {
+  constructor(@Optional() private readonly reranker?: NemotronRerankService) {
     this.baseURL = process.env.LLAMACPP_BASE_URL || 'http://127.0.0.1:8080';
     this.defaultModel = process.env.LLAMACPP_DEFAULT_MODEL || 'qwen3:8b';
     this.timeoutMs = parseInt(process.env.LLAMACPP_TIMEOUT_MS || '60000', 10);
@@ -105,6 +106,9 @@ export class LlamaCppProvider implements ILLMProvider {
       'qwen-coder': configuredCoder,
       coder: configuredCoder,
     };
+    if (process.env.JARBEES_BONSAI_ENABLED === 'true' &&
+        (aliasMap[clean] === 'qwen2.5-coder:7b' ||
+         ['loyal','loyal:27b','bonsai','bonsai25','coder','qwen-coder','yemifo/qwen25-vl-3b-q4km:latest'].includes(clean))) return 'bonsai25';
     return aliasMap[clean] || modelName;
   }
 
@@ -122,6 +126,7 @@ export class LlamaCppProvider implements ILLMProvider {
     const resolvedAlias = this.resolveModelAlias(requested);
     const ggufMap: Record<string, string> = {
       'qwen3:8b': 'qwen3-8b-q4_k_m.gguf',
+      bonsai25: 'Ternary-Bonsai-2.5-27B-PTQ1_0.gguf',
       'qwen2.5-coder:7b': 'qwen2.5-coder-7b-q4_k_m.gguf',
     };
     const expectedGgufFile = ggufMap[resolvedAlias];
@@ -149,6 +154,9 @@ export class LlamaCppProvider implements ILLMProvider {
 
     const startTime = Date.now();
     const targetModel = this.resolveModelAlias(options.model);
+    if (targetModel === 'bonsai25' && this.reranker?.isEnabled()) {
+      await this.reranker.unloadIfLoaded('bonsai_preempt');
+    }
     const isThinkingEnabled = options.think === true;
     const useStreaming =
       options.stream === true || typeof options.onToken === 'function';
@@ -259,6 +267,9 @@ export class LlamaCppProvider implements ILLMProvider {
       if (connectTimer) clearTimeout(connectTimer);
 
       const choice = response.data?.choices?.[0];
+      if (targetModel === 'bonsai25' && (!choice?.message?.content?.trim() || choice.finish_reason === 'length')) {
+        throw new Error('Bonsai devolvió una respuesta vacía o truncada');
+      }
       let content = choice?.message?.content || 'Sin respuesta';
 
       if (!isThinkingEnabled && content.includes('<think>')) {

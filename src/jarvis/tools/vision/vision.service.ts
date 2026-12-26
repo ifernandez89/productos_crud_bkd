@@ -1,3 +1,4 @@
+import { InferenceGatewayService } from '../../llm/inference-gateway.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { resolveVisionModel } from '../../../shared/ollama-config';
@@ -10,7 +11,7 @@ export interface VisionAnalysisResult {
 }
 
 /**
- * VisionService — análisis de imágenes y OCR via Ollama + Qwen2.5-VL.
+ * VisionService — análisis de imágenes y OCR local con Bonsai o un modelo de Ollama.
  *
  * Casos de uso:
  *   - OCR inteligente (capturas de error, fotos de cuaderno, PDFs escaneados)
@@ -19,10 +20,11 @@ export interface VisionAnalysisResult {
  *   - Extracción de texto estructurado (tablas, formularios)
  *
  * El modelo recibe la imagen como base64 directamente en el payload de Ollama.
- * No requiere GPU — Qwen2.5-VL 3B Q4_K_M corre en CPU.
+ * Bonsai comparte la cola GPU del gateway.
  */
 @Injectable()
 export class VisionService {
+  constructor(private readonly gateway: InferenceGatewayService) {}
   private readonly logger = new Logger(VisionService.name);
   private readonly OLLAMA_URL = 'http://localhost:11434/api/generate';
   private readonly model = resolveVisionModel();
@@ -86,6 +88,27 @@ Respondé en español argentino.`,
       `[vision] analizando imagen con ${this.model} (modo: ${mode})`,
     );
 
+    if (this.model === 'bonsai25') {
+      const base = new URL(process.env.LLAMACPP_BASE_URL || 'http://127.0.0.1:8080');
+      if (!['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)) {
+        throw new Error('Visión requiere un servidor local');
+      }
+      const data = imageBase64.replace(/^data:image\/[\w+.-]+;base64,/, '');
+      const mime = data.startsWith('/9j/') ? 'jpeg' : data.startsWith('UklGR') ? 'webp' : 'png';
+      const content = [
+        { type: 'text', text: question || this.PROMPTS[mode] },
+        { type: 'image_url', image_url: { url: 'data:image/' + mime + ';base64,' + data } },
+      ];
+      const result = await this.gateway.generate({
+        model: 'llamacpp:bonsai25', messages: [{ role: 'user', content }],
+        think: false, temperature: 0, maxTokens: 2048, stream: false,
+        timeoutMs: 150000, allowRemoteFallback: false,
+      });
+      const text = result.content.trim();
+      if (!text || result.completionTokens >= 2048) throw new Error('Respuesta visual vacía o incompleta');
+      return { text, model: this.model, latencyMs: Date.now() - startTime,
+        detectedLanguage: this.detectCodeLanguage(text) };
+    }
     try {
       const response = await axios.post(
         this.OLLAMA_URL,
