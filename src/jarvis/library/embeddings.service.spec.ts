@@ -21,5 +21,7 @@ describe('EmbeddingsService', () => {
 
     expect(result).toEqual([0.1, 0.2, 0.3]);
     expect(axiosPost).toHaveBeenCalledTimes(2);
+    expect(axiosPost.mock.calls[0][1]).toMatchObject({ options: { num_gpu: 0 } });
+    expect(axiosPost.mock.calls[1][1]).not.toHaveProperty('options');
   });
 });

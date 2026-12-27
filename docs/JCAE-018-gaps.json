@@ -1,0 +1,82 @@
+[
+  {
+    "j": 1,
+    "expanded": false,
+    "ids": [
+      82938,
+      82937,
+      82939,
+      82942
+    ],
+    "answer": {
+      "respuesta": "ausente",
+      "ids": []
+    },
+    "valid": false,
+    "ms": 5925,
+    "end": "stop"
+  },
+  {
+    "j": 1,
+    "expanded": true,
+    "ids": [
+      82938,
+      82937,
+      82939,
+      82942,
+      82941,
+      82946
+    ],
+    "answer": {
+      "respuesta": "El miedo, la claridad, el poder y la vejez.",
+      "ids": [
+        82941,
+        82942,
+        82946
+      ]
+    },
+    "valid": true,
+    "ms": 7324,
+    "end": "stop"
+  },
+  {
+    "j": 3,
+    "expanded": false,
+    "ids": [
+      32171,
+      32172,
+      32936,
+      85160
+    ],
+    "answer": {
+      "respuesta": "Según Grinberg, la retina tiene más de 300 millones de receptores retinianos y un millón de axones de salida; cada axón del nervio óptico concentra la información de cientos de receptores retinianos, que convergen a través de células bipolares y ganglionares en un código eléctrico digital unificado.",
+      "ids": [
+        32171,
+        32172
+      ]
+    },
+    "valid": true,
+    "ms": 10326,
+    "end": "stop"
+  },
+  {
+    "j": 3,
+    "expanded": true,
+    "ids": [
+      32171,
+      32172,
+      32936,
+      85160
+    ],
+    "answer": {
+      "respuesta": "Según Grinberg, la retina tiene más de 300 millones de receptores retinianos y un millón de axones de salida; cada axón del nervio óptico concentra la información de cientos de receptores retinianos, que convergen a través de células bipolares y ganglionares en un código eléctrico digital unificado.",
+      "ids": [
+        32171,
+        32172
+      ]
+    },
+    "valid": true,
+    "ms": 9691,
+    "end": "stop"
+  }
+]

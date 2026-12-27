@@ -266,7 +266,28 @@ export class LlamaCppProvider implements ILLMProvider {
       }
       if (connectTimer) clearTimeout(connectTimer);
 
-      const choice = response.data?.choices?.[0];
+      let choice = response.data?.choices?.[0];
+      // Retry once within the original deadline, before exposing any tokens.
+      const last = payload.messages.at(-1);
+      if (
+        targetModel === 'bonsai25' &&
+        choice?.finish_reason === 'length' &&
+        !internalAbort.signal.aborted &&
+        !isThinkingEnabled &&
+        last?.role === 'user' &&
+        typeof last.content === 'string'
+      ) {
+        payload.messages = [
+          ...payload.messages.slice(0, -1),
+          {
+            ...last,
+            content: last.content +
+              '\nEntregá el resultado completo de forma concisa, manteniendo el formato solicitado.',
+          },
+        ];
+        response = await executePost();
+        choice = response.data?.choices?.[0];
+      }
       if (targetModel === 'bonsai25' && (!choice?.message?.content?.trim() || choice.finish_reason === 'length')) {
         throw new Error('Bonsai devolvió una respuesta vacía o truncada');
       }
@@ -400,6 +421,9 @@ export class LlamaCppProvider implements ILLMProvider {
 
       // Compatibilidad con mocks que devuelven JSON directo en lugar de ReadableStream
       if (streamData && typeof streamData.on !== 'function') {
+        if (targetModel === 'bonsai25' && streamData?.choices?.[0]?.finish_reason === 'length') {
+          throw new Error('Bonsai devolvió una respuesta truncada');
+        }
         const directContent =
           streamData?.choices?.[0]?.message?.content || 'Sin respuesta';
         if (options.onToken && directContent) {
@@ -435,7 +459,13 @@ export class LlamaCppProvider implements ILLMProvider {
               continue;
             }
             try {
+              if (internalAbort.signal.aborted) return;
               const parsed = JSON.parse(dataPayload);
+              if (targetModel === 'bonsai25' && parsed?.choices?.[0]?.finish_reason === 'length') {
+                reject(new Error('Bonsai devolvió una respuesta truncada'));
+                streamData.destroy?.();
+                return;
+              }
               const delta = parsed?.choices?.[0]?.delta?.content;
               if (typeof delta === 'string' && delta.length > 0) {
                 fullContent += delta;

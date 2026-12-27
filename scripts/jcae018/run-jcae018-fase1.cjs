@@ -31,7 +31,7 @@ const CHECKPOINT_PATH = path.join(ROOT, 'storage', 'loyal', 'jcae018-fase1-check
 const METRICS_OUT = path.join(ROOT, 'docs', 'JCAE-018-FASE1-METRICS.json');
 
 fs.mkdirSync(path.dirname(CHECKPOINT_PATH), { recursive: true });
-fs.writeFileSync(CHECKPOINT_PATH, '', 'utf8');
+if (require.main === module) fs.writeFileSync(CHECKPOINT_PATH, '', 'utf8');
 
 function recordCheckpoint(entry) {
   fs.appendFileSync(CHECKPOINT_PATH, JSON.stringify({ ts: new Date().toISOString(), ...entry }) + '\n', 'utf8');
@@ -769,7 +769,8 @@ function summarizeRows(rows) {
   return byKey;
 }
 
-(async () => {
+module.exports = { chatCompletion, verifyTypeScriptCode, getGpuTelemetry };
+if (require.main === module) (async () => {
   const startedAt = new Date().toISOString();
   const tStart = Date.now();
   const initialGpu = getGpuTelemetry();

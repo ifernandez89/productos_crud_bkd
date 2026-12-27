@@ -49,6 +49,49 @@ describe('LlamaCppProvider', () => {
   });
 
   describe('generate', () => {
+    it('rejects truncated streaming output without replaying emitted tokens', async () => {
+      const { Readable } = require('node:stream');
+      const data = Readable.from([
+        'data: {"choices":[{"delta":{"content":"x"}}]}\n',
+        'data: {"choices":[{"finish_reason":"length"}]}\n\n',
+      ]);
+      mockedAxios.post.mockResolvedValueOnce({ data });
+      const onToken = jest.fn();
+      await expect(
+        provider.generate({
+          model: 'bonsai25',
+          onToken,
+          messages: [{ role: 'user', content: 'test' }],
+        }),
+      ).rejects.toThrow();
+      expect(onToken).toHaveBeenCalledTimes(1);
+      expect(mockedAxios.post).toHaveBeenCalledTimes(1);
+    });
+    it.each(['stop', 'length'])(
+      'checks Bonsai retry ending with %s',
+      async (end) => {
+        for (const reason of ['length', end]) {
+          mockedAxios.post.mockResolvedValueOnce({
+            data: {
+              choices: [
+                {
+                  message: { content: reason === 'stop' ? 'ok' : 'partial' },
+                  finish_reason: reason,
+                },
+              ],
+            },
+          });
+        }
+        const result = provider.generate({
+          model: 'bonsai25',
+          messages: [{ role: 'user', content: 'test' }],
+        });
+        if (end === 'stop')
+          await expect(result).resolves.toMatchObject({ content: 'ok' });
+        else await expect(result).rejects.toThrow();
+        expect(mockedAxios.post).toHaveBeenCalledTimes(2);
+      },
+    );
     it('debe enviar la estructura OpenAI compatible con enable_thinking: false por defecto', async () => {
       mockedAxios.post.mockResolvedValueOnce({
         status: 200,
@@ -97,7 +140,8 @@ describe('LlamaCppProvider', () => {
           choices: [
             {
               message: {
-                content: '<think>pensamiento interno residual</think>Respuesta final limpia',
+                content:
+                  '<think>pensamiento interno residual</think>Respuesta final limpia',
               },
             },
           ],
@@ -120,7 +164,8 @@ describe('LlamaCppProvider', () => {
           choices: [
             {
               message: {
-                content: '<think>razonando paso a paso</think>Solución explicada',
+                content:
+                  '<think>razonando paso a paso</think>Solución explicada',
               },
             },
           ],

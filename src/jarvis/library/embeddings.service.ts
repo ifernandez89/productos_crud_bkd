@@ -242,6 +242,10 @@ export class EmbeddingsService {
           {
             model,
             prompt: text,
+            ...(/^bge-m3(?::|$)/i.test(model) &&
+            process.env.JARBEES_BGE_CPU !== 'false'
+              ? { options: { num_gpu: 0 } }
+              : {}),
           },
           { timeout: 20000 },
         );

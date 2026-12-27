@@ -1,0 +1,20 @@
+[
+  {
+    "dim": "1024",
+    "linked": true,
+    "n": 51628,
+    "docs": 165
+  },
+  {
+    "dim": "1024",
+    "linked": false,
+    "n": 31617,
+    "docs": 104
+  },
+  {
+    "dim": "missing",
+    "linked": false,
+    "n": 2929,
+    "docs": 10
+  }
+]

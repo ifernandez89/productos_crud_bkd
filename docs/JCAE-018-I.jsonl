@@ -1,0 +1,23 @@
+{"model":"qwen3:8B","id":"C01_ts_algoritmo_lru","attempt":1,"passed":true,"ms":2860,"end":"stop"}
+{"model":"qwen3:8B","id":"C02_ts_async_retry_abort","attempt":1,"passed":true,"ms":1268,"end":"stop"}
+{"model":"qwen3:8B","id":"C03_ts_nestjs_guard_bug","attempt":1,"passed":true,"ms":1197,"end":"stop"}
+{"model":"qwen3:8B","id":"C04_ts_prisma_query_fix","attempt":1,"passed":true,"ms":1583,"end":"stop"}
+{"model":"qwen3:8B","id":"C05_ts_diagnostico_tsc","attempt":1,"passed":true,"ms":1560,"end":"stop"}
+{"model":"qwen3:8B","id":"C06_ts_parser_srt_ansi","attempt":1,"passed":true,"ms":998,"end":"stop"}
+{"model":"qwen3:8B","id":"C07_ts_vram_budget_planner","attempt":1,"passed":true,"ms":1912,"end":"stop"}
+{"model":"qwen3:8B","id":"C08_ts_refactor_multihelper","attempt":1,"passed":true,"ms":1475,"end":"stop"}
+{"model":"qwen3:8B","id":"C09_ts_regex_quote_verifier","attempt":1,"passed":true,"ms":823,"end":"stop"}
+{"model":"qwen3:8B","id":"C10_json_estricto_complejo","attempt":1,"passed":true,"ms":771,"end":"stop"}
+{"model":"qwen3:8B","gpu":{"name":"NVIDIA GeForce RTX 5070","totalMiB":12227,"usedMiB":8204,"freeMiB":3739,"tempC":67,"utilPct":96}}
+{"model":"bonsai25","id":"C01_ts_algoritmo_lru","attempt":1,"passed":false,"ms":7196,"end":"stop","error":["Argument of type 'V | undefined' is not assignable to parameter of type 'V'.\n  'V' could be instantiated with an arbitrary type which could be unrelated to 'V | undefined'."]}
+{"model":"bonsai25","id":"C01_ts_algoritmo_lru","attempt":2,"passed":true,"ms":3438,"end":"stop"}
+{"model":"bonsai25","id":"C02_ts_async_retry_abort","attempt":1,"passed":true,"ms":14838,"end":"length"}
+{"model":"bonsai25","id":"C03_ts_nestjs_guard_bug","attempt":1,"passed":true,"ms":1896,"end":"stop"}
+{"model":"bonsai25","id":"C04_ts_prisma_query_fix","attempt":1,"passed":true,"ms":3131,"end":"stop"}
+{"model":"bonsai25","id":"C05_ts_diagnostico_tsc","attempt":1,"passed":true,"ms":2186,"end":"stop"}
+{"model":"bonsai25","id":"C06_ts_parser_srt_ansi","attempt":1,"passed":true,"ms":1644,"end":"stop"}
+{"model":"bonsai25","id":"C07_ts_vram_budget_planner","attempt":1,"passed":true,"ms":3024,"end":"stop"}
+{"model":"bonsai25","id":"C08_ts_refactor_multihelper","attempt":1,"passed":true,"ms":2358,"end":"stop"}
+{"model":"bonsai25","id":"C09_ts_regex_quote_verifier","attempt":1,"passed":true,"ms":1841,"end":"stop"}
+{"model":"bonsai25","id":"C10_json_estricto_complejo","attempt":1,"passed":true,"ms":1284,"end":"stop"}
+{"model":"bonsai25","gpu":{"name":"NVIDIA GeForce RTX 5070","totalMiB":12227,"usedMiB":10144,"freeMiB":1799,"tempC":76,"utilPct":97}}

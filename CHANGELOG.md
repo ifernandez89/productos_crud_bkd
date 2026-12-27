@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-27 · JCAE-018 Fase 3
+
+- [Resultados, configuración y reproducción](docs/JCAE-018-FASE3.md). BGE-M3 en CPU por defecto, identidad y copia de identificadores, reintento limitado para Bonsai y detección de truncamiento SSE.
+- Ampliación opcional de evidencia con dos vecinos, auditoría de vectores, reparaciones TypeScript, ráfaga de 240 consultas y prueba sintética de Motion. Se mantiene Qwen3.
+
+## 2026-12-27 · JCAE-018 Fase 2
+
+- [Evaluación H–L](docs/JCAE-018-FASE2.md) con KV Q8, compilación y reintento, biblioteca activa, Nemotron, memoria en contexto y 500 consultas. Se conserva Qwen3. Motion queda para el final.
+
 ## 2026-12-27 · Evaluación integral discriminativa de infraestructura local (JCAE-018 Fase 1)
 
 - **Nueva batería reutilizable JCAE-018 Fase 1 ([docs/JCAE-018-FASE1.md](docs/JCAE-018-FASE1.md)):** Se incorporó la suite automatizada en [scripts/jcae018/run-jcae018-fase1.cjs](scripts/jcae018/run-jcae018-fase1.cjs), [scripts/jcae018/cases.cjs](scripts/jcae018/cases.cjs) y el generador de fixtures visuales realistas [scripts/jcae018/generate-fixtures.py](scripts/jcae018/generate-fixtures.py) (más 2 páginas escaneadas reales de Jung y Grinberg), con persistencia incremental y métricas completas en [docs/JCAE-018-FASE1-METRICS.json](docs/JCAE-018-FASE1-METRICS.json).

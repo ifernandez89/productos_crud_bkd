@@ -34,6 +34,28 @@ export class DocumentRepository {
     private readonly embeddingsService: EmbeddingsService,
   ) {}
 
+  /** Only bridge a single missing ID between two hits in the same document. */
+  async evidenceGaps(hits: { id: number; documentId?: number; document?: { id: number } }[], documentId: number) {
+    if (!Number.isSafeInteger(documentId) || documentId <= 0) return [];
+    const ids = new Set(hits
+      .filter(hit => (hit.documentId ?? hit.document?.id) === documentId && Number.isSafeInteger(hit.id))
+      .map(hit => hit.id));
+    const gaps = [...ids].filter(id => ids.has(id + 2) && !ids.has(id + 1))
+      .slice(0, 2).map(id => id + 1);
+    if (!gaps.length) return [];
+    return this.prisma.chunk.findMany({
+      where: {
+        documentId, id: { in: gaps }, revocationStatus: 'ACTIVE', revokedAt: null,
+        document: { hidden: false, status: { not: 'quarantined' } },
+      },
+      select: {
+        id: true, content: true, documentId: true, metadata: true,
+        document: { select: { id: true, title: true, source: true, category: true } },
+      },
+      orderBy: { id: 'asc' },
+    });
+  }
+
   async createDocument(data: CreateDocumentData): Promise<Document> {
     return this.prisma.document.create({
       data: {

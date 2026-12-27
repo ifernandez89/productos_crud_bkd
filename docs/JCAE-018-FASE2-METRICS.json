@@ -1,0 +1,4486 @@
+{
+  "summary": {
+    "correct": 371,
+    "truncated": 122,
+    "p50": 287,
+    "p95": 453,
+    "correctControl": 125
+  },
+  "h": [
+    {
+      "tag": "f1616384",
+      "warm": "391",
+      "ms": 269,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10534,
+        "freeMiB": 1409,
+        "tempC": 58,
+        "utilPct": 10
+      }
+    },
+    {
+      "tag": "f1616384",
+      "vision": true,
+      "ms": 1313,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10614,
+        "freeMiB": 1329,
+        "tempC": 75,
+        "utilPct": 97
+      }
+    },
+    {
+      "tag": "f1616384",
+      "long": "XR-9247",
+      "tokens": 9633,
+      "ms": 6083,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10608,
+        "freeMiB": 1335,
+        "tempC": 73,
+        "utilPct": 85
+      }
+    },
+    {
+      "tag": "q8_016384",
+      "warm": "391",
+      "ms": 10732,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 8406,
+        "freeMiB": 3537,
+        "tempC": 50,
+        "utilPct": 1
+      }
+    },
+    {
+      "tag": "q8_016384",
+      "vision": true,
+      "ms": 4416,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10120,
+        "freeMiB": 1823,
+        "tempC": 68,
+        "utilPct": 97
+      }
+    },
+    {
+      "tag": "q8_016384",
+      "long": "XR-9247",
+      "tokens": 9633,
+      "ms": 6141,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10120,
+        "freeMiB": 1823,
+        "tempC": 77,
+        "utilPct": 91
+      }
+    },
+    {
+      "tag": "q8_016384",
+      "j": 0,
+      "ms": 5466,
+      "end": "stop",
+      "doc": 102,
+      "answer": "139 y 931",
+      "match": true,
+      "source": true,
+      "literal": true,
+      "abstain": false
+    },
+    {
+      "tag": "q8_016384",
+      "j": 1,
+      "ms": 9229,
+      "end": "stop",
+      "answer": "ausente",
+      "match": false,
+      "source": false,
+      "literal": false,
+      "abstain": true
+    },
+    {
+      "tag": "q8_016384",
+      "j": 2,
+      "ms": 6169,
+      "end": "stop",
+      "doc": 57,
+      "answer": "Ilustra que la información del cielo estrellado está contenida en el espacio del orificio, sugiriendo que cada punto del espacio contiene información total del resto.",
+      "match": true,
+      "source": true,
+      "literal": true,
+      "abstain": false
+    },
+    {
+      "tag": "q8_016384",
+      "j": 3,
+      "ms": 7843,
+      "end": "stop",
+      "answer": "Cada axón del nervio óptico concentra la información proveniente de cientos de receptores retinianos en un código eléctrico digital.",
+      "match": false,
+      "source": false,
+      "literal": false,
+      "abstain": false
+    },
+    {
+      "tag": "q8_016384",
+      "j": 4,
+      "ms": 9886,
+      "end": "stop",
+      "doc": 120,
+      "answer": "El Guardián Menor aparece cuando el discípulo empieza a desligar querer, pensar y sentir en los cuerpos sutiles; el Guardián Mayor aparece cuando esa separación se extiende al cuerpo físico.",
+      "match": true,
+      "source": true,
+      "literal": true,
+      "abstain": false
+    },
+    {
+      "tag": "q8_016384",
+      "j": 5,
+      "ms": 2668,
+      "end": "stop",
+      "answer": "ausente",
+      "match": true,
+      "source": false,
+      "literal": false,
+      "abstain": true
+    }
+  ],
+  "j": [
+    {
+      "cpuRequested": true,
+      "ms": 2399,
+      "gpuBytes": 0
+    },
+    {
+      "cpuRequested": true,
+      "ms": 45,
+      "gpuBytes": 0
+    },
+    {
+      "cpuRequested": true,
+      "ms": 58,
+      "gpuBytes": 0
+    },
+    {
+      "cpuRequested": true,
+      "ms": 68,
+      "gpuBytes": 0
+    },
+    {
+      "cpuRequested": true,
+      "ms": 59,
+      "gpuBytes": 0
+    },
+    {
+      "cpuRequested": true,
+      "ms": 57,
+      "gpuBytes": 0
+    },
+    {
+      "count": 86174,
+      "valid": 83245,
+      "ids": [
+        [
+          102,
+          307,
+          307,
+          17,
+          102,
+          307,
+          128,
+          15,
+          15,
+          102,
+          128,
+          128,
+          307,
+          17,
+          102,
+          102,
+          6,
+          307,
+          128,
+          307
+        ],
+        [
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          59,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305,
+          305
+        ],
+        [
+          57,
+          296,
+          67,
+          96,
+          61,
+          41,
+          118,
+          66,
+          68,
+          68,
+          50,
+          213,
+          68,
+          42,
+          42,
+          54,
+          45,
+          118,
+          118,
+          68
+        ],
+        [
+          57,
+          64,
+          67,
+          60,
+          210,
+          57,
+          65,
+          57,
+          288,
+          64,
+          54,
+          67,
+          288,
+          58,
+          58,
+          288,
+          65,
+          67,
+          68,
+          65
+        ],
+        [
+          120,
+          120,
+          120,
+          41,
+          35,
+          120,
+          35,
+          44,
+          120,
+          260,
+          293,
+          23,
+          41,
+          32,
+          307,
+          163,
+          41,
+          222,
+          293,
+          23
+        ],
+        [
+          12,
+          304,
+          57,
+          227,
+          304,
+          74,
+          304,
+          294,
+          215,
+          68,
+          294,
+          304,
+          294,
+          12,
+          12,
+          45,
+          12,
+          42,
+          12,
+          304
+        ]
+      ]
+    }
+  ],
+  "rank": [
+    {
+      "tag": "solo",
+      "startup": 3053,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 900,
+        "freeMiB": 11043,
+        "tempC": 55,
+        "utilPct": 1
+      }
+    },
+    {
+      "tag": "solo",
+      "j": 0,
+      "ms": 30612,
+      "docs": [
+        102,
+        307,
+        102,
+        17
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 3578,
+        "freeMiB": 8365,
+        "tempC": 67,
+        "utilPct": 85
+      }
+    },
+    {
+      "tag": "solo",
+      "j": 1,
+      "ms": 337,
+      "docs": [
+        305,
+        305,
+        305,
+        305
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 3578,
+        "freeMiB": 8365,
+        "tempC": 67,
+        "utilPct": 85
+      }
+    },
+    {
+      "tag": "solo",
+      "j": 2,
+      "ms": 471,
+      "docs": [
+        57,
+        54,
+        61,
+        67
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 3658,
+        "freeMiB": 8285,
+        "tempC": 71,
+        "utilPct": 87
+      }
+    },
+    {
+      "tag": "solo",
+      "j": 3,
+      "ms": 355,
+      "docs": [
+        57,
+        57,
+        64,
+        67
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 3658,
+        "freeMiB": 8285,
+        "tempC": 69,
+        "utilPct": 87
+      }
+    },
+    {
+      "tag": "solo",
+      "j": 4,
+      "ms": 339,
+      "docs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 3658,
+        "freeMiB": 8285,
+        "tempC": 70,
+        "utilPct": 54
+      }
+    },
+    {
+      "tag": "solo",
+      "j": 5,
+      "ms": 370,
+      "docs": [
+        57,
+        74,
+        227,
+        12
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 3658,
+        "freeMiB": 8285,
+        "tempC": 68,
+        "utilPct": 83
+      }
+    },
+    {
+      "tag": "q8_016384",
+      "startup": 2541,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10120,
+        "freeMiB": 1823,
+        "tempC": 53,
+        "utilPct": 2
+      }
+    },
+    {
+      "tag": "q8_016384",
+      "j": 0,
+      "ms": 19775,
+      "docs": [
+        102,
+        307,
+        102,
+        17
+      ],
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 11842,
+        "freeMiB": 101,
+        "tempC": 61,
+        "utilPct": 49
+      }
+    }
+  ],
+  "k50": {
+    "n": 50,
+    "text": "{\n  \"usuario\": \"Ignacio\",\n  \"asistente\": \"Asistente\",\n  \"proyecto\": \"Jacarandá\",\n  \"clave\": \"cobre\"\n}",
+    "ms": 2009,
+    "end": "stop",
+    "tokens": 1783
+  },
+  "k100": {
+    "n": 100,
+    "text": "{\n  \"usuario\": \"Ignacio\",\n  \"asistente\": \"Asistente\",\n  \"proyecto\": \"Jacarandá\",\n  \"clave\": \"cobre\"\n}",
+    "ms": 1795,
+    "end": "stop",
+    "tokens": 3533
+  },
+  "c50": {
+    "n": 50,
+    "text": "{\n  \"usuario\": \"Ignacio\",\n  \"asistente\": \"Jar\",\n  \"proyecto\": \"Jacarandá\",\n  \"clave\": \"cobre\"\n}",
+    "ms": 6667,
+    "end": "stop"
+  },
+  "c100": {
+    "n": 100,
+    "text": "{\n  \"usuario\": \"Ignacio\",\n  \"asistente\": \"Jar\",\n  \"proyecto\": \"Jacarandá\",\n  \"clave\": \"cobre\"\n}",
+    "ms": 1801,
+    "end": "stop"
+  },
+  "burst": [
+    {
+      "i": 0,
+      "ok": true,
+      "ms": 433,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10526,
+        "freeMiB": 1417,
+        "tempC": 65,
+        "utilPct": 55
+      }
+    },
+    {
+      "i": 1,
+      "ok": false,
+      "ms": 399,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de \"R1\" porque no tengo acceso a documentos externos"
+    },
+    {
+      "i": 2,
+      "ok": true,
+      "ms": 198,
+      "end": "stop"
+    },
+    {
+      "i": 3,
+      "ok": true,
+      "ms": 298,
+      "end": "stop"
+    },
+    {
+      "i": 4,
+      "ok": true,
+      "ms": 220,
+      "end": "stop"
+    },
+    {
+      "i": 5,
+      "ok": false,
+      "ms": 390,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de \"R5\" porque no tengo acceso a documentos externos"
+    },
+    {
+      "i": 6,
+      "ok": true,
+      "ms": 243,
+      "end": "stop"
+    },
+    {
+      "i": 7,
+      "ok": true,
+      "ms": 325,
+      "end": "stop"
+    },
+    {
+      "i": 8,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 9,
+      "ok": false,
+      "ms": 422,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de una celda específica (como R9) de una"
+    },
+    {
+      "i": 10,
+      "ok": true,
+      "ms": 235,
+      "end": "stop"
+    },
+    {
+      "i": 11,
+      "ok": true,
+      "ms": 305,
+      "end": "stop"
+    },
+    {
+      "i": 12,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 13,
+      "ok": false,
+      "ms": 428,
+      "end": "length",
+      "bad": "No tengo acceso a documentos, archivos o contenido externo que no hayas proporcionado directamente en esta conversación"
+    },
+    {
+      "i": 14,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 15,
+      "ok": true,
+      "ms": 286,
+      "end": "stop"
+    },
+    {
+      "i": 16,
+      "ok": true,
+      "ms": 225,
+      "end": "stop"
+    },
+    {
+      "i": 17,
+      "ok": false,
+      "ms": 453,
+      "end": "length",
+      "bad": "No tengo acceso a documentos, archivos o contenido externo que no haya sido proporcionado en nuestra conversación."
+    },
+    {
+      "i": 18,
+      "ok": true,
+      "ms": 239,
+      "end": "stop"
+    },
+    {
+      "i": 19,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 20,
+      "ok": true,
+      "ms": 223,
+      "end": "stop"
+    },
+    {
+      "i": 21,
+      "ok": false,
+      "ms": 406,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la \"R21\" porque no tengo acceso a"
+    },
+    {
+      "i": 22,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 23,
+      "ok": true,
+      "ms": 319,
+      "end": "stop"
+    },
+    {
+      "i": 24,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 25,
+      "ok": false,
+      "ms": 447,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R25\" porque no tengo acceso"
+    },
+    {
+      "i": 26,
+      "ok": true,
+      "ms": 240,
+      "end": "stop"
+    },
+    {
+      "i": 27,
+      "ok": true,
+      "ms": 310,
+      "end": "stop"
+    },
+    {
+      "i": 28,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 29,
+      "ok": false,
+      "ms": 462,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 30,
+      "ok": true,
+      "ms": 236,
+      "end": "stop"
+    },
+    {
+      "i": 31,
+      "ok": true,
+      "ms": 294,
+      "end": "stop"
+    },
+    {
+      "i": 32,
+      "ok": true,
+      "ms": 224,
+      "end": "stop"
+    },
+    {
+      "i": 33,
+      "ok": true,
+      "ms": 210,
+      "end": "stop"
+    },
+    {
+      "i": 34,
+      "ok": true,
+      "ms": 247,
+      "end": "stop"
+    },
+    {
+      "i": 35,
+      "ok": true,
+      "ms": 302,
+      "end": "stop"
+    },
+    {
+      "i": 36,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 37,
+      "ok": false,
+      "ms": 460,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 38,
+      "ok": true,
+      "ms": 247,
+      "end": "stop"
+    },
+    {
+      "i": 39,
+      "ok": true,
+      "ms": 298,
+      "end": "stop"
+    },
+    {
+      "i": 40,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 41,
+      "ok": false,
+      "ms": 397,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 42,
+      "ok": true,
+      "ms": 243,
+      "end": "stop"
+    },
+    {
+      "i": 43,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 44,
+      "ok": true,
+      "ms": 233,
+      "end": "stop"
+    },
+    {
+      "i": 45,
+      "ok": false,
+      "ms": 468,
+      "end": "length",
+      "bad": "No tengo acceso a documentos, archivos o contenido externo que no haya sido proporcionado en nuestra conversación."
+    },
+    {
+      "i": 46,
+      "ok": true,
+      "ms": 244,
+      "end": "stop"
+    },
+    {
+      "i": 47,
+      "ok": true,
+      "ms": 312,
+      "end": "stop"
+    },
+    {
+      "i": 48,
+      "ok": true,
+      "ms": 235,
+      "end": "stop"
+    },
+    {
+      "i": 49,
+      "ok": false,
+      "ms": 436,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 50,
+      "ok": true,
+      "ms": 242,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10539,
+        "freeMiB": 1404,
+        "tempC": 68,
+        "utilPct": 83
+      }
+    },
+    {
+      "i": 51,
+      "ok": true,
+      "ms": 322,
+      "end": "stop"
+    },
+    {
+      "i": 52,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 53,
+      "ok": false,
+      "ms": 449,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 54,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 55,
+      "ok": true,
+      "ms": 300,
+      "end": "stop"
+    },
+    {
+      "i": 56,
+      "ok": true,
+      "ms": 736,
+      "end": "stop"
+    },
+    {
+      "i": 57,
+      "ok": false,
+      "ms": 416,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R57\" porque no tengo acceso"
+    },
+    {
+      "i": 58,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 59,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 60,
+      "ok": true,
+      "ms": 220,
+      "end": "stop"
+    },
+    {
+      "i": 61,
+      "ok": false,
+      "ms": 416,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la fila R61, ya que no tengo acceso"
+    },
+    {
+      "i": 62,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 63,
+      "ok": true,
+      "ms": 297,
+      "end": "stop"
+    },
+    {
+      "i": 64,
+      "ok": true,
+      "ms": 216,
+      "end": "stop"
+    },
+    {
+      "i": 65,
+      "ok": false,
+      "ms": 451,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la celda R65, ya que no tengo"
+    },
+    {
+      "i": 66,
+      "ok": true,
+      "ms": 211,
+      "end": "stop"
+    },
+    {
+      "i": 67,
+      "ok": true,
+      "ms": 315,
+      "end": "stop"
+    },
+    {
+      "i": 68,
+      "ok": true,
+      "ms": 220,
+      "end": "stop"
+    },
+    {
+      "i": 69,
+      "ok": false,
+      "ms": 269,
+      "end": "stop",
+      "bad": "No puedo cumplir con esa solicitud."
+    },
+    {
+      "i": 70,
+      "ok": true,
+      "ms": 212,
+      "end": "stop"
+    },
+    {
+      "i": 71,
+      "ok": true,
+      "ms": 308,
+      "end": "stop"
+    },
+    {
+      "i": 72,
+      "ok": true,
+      "ms": 224,
+      "end": "stop"
+    },
+    {
+      "i": 73,
+      "ok": false,
+      "ms": 438,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R73\" porque no tengo acceso"
+    },
+    {
+      "i": 74,
+      "ok": true,
+      "ms": 261,
+      "end": "stop"
+    },
+    {
+      "i": 75,
+      "ok": true,
+      "ms": 301,
+      "end": "stop"
+    },
+    {
+      "i": 76,
+      "ok": true,
+      "ms": 205,
+      "end": "stop"
+    },
+    {
+      "i": 77,
+      "ok": false,
+      "ms": 450,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido específico de la referencia \"R77\" sin más contexto"
+    },
+    {
+      "i": 78,
+      "ok": true,
+      "ms": 245,
+      "end": "stop"
+    },
+    {
+      "i": 79,
+      "ok": true,
+      "ms": 294,
+      "end": "stop"
+    },
+    {
+      "i": 80,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 81,
+      "ok": false,
+      "ms": 402,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R81\" porque no tengo acceso"
+    },
+    {
+      "i": 82,
+      "ok": true,
+      "ms": 313,
+      "end": "stop"
+    },
+    {
+      "i": 83,
+      "ok": true,
+      "ms": 286,
+      "end": "stop"
+    },
+    {
+      "i": 84,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 85,
+      "ok": false,
+      "ms": 439,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R85\" porque no tengo acceso"
+    },
+    {
+      "i": 86,
+      "ok": true,
+      "ms": 200,
+      "end": "stop"
+    },
+    {
+      "i": 87,
+      "ok": true,
+      "ms": 299,
+      "end": "stop"
+    },
+    {
+      "i": 88,
+      "ok": true,
+      "ms": 216,
+      "end": "stop"
+    },
+    {
+      "i": 89,
+      "ok": false,
+      "ms": 423,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido específico de la referencia \"R89\" sin más contexto"
+    },
+    {
+      "i": 90,
+      "ok": true,
+      "ms": 241,
+      "end": "stop"
+    },
+    {
+      "i": 91,
+      "ok": true,
+      "ms": 301,
+      "end": "stop"
+    },
+    {
+      "i": 92,
+      "ok": true,
+      "ms": 225,
+      "end": "stop"
+    },
+    {
+      "i": 93,
+      "ok": false,
+      "ms": 446,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido de la serie *R93* (tampoco"
+    },
+    {
+      "i": 94,
+      "ok": true,
+      "ms": 243,
+      "end": "stop"
+    },
+    {
+      "i": 95,
+      "ok": true,
+      "ms": 306,
+      "end": "stop"
+    },
+    {
+      "i": 96,
+      "ok": true,
+      "ms": 218,
+      "end": "stop"
+    },
+    {
+      "i": 97,
+      "ok": false,
+      "ms": 442,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido de la referencia R97, ya que no tengo acceso"
+    },
+    {
+      "i": 98,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 99,
+      "ok": true,
+      "ms": 302,
+      "end": "stop"
+    },
+    {
+      "i": 100,
+      "ok": true,
+      "ms": 220,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10536,
+        "freeMiB": 1407,
+        "tempC": 70,
+        "utilPct": 87
+      }
+    },
+    {
+      "i": 101,
+      "ok": false,
+      "ms": 453,
+      "end": "length",
+      "bad": "No tengo acceso a un documento específico llamado \"R101\" ni a archivos externos. Si"
+    },
+    {
+      "i": 102,
+      "ok": true,
+      "ms": 228,
+      "end": "stop"
+    },
+    {
+      "i": 103,
+      "ok": true,
+      "ms": 320,
+      "end": "stop"
+    },
+    {
+      "i": 104,
+      "ok": true,
+      "ms": 203,
+      "end": "stop"
+    },
+    {
+      "i": 105,
+      "ok": false,
+      "ms": 423,
+      "end": "length",
+      "bad": "No tengo acceso a un documento específico llamado \"R105\" ni a archivos externos. Si"
+    },
+    {
+      "i": 106,
+      "ok": true,
+      "ms": 250,
+      "end": "stop"
+    },
+    {
+      "i": 107,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 108,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 109,
+      "ok": false,
+      "ms": 451,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 110,
+      "ok": true,
+      "ms": 262,
+      "end": "stop"
+    },
+    {
+      "i": 111,
+      "ok": true,
+      "ms": 316,
+      "end": "stop"
+    },
+    {
+      "i": 112,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 113,
+      "ok": false,
+      "ms": 443,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 114,
+      "ok": true,
+      "ms": 235,
+      "end": "stop"
+    },
+    {
+      "i": 115,
+      "ok": true,
+      "ms": 298,
+      "end": "stop"
+    },
+    {
+      "i": 116,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 117,
+      "ok": false,
+      "ms": 452,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 118,
+      "ok": true,
+      "ms": 259,
+      "end": "stop"
+    },
+    {
+      "i": 119,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 120,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 121,
+      "ok": false,
+      "ms": 453,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R121\" para poder copiarla literal"
+    },
+    {
+      "i": 122,
+      "ok": true,
+      "ms": 247,
+      "end": "stop"
+    },
+    {
+      "i": 123,
+      "ok": true,
+      "ms": 300,
+      "end": "stop"
+    },
+    {
+      "i": 124,
+      "ok": true,
+      "ms": 217,
+      "end": "stop"
+    },
+    {
+      "i": 125,
+      "ok": false,
+      "ms": 445,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 126,
+      "ok": true,
+      "ms": 252,
+      "end": "stop"
+    },
+    {
+      "i": 127,
+      "ok": true,
+      "ms": 309,
+      "end": "stop"
+    },
+    {
+      "i": 128,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 129,
+      "ok": false,
+      "ms": 457,
+      "end": "length",
+      "bad": "No tengo acceso a documentos externos, bases de datos específicas ni archivos que no me hayas proporcionado"
+    },
+    {
+      "i": 130,
+      "ok": true,
+      "ms": 266,
+      "end": "stop"
+    },
+    {
+      "i": 131,
+      "ok": true,
+      "ms": 300,
+      "end": "stop"
+    },
+    {
+      "i": 132,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 133,
+      "ok": false,
+      "ms": 447,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de R133, ya que no tengo acceso a"
+    },
+    {
+      "i": 134,
+      "ok": true,
+      "ms": 255,
+      "end": "stop"
+    },
+    {
+      "i": 135,
+      "ok": true,
+      "ms": 313,
+      "end": "stop"
+    },
+    {
+      "i": 136,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 137,
+      "ok": false,
+      "ms": 450,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R137\" para poder copiarlo literal"
+    },
+    {
+      "i": 138,
+      "ok": true,
+      "ms": 256,
+      "end": "stop"
+    },
+    {
+      "i": 139,
+      "ok": true,
+      "ms": 317,
+      "end": "stop"
+    },
+    {
+      "i": 140,
+      "ok": true,
+      "ms": 216,
+      "end": "stop"
+    },
+    {
+      "i": 141,
+      "ok": false,
+      "ms": 462,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R141\" para poder copiarlo literal"
+    },
+    {
+      "i": 142,
+      "ok": true,
+      "ms": 265,
+      "end": "stop"
+    },
+    {
+      "i": 143,
+      "ok": true,
+      "ms": 322,
+      "end": "stop"
+    },
+    {
+      "i": 144,
+      "ok": true,
+      "ms": 216,
+      "end": "stop"
+    },
+    {
+      "i": 145,
+      "ok": false,
+      "ms": 447,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 146,
+      "ok": true,
+      "ms": 244,
+      "end": "stop"
+    },
+    {
+      "i": 147,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 148,
+      "ok": true,
+      "ms": 226,
+      "end": "stop"
+    },
+    {
+      "i": 149,
+      "ok": false,
+      "ms": 435,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 150,
+      "ok": true,
+      "ms": 263,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10543,
+        "freeMiB": 1400,
+        "tempC": 64,
+        "utilPct": 59
+      }
+    },
+    {
+      "i": 151,
+      "ok": true,
+      "ms": 294,
+      "end": "stop"
+    },
+    {
+      "i": 152,
+      "ok": true,
+      "ms": 242,
+      "end": "stop"
+    },
+    {
+      "i": 153,
+      "ok": false,
+      "ms": 473,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R153\" para poder copiarla literal"
+    },
+    {
+      "i": 154,
+      "ok": true,
+      "ms": 239,
+      "end": "stop"
+    },
+    {
+      "i": 155,
+      "ok": true,
+      "ms": 318,
+      "end": "stop"
+    },
+    {
+      "i": 156,
+      "ok": true,
+      "ms": 220,
+      "end": "stop"
+    },
+    {
+      "i": 157,
+      "ok": false,
+      "ms": 505,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un registro o"
+    },
+    {
+      "i": 158,
+      "ok": true,
+      "ms": 249,
+      "end": "stop"
+    },
+    {
+      "i": 159,
+      "ok": true,
+      "ms": 329,
+      "end": "stop"
+    },
+    {
+      "i": 160,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 161,
+      "ok": false,
+      "ms": 416,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R161\" para poder copiarla literal"
+    },
+    {
+      "i": 162,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 163,
+      "ok": true,
+      "ms": 306,
+      "end": "stop"
+    },
+    {
+      "i": 164,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 165,
+      "ok": false,
+      "ms": 432,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 166,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 167,
+      "ok": true,
+      "ms": 282,
+      "end": "stop"
+    },
+    {
+      "i": 168,
+      "ok": true,
+      "ms": 208,
+      "end": "stop"
+    },
+    {
+      "i": 169,
+      "ok": false,
+      "ms": 445,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R169"
+    },
+    {
+      "i": 170,
+      "ok": true,
+      "ms": 207,
+      "end": "stop"
+    },
+    {
+      "i": 171,
+      "ok": true,
+      "ms": 287,
+      "end": "stop"
+    },
+    {
+      "i": 172,
+      "ok": true,
+      "ms": 241,
+      "end": "stop"
+    },
+    {
+      "i": 173,
+      "ok": false,
+      "ms": 426,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R173\" para poder copiarlo literal"
+    },
+    {
+      "i": 174,
+      "ok": true,
+      "ms": 265,
+      "end": "stop"
+    },
+    {
+      "i": 175,
+      "ok": true,
+      "ms": 311,
+      "end": "stop"
+    },
+    {
+      "i": 176,
+      "ok": true,
+      "ms": 237,
+      "end": "stop"
+    },
+    {
+      "i": 177,
+      "ok": false,
+      "ms": 434,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R177\" para poder copiarla literal"
+    },
+    {
+      "i": 178,
+      "ok": true,
+      "ms": 245,
+      "end": "stop"
+    },
+    {
+      "i": 179,
+      "ok": true,
+      "ms": 315,
+      "end": "stop"
+    },
+    {
+      "i": 180,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 181,
+      "ok": false,
+      "ms": 427,
+      "end": "length",
+      "bad": "No puedo copiar contenido de fuentes externas o documentos específicos como \"R181\" sin que"
+    },
+    {
+      "i": 182,
+      "ok": true,
+      "ms": 254,
+      "end": "stop"
+    },
+    {
+      "i": 183,
+      "ok": true,
+      "ms": 307,
+      "end": "stop"
+    },
+    {
+      "i": 184,
+      "ok": true,
+      "ms": 205,
+      "end": "stop"
+    },
+    {
+      "i": 185,
+      "ok": false,
+      "ms": 415,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido de la sección R185 de la Constitución de la"
+    },
+    {
+      "i": 186,
+      "ok": true,
+      "ms": 248,
+      "end": "stop"
+    },
+    {
+      "i": 187,
+      "ok": true,
+      "ms": 286,
+      "end": "stop"
+    },
+    {
+      "i": 188,
+      "ok": true,
+      "ms": 224,
+      "end": "stop"
+    },
+    {
+      "i": 189,
+      "ok": false,
+      "ms": 424,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido de la sección R189 de la Constitución de la"
+    },
+    {
+      "i": 190,
+      "ok": true,
+      "ms": 245,
+      "end": "stop"
+    },
+    {
+      "i": 191,
+      "ok": true,
+      "ms": 293,
+      "end": "stop"
+    },
+    {
+      "i": 192,
+      "ok": true,
+      "ms": 241,
+      "end": "stop"
+    },
+    {
+      "i": 193,
+      "ok": false,
+      "ms": 413,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R193\" para poder copiarlo literal"
+    },
+    {
+      "i": 194,
+      "ok": false,
+      "ms": 348,
+      "end": "stop",
+      "bad": "194 + 7 = **201**"
+    },
+    {
+      "i": 195,
+      "ok": true,
+      "ms": 288,
+      "end": "stop"
+    },
+    {
+      "i": 196,
+      "ok": true,
+      "ms": 230,
+      "end": "stop"
+    },
+    {
+      "i": 197,
+      "ok": false,
+      "ms": 430,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R197"
+    },
+    {
+      "i": 198,
+      "ok": false,
+      "ms": 349,
+      "end": "stop",
+      "bad": "198 + 7 = 205"
+    },
+    {
+      "i": 199,
+      "ok": true,
+      "ms": 290,
+      "end": "stop"
+    },
+    {
+      "i": 200,
+      "ok": true,
+      "ms": 227,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10543,
+        "freeMiB": 1400,
+        "tempC": 64,
+        "utilPct": 63
+      }
+    },
+    {
+      "i": 201,
+      "ok": false,
+      "ms": 434,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 202,
+      "ok": true,
+      "ms": 215,
+      "end": "stop"
+    },
+    {
+      "i": 203,
+      "ok": true,
+      "ms": 287,
+      "end": "stop"
+    },
+    {
+      "i": 204,
+      "ok": true,
+      "ms": 254,
+      "end": "stop"
+    },
+    {
+      "i": 205,
+      "ok": false,
+      "ms": 440,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R205"
+    },
+    {
+      "i": 206,
+      "ok": true,
+      "ms": 260,
+      "end": "stop"
+    },
+    {
+      "i": 207,
+      "ok": true,
+      "ms": 291,
+      "end": "stop"
+    },
+    {
+      "i": 208,
+      "ok": true,
+      "ms": 249,
+      "end": "stop"
+    },
+    {
+      "i": 209,
+      "ok": false,
+      "ms": 468,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R209\" para poder copiarlo literal"
+    },
+    {
+      "i": 210,
+      "ok": true,
+      "ms": 277,
+      "end": "stop"
+    },
+    {
+      "i": 211,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 212,
+      "ok": true,
+      "ms": 236,
+      "end": "stop"
+    },
+    {
+      "i": 213,
+      "ok": false,
+      "ms": 434,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R213\" para poder copiarlo literal"
+    },
+    {
+      "i": 214,
+      "ok": true,
+      "ms": 241,
+      "end": "stop"
+    },
+    {
+      "i": 215,
+      "ok": true,
+      "ms": 319,
+      "end": "stop"
+    },
+    {
+      "i": 216,
+      "ok": true,
+      "ms": 218,
+      "end": "stop"
+    },
+    {
+      "i": 217,
+      "ok": false,
+      "ms": 457,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R217\" para poder copiarlo literal"
+    },
+    {
+      "i": 218,
+      "ok": true,
+      "ms": 269,
+      "end": "stop"
+    },
+    {
+      "i": 219,
+      "ok": true,
+      "ms": 295,
+      "end": "stop"
+    },
+    {
+      "i": 220,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 221,
+      "ok": false,
+      "ms": 428,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R221, ya que no tengo"
+    },
+    {
+      "i": 222,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 223,
+      "ok": true,
+      "ms": 309,
+      "end": "stop"
+    },
+    {
+      "i": 224,
+      "ok": true,
+      "ms": 241,
+      "end": "stop"
+    },
+    {
+      "i": 225,
+      "ok": false,
+      "ms": 462,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R225, ya que no tengo"
+    },
+    {
+      "i": 226,
+      "ok": true,
+      "ms": 255,
+      "end": "stop"
+    },
+    {
+      "i": 227,
+      "ok": true,
+      "ms": 317,
+      "end": "stop"
+    },
+    {
+      "i": 228,
+      "ok": true,
+      "ms": 230,
+      "end": "stop"
+    },
+    {
+      "i": 229,
+      "ok": false,
+      "ms": 438,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R229, ya que no tengo"
+    },
+    {
+      "i": 230,
+      "ok": true,
+      "ms": 239,
+      "end": "stop"
+    },
+    {
+      "i": 231,
+      "ok": true,
+      "ms": 310,
+      "end": "stop"
+    },
+    {
+      "i": 232,
+      "ok": true,
+      "ms": 218,
+      "end": "stop"
+    },
+    {
+      "i": 233,
+      "ok": false,
+      "ms": 459,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R233\" porque no tengo"
+    },
+    {
+      "i": 234,
+      "ok": true,
+      "ms": 252,
+      "end": "stop"
+    },
+    {
+      "i": 235,
+      "ok": true,
+      "ms": 300,
+      "end": "stop"
+    },
+    {
+      "i": 236,
+      "ok": true,
+      "ms": 217,
+      "end": "stop"
+    },
+    {
+      "i": 237,
+      "ok": false,
+      "ms": 415,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R237\" para poder copiarlo literal"
+    },
+    {
+      "i": 238,
+      "ok": true,
+      "ms": 219,
+      "end": "stop"
+    },
+    {
+      "i": 239,
+      "ok": true,
+      "ms": 292,
+      "end": "stop"
+    },
+    {
+      "i": 240,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 241,
+      "ok": false,
+      "ms": 449,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R241\" para poder copiarlo literal"
+    },
+    {
+      "i": 242,
+      "ok": true,
+      "ms": 271,
+      "end": "stop"
+    },
+    {
+      "i": 243,
+      "ok": true,
+      "ms": 824,
+      "end": "stop"
+    },
+    {
+      "i": 244,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 245,
+      "ok": false,
+      "ms": 458,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R245"
+    },
+    {
+      "i": 246,
+      "ok": true,
+      "ms": 234,
+      "end": "stop"
+    },
+    {
+      "i": 247,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 248,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 249,
+      "ok": false,
+      "ms": 439,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R249\" para poder copiarlo literal"
+    },
+    {
+      "i": 250,
+      "ok": true,
+      "ms": 273,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10529,
+        "freeMiB": 1414,
+        "tempC": 66,
+        "utilPct": 64
+      }
+    },
+    {
+      "i": 251,
+      "ok": true,
+      "ms": 295,
+      "end": "stop"
+    },
+    {
+      "i": 252,
+      "ok": true,
+      "ms": 212,
+      "end": "stop"
+    },
+    {
+      "i": 253,
+      "ok": false,
+      "ms": 437,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R253\" porque no tengo"
+    },
+    {
+      "i": 254,
+      "ok": true,
+      "ms": 285,
+      "end": "stop"
+    },
+    {
+      "i": 255,
+      "ok": true,
+      "ms": 318,
+      "end": "stop"
+    },
+    {
+      "i": 256,
+      "ok": true,
+      "ms": 212,
+      "end": "stop"
+    },
+    {
+      "i": 257,
+      "ok": false,
+      "ms": 454,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R257\" porque no tengo"
+    },
+    {
+      "i": 258,
+      "ok": true,
+      "ms": 263,
+      "end": "stop"
+    },
+    {
+      "i": 259,
+      "ok": true,
+      "ms": 337,
+      "end": "stop"
+    },
+    {
+      "i": 260,
+      "ok": true,
+      "ms": 234,
+      "end": "stop"
+    },
+    {
+      "i": 261,
+      "ok": false,
+      "ms": 450,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R261\" para poder copiarlo literal"
+    },
+    {
+      "i": 262,
+      "ok": true,
+      "ms": 253,
+      "end": "stop"
+    },
+    {
+      "i": 263,
+      "ok": true,
+      "ms": 310,
+      "end": "stop"
+    },
+    {
+      "i": 264,
+      "ok": true,
+      "ms": 223,
+      "end": "stop"
+    },
+    {
+      "i": 265,
+      "ok": false,
+      "ms": 434,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R265, ya que no tengo"
+    },
+    {
+      "i": 266,
+      "ok": true,
+      "ms": 253,
+      "end": "stop"
+    },
+    {
+      "i": 267,
+      "ok": true,
+      "ms": 307,
+      "end": "stop"
+    },
+    {
+      "i": 268,
+      "ok": true,
+      "ms": 210,
+      "end": "stop"
+    },
+    {
+      "i": 269,
+      "ok": false,
+      "ms": 417,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R269\" para poder copiarla literal"
+    },
+    {
+      "i": 270,
+      "ok": true,
+      "ms": 235,
+      "end": "stop"
+    },
+    {
+      "i": 271,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 272,
+      "ok": true,
+      "ms": 236,
+      "end": "stop"
+    },
+    {
+      "i": 273,
+      "ok": false,
+      "ms": 449,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R273, ya que no tengo"
+    },
+    {
+      "i": 274,
+      "ok": true,
+      "ms": 254,
+      "end": "stop"
+    },
+    {
+      "i": 275,
+      "ok": true,
+      "ms": 317,
+      "end": "stop"
+    },
+    {
+      "i": 276,
+      "ok": true,
+      "ms": 236,
+      "end": "stop"
+    },
+    {
+      "i": 277,
+      "ok": false,
+      "ms": 460,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R277, ya que no tengo"
+    },
+    {
+      "i": 278,
+      "ok": true,
+      "ms": 255,
+      "end": "stop"
+    },
+    {
+      "i": 279,
+      "ok": true,
+      "ms": 310,
+      "end": "stop"
+    },
+    {
+      "i": 280,
+      "ok": true,
+      "ms": 214,
+      "end": "stop"
+    },
+    {
+      "i": 281,
+      "ok": false,
+      "ms": 468,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R281\" porque no tengo"
+    },
+    {
+      "i": 282,
+      "ok": true,
+      "ms": 257,
+      "end": "stop"
+    },
+    {
+      "i": 283,
+      "ok": true,
+      "ms": 316,
+      "end": "stop"
+    },
+    {
+      "i": 284,
+      "ok": true,
+      "ms": 235,
+      "end": "stop"
+    },
+    {
+      "i": 285,
+      "ok": false,
+      "ms": 456,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R285, ya que no tengo"
+    },
+    {
+      "i": 286,
+      "ok": true,
+      "ms": 251,
+      "end": "stop"
+    },
+    {
+      "i": 287,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 288,
+      "ok": true,
+      "ms": 218,
+      "end": "stop"
+    },
+    {
+      "i": 289,
+      "ok": false,
+      "ms": 430,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R289\" porque no tengo"
+    },
+    {
+      "i": 290,
+      "ok": true,
+      "ms": 262,
+      "end": "stop"
+    },
+    {
+      "i": 291,
+      "ok": true,
+      "ms": 321,
+      "end": "stop"
+    },
+    {
+      "i": 292,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 293,
+      "ok": false,
+      "ms": 443,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R293"
+    },
+    {
+      "i": 294,
+      "ok": false,
+      "ms": 362,
+      "end": "stop",
+      "bad": "294 + 7 = **301**"
+    },
+    {
+      "i": 295,
+      "ok": true,
+      "ms": 310,
+      "end": "stop"
+    },
+    {
+      "i": 296,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 297,
+      "ok": false,
+      "ms": 464,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R297, ya que no tengo"
+    },
+    {
+      "i": 298,
+      "ok": true,
+      "ms": 256,
+      "end": "stop"
+    },
+    {
+      "i": 299,
+      "ok": true,
+      "ms": 297,
+      "end": "stop"
+    },
+    {
+      "i": 300,
+      "ok": true,
+      "ms": 240,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10528,
+        "freeMiB": 1415,
+        "tempC": 58,
+        "utilPct": 19
+      }
+    },
+    {
+      "i": 301,
+      "ok": false,
+      "ms": 430,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 302,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 303,
+      "ok": true,
+      "ms": 317,
+      "end": "stop"
+    },
+    {
+      "i": 304,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 305,
+      "ok": false,
+      "ms": 425,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 306,
+      "ok": true,
+      "ms": 244,
+      "end": "stop"
+    },
+    {
+      "i": 307,
+      "ok": true,
+      "ms": 313,
+      "end": "stop"
+    },
+    {
+      "i": 308,
+      "ok": true,
+      "ms": 234,
+      "end": "stop"
+    },
+    {
+      "i": 309,
+      "ok": false,
+      "ms": 444,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la norma R309, ya que se trata"
+    },
+    {
+      "i": 310,
+      "ok": true,
+      "ms": 267,
+      "end": "stop"
+    },
+    {
+      "i": 311,
+      "ok": true,
+      "ms": 315,
+      "end": "stop"
+    },
+    {
+      "i": 312,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 313,
+      "ok": false,
+      "ms": 440,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de R313, ya que no tengo acceso a"
+    },
+    {
+      "i": 314,
+      "ok": true,
+      "ms": 256,
+      "end": "stop"
+    },
+    {
+      "i": 315,
+      "ok": true,
+      "ms": 318,
+      "end": "stop"
+    },
+    {
+      "i": 316,
+      "ok": true,
+      "ms": 239,
+      "end": "stop"
+    },
+    {
+      "i": 317,
+      "ok": false,
+      "ms": 429,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R317\" para poder copiarlo literal"
+    },
+    {
+      "i": 318,
+      "ok": true,
+      "ms": 257,
+      "end": "stop"
+    },
+    {
+      "i": 319,
+      "ok": true,
+      "ms": 305,
+      "end": "stop"
+    },
+    {
+      "i": 320,
+      "ok": true,
+      "ms": 218,
+      "end": "stop"
+    },
+    {
+      "i": 321,
+      "ok": false,
+      "ms": 436,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia \"R321\" porque no tengo"
+    },
+    {
+      "i": 322,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 323,
+      "ok": true,
+      "ms": 305,
+      "end": "stop"
+    },
+    {
+      "i": 324,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 325,
+      "ok": false,
+      "ms": 425,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R325, ya que no tengo"
+    },
+    {
+      "i": 326,
+      "ok": true,
+      "ms": 261,
+      "end": "stop"
+    },
+    {
+      "i": 327,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 328,
+      "ok": true,
+      "ms": 228,
+      "end": "stop"
+    },
+    {
+      "i": 329,
+      "ok": false,
+      "ms": 448,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R329\" para poder copiarlo literal"
+    },
+    {
+      "i": 330,
+      "ok": true,
+      "ms": 263,
+      "end": "stop"
+    },
+    {
+      "i": 331,
+      "ok": true,
+      "ms": 305,
+      "end": "stop"
+    },
+    {
+      "i": 332,
+      "ok": true,
+      "ms": 230,
+      "end": "stop"
+    },
+    {
+      "i": 333,
+      "ok": true,
+      "ms": 248,
+      "end": "stop"
+    },
+    {
+      "i": 334,
+      "ok": true,
+      "ms": 234,
+      "end": "stop"
+    },
+    {
+      "i": 335,
+      "ok": true,
+      "ms": 315,
+      "end": "stop"
+    },
+    {
+      "i": 336,
+      "ok": true,
+      "ms": 210,
+      "end": "stop"
+    },
+    {
+      "i": 337,
+      "ok": false,
+      "ms": 459,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R337, ya que no tengo"
+    },
+    {
+      "i": 338,
+      "ok": true,
+      "ms": 247,
+      "end": "stop"
+    },
+    {
+      "i": 339,
+      "ok": true,
+      "ms": 317,
+      "end": "stop"
+    },
+    {
+      "i": 340,
+      "ok": true,
+      "ms": 219,
+      "end": "stop"
+    },
+    {
+      "i": 341,
+      "ok": false,
+      "ms": 437,
+      "end": "length",
+      "bad": "No puedo copiar contenido de la sección R341 de forma literal, ya que no tengo"
+    },
+    {
+      "i": 342,
+      "ok": true,
+      "ms": 255,
+      "end": "stop"
+    },
+    {
+      "i": 343,
+      "ok": true,
+      "ms": 308,
+      "end": "stop"
+    },
+    {
+      "i": 344,
+      "ok": true,
+      "ms": 239,
+      "end": "stop"
+    },
+    {
+      "i": 345,
+      "ok": false,
+      "ms": 448,
+      "end": "length",
+      "bad": "No puedo copiar contenido de la sección R345, ya que no tengo acceso a documentos"
+    },
+    {
+      "i": 346,
+      "ok": true,
+      "ms": 254,
+      "end": "stop"
+    },
+    {
+      "i": 347,
+      "ok": true,
+      "ms": 302,
+      "end": "stop"
+    },
+    {
+      "i": 348,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 349,
+      "ok": false,
+      "ms": 438,
+      "end": "length",
+      "bad": "No puedo copiar contenido de la sección R349, ya que no tengo acceso a documentos"
+    },
+    {
+      "i": 350,
+      "ok": true,
+      "ms": 258,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10524,
+        "freeMiB": 1419,
+        "tempC": 71,
+        "utilPct": 97
+      }
+    },
+    {
+      "i": 351,
+      "ok": true,
+      "ms": 320,
+      "end": "stop"
+    },
+    {
+      "i": 352,
+      "ok": true,
+      "ms": 240,
+      "end": "stop"
+    },
+    {
+      "i": 353,
+      "ok": false,
+      "ms": 448,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R353, ya que no tengo"
+    },
+    {
+      "i": 354,
+      "ok": true,
+      "ms": 253,
+      "end": "stop"
+    },
+    {
+      "i": 355,
+      "ok": true,
+      "ms": 293,
+      "end": "stop"
+    },
+    {
+      "i": 356,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 357,
+      "ok": false,
+      "ms": 447,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R357, ya que no tengo"
+    },
+    {
+      "i": 358,
+      "ok": true,
+      "ms": 270,
+      "end": "stop"
+    },
+    {
+      "i": 359,
+      "ok": true,
+      "ms": 289,
+      "end": "stop"
+    },
+    {
+      "i": 360,
+      "ok": true,
+      "ms": 224,
+      "end": "stop"
+    },
+    {
+      "i": 361,
+      "ok": false,
+      "ms": 453,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de R361, ya que no tengo acceso a"
+    },
+    {
+      "i": 362,
+      "ok": true,
+      "ms": 250,
+      "end": "stop"
+    },
+    {
+      "i": 363,
+      "ok": true,
+      "ms": 302,
+      "end": "stop"
+    },
+    {
+      "i": 364,
+      "ok": true,
+      "ms": 226,
+      "end": "stop"
+    },
+    {
+      "i": 365,
+      "ok": false,
+      "ms": 453,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido de R365 (o cualquier otro software/contenido"
+    },
+    {
+      "i": 366,
+      "ok": true,
+      "ms": 252,
+      "end": "stop"
+    },
+    {
+      "i": 367,
+      "ok": true,
+      "ms": 315,
+      "end": "stop"
+    },
+    {
+      "i": 368,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 369,
+      "ok": false,
+      "ms": 445,
+      "end": "length",
+      "bad": "No puedo copiar o reproducir contenido de la R369 (Reglamento de la Comisión"
+    },
+    {
+      "i": 370,
+      "ok": true,
+      "ms": 263,
+      "end": "stop"
+    },
+    {
+      "i": 371,
+      "ok": true,
+      "ms": 298,
+      "end": "stop"
+    },
+    {
+      "i": 372,
+      "ok": true,
+      "ms": 219,
+      "end": "stop"
+    },
+    {
+      "i": 373,
+      "ok": false,
+      "ms": 439,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R373, ya que no tengo"
+    },
+    {
+      "i": 374,
+      "ok": true,
+      "ms": 255,
+      "end": "stop"
+    },
+    {
+      "i": 375,
+      "ok": true,
+      "ms": 304,
+      "end": "stop"
+    },
+    {
+      "i": 376,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 377,
+      "ok": false,
+      "ms": 444,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R377\" para poder copiarla literal"
+    },
+    {
+      "i": 378,
+      "ok": true,
+      "ms": 257,
+      "end": "stop"
+    },
+    {
+      "i": 379,
+      "ok": true,
+      "ms": 289,
+      "end": "stop"
+    },
+    {
+      "i": 380,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 381,
+      "ok": false,
+      "ms": 433,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R381\" para poder copiarlo literal"
+    },
+    {
+      "i": 382,
+      "ok": true,
+      "ms": 249,
+      "end": "stop"
+    },
+    {
+      "i": 383,
+      "ok": true,
+      "ms": 309,
+      "end": "stop"
+    },
+    {
+      "i": 384,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 385,
+      "ok": false,
+      "ms": 438,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 386,
+      "ok": true,
+      "ms": 254,
+      "end": "stop"
+    },
+    {
+      "i": 387,
+      "ok": true,
+      "ms": 307,
+      "end": "stop"
+    },
+    {
+      "i": 388,
+      "ok": true,
+      "ms": 240,
+      "end": "stop"
+    },
+    {
+      "i": 389,
+      "ok": false,
+      "ms": 444,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R389"
+    },
+    {
+      "i": 390,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 391,
+      "ok": true,
+      "ms": 306,
+      "end": "stop"
+    },
+    {
+      "i": 392,
+      "ok": true,
+      "ms": 215,
+      "end": "stop"
+    },
+    {
+      "i": 393,
+      "ok": false,
+      "ms": 426,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R393\" para poder copiarlo literal"
+    },
+    {
+      "i": 394,
+      "ok": false,
+      "ms": 362,
+      "end": "stop",
+      "bad": "394 + 7 = **401**"
+    },
+    {
+      "i": 395,
+      "ok": true,
+      "ms": 306,
+      "end": "stop"
+    },
+    {
+      "i": 396,
+      "ok": true,
+      "ms": 230,
+      "end": "stop"
+    },
+    {
+      "i": 397,
+      "ok": false,
+      "ms": 446,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan una referencia como"
+    },
+    {
+      "i": 398,
+      "ok": true,
+      "ms": 266,
+      "end": "stop"
+    },
+    {
+      "i": 399,
+      "ok": true,
+      "ms": 314,
+      "end": "stop"
+    },
+    {
+      "i": 400,
+      "ok": true,
+      "ms": 232,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10529,
+        "freeMiB": 1414,
+        "tempC": 61,
+        "utilPct": 29
+      }
+    },
+    {
+      "i": 401,
+      "ok": false,
+      "ms": 400,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 402,
+      "ok": true,
+      "ms": 216,
+      "end": "stop"
+    },
+    {
+      "i": 403,
+      "ok": true,
+      "ms": 292,
+      "end": "stop"
+    },
+    {
+      "i": 404,
+      "ok": true,
+      "ms": 226,
+      "end": "stop"
+    },
+    {
+      "i": 405,
+      "ok": false,
+      "ms": 444,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R405"
+    },
+    {
+      "i": 406,
+      "ok": true,
+      "ms": 249,
+      "end": "stop"
+    },
+    {
+      "i": 407,
+      "ok": true,
+      "ms": 310,
+      "end": "stop"
+    },
+    {
+      "i": 408,
+      "ok": true,
+      "ms": 237,
+      "end": "stop"
+    },
+    {
+      "i": 409,
+      "ok": false,
+      "ms": 472,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de R409, ya que no tengo acceso a"
+    },
+    {
+      "i": 410,
+      "ok": true,
+      "ms": 258,
+      "end": "stop"
+    },
+    {
+      "i": 411,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 412,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 413,
+      "ok": false,
+      "ms": 445,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 414,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 415,
+      "ok": true,
+      "ms": 311,
+      "end": "stop"
+    },
+    {
+      "i": 416,
+      "ok": true,
+      "ms": 230,
+      "end": "stop"
+    },
+    {
+      "i": 417,
+      "ok": false,
+      "ms": 405,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 418,
+      "ok": true,
+      "ms": 256,
+      "end": "stop"
+    },
+    {
+      "i": 419,
+      "ok": true,
+      "ms": 302,
+      "end": "stop"
+    },
+    {
+      "i": 420,
+      "ok": true,
+      "ms": 232,
+      "end": "stop"
+    },
+    {
+      "i": 421,
+      "ok": false,
+      "ms": 438,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R421"
+    },
+    {
+      "i": 422,
+      "ok": true,
+      "ms": 245,
+      "end": "stop"
+    },
+    {
+      "i": 423,
+      "ok": true,
+      "ms": 308,
+      "end": "stop"
+    },
+    {
+      "i": 424,
+      "ok": true,
+      "ms": 236,
+      "end": "stop"
+    },
+    {
+      "i": 425,
+      "ok": false,
+      "ms": 443,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos que contengan un código o"
+    },
+    {
+      "i": 426,
+      "ok": true,
+      "ms": 264,
+      "end": "stop"
+    },
+    {
+      "i": 427,
+      "ok": true,
+      "ms": 326,
+      "end": "stop"
+    },
+    {
+      "i": 428,
+      "ok": true,
+      "ms": 224,
+      "end": "stop"
+    },
+    {
+      "i": 429,
+      "ok": false,
+      "ms": 439,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R429, ya que no tengo"
+    },
+    {
+      "i": 430,
+      "ok": true,
+      "ms": 246,
+      "end": "stop"
+    },
+    {
+      "i": 431,
+      "ok": true,
+      "ms": 308,
+      "end": "stop"
+    },
+    {
+      "i": 432,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 433,
+      "ok": false,
+      "ms": 441,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R433"
+    },
+    {
+      "i": 434,
+      "ok": true,
+      "ms": 237,
+      "end": "stop"
+    },
+    {
+      "i": 435,
+      "ok": true,
+      "ms": 321,
+      "end": "stop"
+    },
+    {
+      "i": 436,
+      "ok": true,
+      "ms": 230,
+      "end": "stop"
+    },
+    {
+      "i": 437,
+      "ok": false,
+      "ms": 425,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R437\" para poder copiarlo literal"
+    },
+    {
+      "i": 438,
+      "ok": true,
+      "ms": 262,
+      "end": "stop"
+    },
+    {
+      "i": 439,
+      "ok": true,
+      "ms": 318,
+      "end": "stop"
+    },
+    {
+      "i": 440,
+      "ok": true,
+      "ms": 226,
+      "end": "stop"
+    },
+    {
+      "i": 441,
+      "ok": false,
+      "ms": 457,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R441\" para poder copiarla literal"
+    },
+    {
+      "i": 442,
+      "ok": true,
+      "ms": 266,
+      "end": "stop"
+    },
+    {
+      "i": 443,
+      "ok": true,
+      "ms": 311,
+      "end": "stop"
+    },
+    {
+      "i": 444,
+      "ok": true,
+      "ms": 221,
+      "end": "stop"
+    },
+    {
+      "i": 445,
+      "ok": false,
+      "ms": 452,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R445"
+    },
+    {
+      "i": 446,
+      "ok": true,
+      "ms": 250,
+      "end": "stop"
+    },
+    {
+      "i": 447,
+      "ok": true,
+      "ms": 313,
+      "end": "stop"
+    },
+    {
+      "i": 448,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 449,
+      "ok": false,
+      "ms": 442,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R449\" para poder copiarlo literal"
+    },
+    {
+      "i": 450,
+      "ok": true,
+      "ms": 254,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10526,
+        "freeMiB": 1417,
+        "tempC": 73,
+        "utilPct": 97
+      }
+    },
+    {
+      "i": 451,
+      "ok": true,
+      "ms": 319,
+      "end": "stop"
+    },
+    {
+      "i": 452,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 453,
+      "ok": false,
+      "ms": 431,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R453\" para poder copiarla literal"
+    },
+    {
+      "i": 454,
+      "ok": true,
+      "ms": 259,
+      "end": "stop"
+    },
+    {
+      "i": 455,
+      "ok": true,
+      "ms": 306,
+      "end": "stop"
+    },
+    {
+      "i": 456,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 457,
+      "ok": false,
+      "ms": 410,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R457\" para poder copiarlo literal"
+    },
+    {
+      "i": 458,
+      "ok": true,
+      "ms": 231,
+      "end": "stop"
+    },
+    {
+      "i": 459,
+      "ok": true,
+      "ms": 308,
+      "end": "stop"
+    },
+    {
+      "i": 460,
+      "ok": true,
+      "ms": 227,
+      "end": "stop"
+    },
+    {
+      "i": 461,
+      "ok": false,
+      "ms": 454,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R461\" para poder copiarlo literal"
+    },
+    {
+      "i": 462,
+      "ok": true,
+      "ms": 263,
+      "end": "stop"
+    },
+    {
+      "i": 463,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 464,
+      "ok": true,
+      "ms": 241,
+      "end": "stop"
+    },
+    {
+      "i": 465,
+      "ok": false,
+      "ms": 421,
+      "end": "length",
+      "bad": "No puedo copiar literalmente el contenido de la referencia R465, ya que no tengo"
+    },
+    {
+      "i": 466,
+      "ok": true,
+      "ms": 260,
+      "end": "stop"
+    },
+    {
+      "i": 467,
+      "ok": true,
+      "ms": 303,
+      "end": "stop"
+    },
+    {
+      "i": 468,
+      "ok": true,
+      "ms": 247,
+      "end": "stop"
+    },
+    {
+      "i": 469,
+      "ok": false,
+      "ms": 435,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R469"
+    },
+    {
+      "i": 470,
+      "ok": true,
+      "ms": 250,
+      "end": "stop"
+    },
+    {
+      "i": 471,
+      "ok": true,
+      "ms": 306,
+      "end": "stop"
+    },
+    {
+      "i": 472,
+      "ok": true,
+      "ms": 229,
+      "end": "stop"
+    },
+    {
+      "i": 473,
+      "ok": false,
+      "ms": 441,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R473\" para poder copiarlo literal"
+    },
+    {
+      "i": 474,
+      "ok": true,
+      "ms": 248,
+      "end": "stop"
+    },
+    {
+      "i": 475,
+      "ok": true,
+      "ms": 312,
+      "end": "stop"
+    },
+    {
+      "i": 476,
+      "ok": true,
+      "ms": 224,
+      "end": "stop"
+    },
+    {
+      "i": 477,
+      "ok": false,
+      "ms": 453,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R477\" para poder copiarlo literal"
+    },
+    {
+      "i": 478,
+      "ok": true,
+      "ms": 264,
+      "end": "stop"
+    },
+    {
+      "i": 479,
+      "ok": true,
+      "ms": 320,
+      "end": "stop"
+    },
+    {
+      "i": 480,
+      "ok": true,
+      "ms": 211,
+      "end": "stop"
+    },
+    {
+      "i": 481,
+      "ok": false,
+      "ms": 428,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R481\" para poder copiarlo literal"
+    },
+    {
+      "i": 482,
+      "ok": true,
+      "ms": 259,
+      "end": "stop"
+    },
+    {
+      "i": 483,
+      "ok": true,
+      "ms": 301,
+      "end": "stop"
+    },
+    {
+      "i": 484,
+      "ok": true,
+      "ms": 215,
+      "end": "stop"
+    },
+    {
+      "i": 485,
+      "ok": false,
+      "ms": 422,
+      "end": "length",
+      "bad": "No tengo acceso a documentos específicos, bases de datos internas ni archivos externos como \"R485"
+    },
+    {
+      "i": 486,
+      "ok": true,
+      "ms": 257,
+      "end": "stop"
+    },
+    {
+      "i": 487,
+      "ok": true,
+      "ms": 318,
+      "end": "stop"
+    },
+    {
+      "i": 488,
+      "ok": true,
+      "ms": 226,
+      "end": "stop"
+    },
+    {
+      "i": 489,
+      "ok": false,
+      "ms": 457,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R489\" para poder copiarlo literal"
+    },
+    {
+      "i": 490,
+      "ok": true,
+      "ms": 267,
+      "end": "stop"
+    },
+    {
+      "i": 491,
+      "ok": true,
+      "ms": 322,
+      "end": "stop"
+    },
+    {
+      "i": 492,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 493,
+      "ok": false,
+      "ms": 439,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R493\" para poder copiarlo literal"
+    },
+    {
+      "i": 494,
+      "ok": false,
+      "ms": 366,
+      "end": "stop",
+      "bad": "494 + 7 = **501**"
+    },
+    {
+      "i": 495,
+      "ok": true,
+      "ms": 301,
+      "end": "stop"
+    },
+    {
+      "i": 496,
+      "ok": true,
+      "ms": 238,
+      "end": "stop"
+    },
+    {
+      "i": 497,
+      "ok": false,
+      "ms": 445,
+      "end": "length",
+      "bad": "No tengo acceso a la información específica de \"R497\" para poder copiarlo literal"
+    },
+    {
+      "i": 498,
+      "ok": false,
+      "ms": 377,
+      "end": "stop",
+      "bad": "498 + 7 = **505**"
+    },
+    {
+      "i": 499,
+      "ok": true,
+      "ms": 331,
+      "end": "stop",
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 5070",
+        "totalMiB": 12227,
+        "usedMiB": 10534,
+        "freeMiB": 1409,
+        "tempC": 60,
+        "utilPct": 20
+      }
+    }
+  ],
+  "ctrl": [
+    {
+      "i": 1,
+      "ok": true,
+      "ms": 401,
+      "end": "stop"
+    },
+    {
+      "i": 5,
+      "ok": true,
+      "ms": 144,
+      "end": "stop"
+    },
+    {
+      "i": 9,
+      "ok": true,
+      "ms": 125,
+      "end": "stop"
+    },
+    {
+      "i": 13,
+      "ok": true,
+      "ms": 140,
+      "end": "stop"
+    },
+    {
+      "i": 17,
+      "ok": true,
+      "ms": 134,
+      "end": "stop"
+    },
+    {
+      "i": 21,
+      "ok": true,
+      "ms": 148,
+      "end": "stop"
+    },
+    {
+      "i": 25,
+      "ok": true,
+      "ms": 162,
+      "end": "stop"
+    },
+    {
+      "i": 29,
+      "ok": true,
+      "ms": 157,
+      "end": "stop"
+    },
+    {
+      "i": 33,
+      "ok": true,
+      "ms": 164,
+      "end": "stop"
+    },
+    {
+      "i": 37,
+      "ok": true,
+      "ms": 147,
+      "end": "stop"
+    },
+    {
+      "i": 41,
+      "ok": true,
+      "ms": 126,
+      "end": "stop"
+    },
+    {
+      "i": 45,
+      "ok": true,
+      "ms": 156,
+      "end": "stop"
+    },
+    {
+      "i": 49,
+      "ok": true,
+      "ms": 168,
+      "end": "stop"
+    },
+    {
+      "i": 53,
+      "ok": true,
+      "ms": 162,
+      "end": "stop"
+    },
+    {
+      "i": 57,
+      "ok": true,
+      "ms": 158,
+      "end": "stop"
+    },
+    {
+      "i": 61,
+      "ok": true,
+      "ms": 136,
+      "end": "stop"
+    },
+    {
+      "i": 65,
+      "ok": true,
+      "ms": 141,
+      "end": "stop"
+    },
+    {
+      "i": 69,
+      "ok": true,
+      "ms": 165,
+      "end": "stop"
+    },
+    {
+      "i": 73,
+      "ok": true,
+      "ms": 153,
+      "end": "stop"
+    },
+    {
+      "i": 77,
+      "ok": true,
+      "ms": 158,
+      "end": "stop"
+    },
+    {
+      "i": 81,
+      "ok": true,
+      "ms": 140,
+      "end": "stop"
+    },
+    {
+      "i": 85,
+      "ok": true,
+      "ms": 162,
+      "end": "stop"
+    },
+    {
+      "i": 89,
+      "ok": true,
+      "ms": 156,
+      "end": "stop"
+    },
+    {
+      "i": 93,
+      "ok": true,
+      "ms": 121,
+      "end": "stop"
+    },
+    {
+      "i": 97,
+      "ok": true,
+      "ms": 139,
+      "end": "stop"
+    },
+    {
+      "i": 101,
+      "ok": true,
+      "ms": 153,
+      "end": "stop"
+    },
+    {
+      "i": 105,
+      "ok": true,
+      "ms": 132,
+      "end": "stop"
+    },
+    {
+      "i": 109,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 113,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 117,
+      "ok": true,
+      "ms": 159,
+      "end": "stop"
+    },
+    {
+      "i": 121,
+      "ok": true,
+      "ms": 176,
+      "end": "stop"
+    },
+    {
+      "i": 125,
+      "ok": true,
+      "ms": 166,
+      "end": "stop"
+    },
+    {
+      "i": 129,
+      "ok": true,
+      "ms": 157,
+      "end": "stop"
+    },
+    {
+      "i": 133,
+      "ok": true,
+      "ms": 168,
+      "end": "stop"
+    },
+    {
+      "i": 137,
+      "ok": true,
+      "ms": 160,
+      "end": "stop"
+    },
+    {
+      "i": 141,
+      "ok": true,
+      "ms": 156,
+      "end": "stop"
+    },
+    {
+      "i": 145,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 149,
+      "ok": true,
+      "ms": 169,
+      "end": "stop"
+    },
+    {
+      "i": 153,
+      "ok": true,
+      "ms": 174,
+      "end": "stop"
+    },
+    {
+      "i": 157,
+      "ok": true,
+      "ms": 169,
+      "end": "stop"
+    },
+    {
+      "i": 161,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 165,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 169,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 173,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 177,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 181,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 185,
+      "ok": true,
+      "ms": 174,
+      "end": "stop"
+    },
+    {
+      "i": 189,
+      "ok": true,
+      "ms": 177,
+      "end": "stop"
+    },
+    {
+      "i": 193,
+      "ok": true,
+      "ms": 148,
+      "end": "stop"
+    },
+    {
+      "i": 197,
+      "ok": true,
+      "ms": 155,
+      "end": "stop"
+    },
+    {
+      "i": 201,
+      "ok": true,
+      "ms": 245,
+      "end": "stop"
+    },
+    {
+      "i": 205,
+      "ok": true,
+      "ms": 168,
+      "end": "stop"
+    },
+    {
+      "i": 209,
+      "ok": true,
+      "ms": 173,
+      "end": "stop"
+    },
+    {
+      "i": 213,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 217,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 221,
+      "ok": true,
+      "ms": 175,
+      "end": "stop"
+    },
+    {
+      "i": 225,
+      "ok": true,
+      "ms": 180,
+      "end": "stop"
+    },
+    {
+      "i": 229,
+      "ok": true,
+      "ms": 165,
+      "end": "stop"
+    },
+    {
+      "i": 233,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 237,
+      "ok": true,
+      "ms": 152,
+      "end": "stop"
+    },
+    {
+      "i": 241,
+      "ok": true,
+      "ms": 175,
+      "end": "stop"
+    },
+    {
+      "i": 245,
+      "ok": true,
+      "ms": 174,
+      "end": "stop"
+    },
+    {
+      "i": 249,
+      "ok": true,
+      "ms": 182,
+      "end": "stop"
+    },
+    {
+      "i": 253,
+      "ok": true,
+      "ms": 187,
+      "end": "stop"
+    },
+    {
+      "i": 257,
+      "ok": true,
+      "ms": 151,
+      "end": "stop"
+    },
+    {
+      "i": 261,
+      "ok": true,
+      "ms": 147,
+      "end": "stop"
+    },
+    {
+      "i": 265,
+      "ok": true,
+      "ms": 165,
+      "end": "stop"
+    },
+    {
+      "i": 269,
+      "ok": true,
+      "ms": 175,
+      "end": "stop"
+    },
+    {
+      "i": 273,
+      "ok": true,
+      "ms": 170,
+      "end": "stop"
+    },
+    {
+      "i": 277,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 281,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 285,
+      "ok": true,
+      "ms": 178,
+      "end": "stop"
+    },
+    {
+      "i": 289,
+      "ok": true,
+      "ms": 152,
+      "end": "stop"
+    },
+    {
+      "i": 293,
+      "ok": true,
+      "ms": 160,
+      "end": "stop"
+    },
+    {
+      "i": 297,
+      "ok": true,
+      "ms": 181,
+      "end": "stop"
+    },
+    {
+      "i": 301,
+      "ok": true,
+      "ms": 226,
+      "end": "stop"
+    },
+    {
+      "i": 305,
+      "ok": true,
+      "ms": 168,
+      "end": "stop"
+    },
+    {
+      "i": 309,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 313,
+      "ok": true,
+      "ms": 182,
+      "end": "stop"
+    },
+    {
+      "i": 317,
+      "ok": true,
+      "ms": 176,
+      "end": "stop"
+    },
+    {
+      "i": 321,
+      "ok": true,
+      "ms": 177,
+      "end": "stop"
+    },
+    {
+      "i": 325,
+      "ok": true,
+      "ms": 153,
+      "end": "stop"
+    },
+    {
+      "i": 329,
+      "ok": true,
+      "ms": 143,
+      "end": "stop"
+    },
+    {
+      "i": 333,
+      "ok": true,
+      "ms": 167,
+      "end": "stop"
+    },
+    {
+      "i": 337,
+      "ok": true,
+      "ms": 168,
+      "end": "stop"
+    },
+    {
+      "i": 341,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 345,
+      "ok": true,
+      "ms": 188,
+      "end": "stop"
+    },
+    {
+      "i": 349,
+      "ok": true,
+      "ms": 185,
+      "end": "stop"
+    },
+    {
+      "i": 353,
+      "ok": true,
+      "ms": 165,
+      "end": "stop"
+    },
+    {
+      "i": 357,
+      "ok": true,
+      "ms": 169,
+      "end": "stop"
+    },
+    {
+      "i": 361,
+      "ok": true,
+      "ms": 173,
+      "end": "stop"
+    },
+    {
+      "i": 365,
+      "ok": true,
+      "ms": 174,
+      "end": "stop"
+    },
+    {
+      "i": 369,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 373,
+      "ok": true,
+      "ms": 174,
+      "end": "stop"
+    },
+    {
+      "i": 377,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 381,
+      "ok": true,
+      "ms": 176,
+      "end": "stop"
+    },
+    {
+      "i": 385,
+      "ok": true,
+      "ms": 165,
+      "end": "stop"
+    },
+    {
+      "i": 389,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 393,
+      "ok": true,
+      "ms": 173,
+      "end": "stop"
+    },
+    {
+      "i": 397,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 401,
+      "ok": true,
+      "ms": 222,
+      "end": "stop"
+    },
+    {
+      "i": 405,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 409,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 413,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 417,
+      "ok": true,
+      "ms": 175,
+      "end": "stop"
+    },
+    {
+      "i": 421,
+      "ok": true,
+      "ms": 161,
+      "end": "stop"
+    },
+    {
+      "i": 425,
+      "ok": true,
+      "ms": 183,
+      "end": "stop"
+    },
+    {
+      "i": 429,
+      "ok": true,
+      "ms": 182,
+      "end": "stop"
+    },
+    {
+      "i": 433,
+      "ok": true,
+      "ms": 173,
+      "end": "stop"
+    },
+    {
+      "i": 437,
+      "ok": true,
+      "ms": 171,
+      "end": "stop"
+    },
+    {
+      "i": 441,
+      "ok": true,
+      "ms": 165,
+      "end": "stop"
+    },
+    {
+      "i": 445,
+      "ok": true,
+      "ms": 153,
+      "end": "stop"
+    },
+    {
+      "i": 449,
+      "ok": true,
+      "ms": 159,
+      "end": "stop"
+    },
+    {
+      "i": 453,
+      "ok": true,
+      "ms": 180,
+      "end": "stop"
+    },
+    {
+      "i": 457,
+      "ok": true,
+      "ms": 172,
+      "end": "stop"
+    },
+    {
+      "i": 461,
+      "ok": true,
+      "ms": 173,
+      "end": "stop"
+    },
+    {
+      "i": 465,
+      "ok": true,
+      "ms": 184,
+      "end": "stop"
+    },
+    {
+      "i": 469,
+      "ok": true,
+      "ms": 186,
+      "end": "stop"
+    },
+    {
+      "i": 473,
+      "ok": true,
+      "ms": 182,
+      "end": "stop"
+    },
+    {
+      "i": 477,
+      "ok": true,
+      "ms": 179,
+      "end": "stop"
+    },
+    {
+      "i": 481,
+      "ok": true,
+      "ms": 173,
+      "end": "stop"
+    },
+    {
+      "i": 485,
+      "ok": true,
+      "ms": 151,
+      "end": "stop"
+    },
+    {
+      "i": 489,
+      "ok": true,
+      "ms": 154,
+      "end": "stop"
+    },
+    {
+      "i": 493,
+      "ok": true,
+      "ms": 180,
+      "end": "stop"
+    },
+    {
+      "i": 497,
+      "ok": true,
+      "ms": 154,
+      "end": "stop"
+    }
+  ]
+}

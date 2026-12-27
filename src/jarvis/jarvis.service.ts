@@ -776,6 +776,20 @@ export class JarvisService {
             maxChunks: maxContextChunks,
             isMultiAuthorMode,
           });
+          if (process.env.JARBEES_RAG_GAPS === 'true' && !isMultiAuthorMode &&
+              selectedChunks.length === 4 && selectedChunks[0]?.document?.id) {
+            try {
+              const extra = await this.documentRepo.evidenceGaps(
+                rerankedChunks, selectedChunks[0].document.id,
+              );
+              for (const row of extra) {
+                selectedChunks.push({ ...row, similarity: 0,
+                  metadata: row.metadata ? JSON.parse(row.metadata) : {} });
+              }
+            } catch (error) {
+              this.logger.warn('[rag] No se amplió la evidencia con vecinos');
+            }
+          }
           retrievedChunksList = selectedChunks;
 
           const formattedSources: RagEvidenceSource[] = selectedChunks
