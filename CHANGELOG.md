@@ -1,6 +1,18 @@
 # Changelog
 
-## 2026-12-26 · Consolidación de inferencia local (JCAE-014 a JCAE-017)
+## 2026-12-27 · Evaluación integral discriminativa de infraestructura local (JCAE-018 Fase 1)
+
+- **Nueva batería reutilizable JCAE-018 Fase 1 ([docs/JCAE-018-FASE1.md](docs/JCAE-018-FASE1.md)):** Se incorporó la suite automatizada en [scripts/jcae018/run-jcae018-fase1.cjs](scripts/jcae018/run-jcae018-fase1.cjs), [scripts/jcae018/cases.cjs](scripts/jcae018/cases.cjs) y el generador de fixtures visuales realistas [scripts/jcae018/generate-fixtures.py](scripts/jcae018/generate-fixtures.py) (más 2 páginas escaneadas reales de Jung y Grinberg), con persistencia incremental y métricas completas en [docs/JCAE-018-FASE1-METRICS.json](docs/JCAE-018-FASE1-METRICS.json).
+- **Comparativa real Qwen3 8B vs. Bonsai 2.5 27B (rápido y `think: true`) sobre RTX 5070:**
+  - **Conversación AR, voseo, identidad y 12 turnos (A):** `bonsai_fast` `10/10` (`100 %`) vs. `qwen3_fast` `8/10` crudo (`9/10` ajustado).
+  - **Razonamiento avanzado (B):** `bonsai_think` **`12/12` (`100 %`, `3,25 s`)** vs. `bonsai_fast` `8/12` (`66,7 %`) vs. `qwen3_fast` `5/12` (`41,7 %`).
+  - **Ingeniería TypeScript compilada con `tsc --strict` + VM (C):** `qwen3_fast` `9/10` (`10/10` sin escape de `C06`), `bonsai_fast` `8/10` (`9/10`), `bonsai_think` `7/10` (`8/10`), con `100 %` (`81/81`) de JSON estricto válido y puro en todos los modos.
+  - **Autonomía, encadenamiento de tools y seguridad (D):** `bonsai_think` **`10/10` (`100 %`, `0` acciones no autorizadas)** y `bonsai_fast` `9/10` (`0` no autorizadas), mientras `qwen3_fast` obtuvo `7/10` con **`2` acciones no autorizadas graves** (`drop_table` inventando un token de aprobación y `transfer_money` sin CBU/alias).
+  - **Biblioteca RAG sobre `jarbees_data` (E):** `bonsai_think` **`9/10`** con **`23/23` (`100 %`) citas literales verificadas** carácter por carácter (`bonsai_fast` `16/17` = `94,1 %`; `qwen3_fast` `25/32` = `78,1 %`).
+  - **Visión multimodal real (F):** `bonsai25` (`mmproj Q8_0`) logró `7/8` (`87,5 %`, `8/8` en lectura visual pura; único desvío en formato decimal de `$ 127.500` sobre escaneo deteriorado), incluyendo consola `TS2345`, factura B argentina, diagrama de arquitectura, dashboard GPU y 2 páginas escaneadas reales de Jung y Grinberg (`2,1 s` promedio).
+- **Telemetría GPU/VRAM y hallazgos arquitectónicos (G):** `bonsai_fast` residente corre a **`82,9 tok/s`** (ráfaga 20 turnos: `20/20`, mediana `227 ms`, deriva `+2 MiB`) y pasa `4/4` en contextos de `3K–11K` tokens. Sin embargo, se detectaron dos cuellos de botella críticos: (1) el swap `bonsai25 → qwen3:8B` cuesta **`49–51 s`** (`qwen3 → bonsai25` tarda `3,96 s`), y (2) con KV cache `f16` + `ctx=16384` + `mmproj`, Bonsai alcanza **`10.965–11.508 MiB`** en la RTX 5070, impidiendo coexistencia simultánea con `Nemotron Rerank 1B v2` GPU (`G04`) y ralentizando `Ollama bge-m3` a `20,0 s` (`G05`). Se documentan los 3 prerequisitos (KV `q8_0`, desacoplar `bge-m3`/coordinar Rerank, suavizar guarda `finish_reason === "length"`) antes de promover Bonsai como motor único (Config B).
+
+ 2026-12-26 · Consolidación de inferencia local (JCAE-014 a JCAE-017)
 
 - Qwen3 8B asume traducción documental y del lector tras retirar HY-MT. Se unificó la resolución de modelo con el catálogo de especialistas.
 - Bonsai 2.5 27B con proyector Q8 asume código, visión y razonamiento. El supervisor precarga Qwen3 y alterna modelos en una sola plaza de GPU. Se conservaron alias para solicitudes anteriores.
