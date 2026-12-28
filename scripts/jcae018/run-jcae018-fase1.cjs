@@ -34,6 +34,7 @@ fs.mkdirSync(path.dirname(CHECKPOINT_PATH), { recursive: true });
 if (require.main === module) fs.writeFileSync(CHECKPOINT_PATH, '', 'utf8');
 
 function recordCheckpoint(entry) {
+  if (require.main !== module) return;
   fs.appendFileSync(CHECKPOINT_PATH, JSON.stringify({ ts: new Date().toISOString(), ...entry }) + '\n', 'utf8');
 }
 
@@ -769,7 +770,7 @@ function summarizeRows(rows) {
   return byKey;
 }
 
-module.exports = { chatCompletion, verifyTypeScriptCode, getGpuTelemetry };
+module.exports = { runCategoryB, runCategoryC, runCategoryD, chatCompletion, verifyTypeScriptCode, getGpuTelemetry };
 if (require.main === module) (async () => {
   const startedAt = new Date().toISOString();
   const tStart = Date.now();

@@ -1,3 +1,5 @@
+import { ModelRadarService } from './radar/model-radar.service';
+import { ModelRadarController } from './radar/model-radar.controller';
 import { Module, forwardRef } from '@nestjs/common';
 import { FeedbackRepository } from './repositories/feedback.repository';
 import { JarvisService } from './jarvis.service';
@@ -153,11 +155,13 @@ import { DevelopmentOrchestratorService } from './developer/development-orchestr
   ],
   controllers: [
     JarvisController,
+    ModelRadarController,
     PosterController,
     AssetMetadataController,
     Studio3DController,
   ],
   providers: [
+    ModelRadarService,
     JarvisService,
     MemoryRepository,
     ConversationRepository,
@@ -306,6 +310,7 @@ import { DevelopmentOrchestratorService } from './developer/development-orchestr
     DevelopmentOrchestratorService,
   ],
   exports: [
+    ModelRadarService,
     JarvisService,
     FeedbackRepository,
     ContentCacheService,

@@ -173,3 +173,44 @@ describe('IntentRouterService — Astrology & Location Intent Tests', () => {
     expect(rNobel.intent).not.toBe('SPORTS');
   });
 });
+
+describe('JCAE-019 directed searches', () => {
+  it.each(['github.com', 'huggingface.co', 'clarin.com'])(
+    'keeps domain punctuation for %s',
+    async (site) => {
+      const router = new IntentRouterService();
+      const result = await router.classify('Buscá Bonsai en ' + site + '.');
+      expect(result).toMatchObject({
+        intent: 'SITE_SEARCH',
+        siteSearch: { site, query: 'bonsai' },
+      });
+    },
+  );
+});
+
+describe('JCAE-019 Ollama fallback', () => {
+  it('uses Qwen3 on CPU after a gateway failure', async () => {
+    const env = process.env;
+    process.env = { ...env, JARBEES_INTENT_CPU: 'true' };
+    delete process.env.OLLAMA_MODEL_TEST2_NAME;
+    const post = jest.spyOn(require('axios'), 'post').mockResolvedValueOnce({
+      data: { response: 'RAG' },
+    });
+    try {
+      const gateway = { generate: jest.fn().mockRejectedValue(new Error('offline')) };
+      const router = new IntentRouterService(undefined, undefined, gateway as any);
+      await expect((router as any).llmClassify('Consultá mis PDFs')).resolves.toMatchObject({ intent: 'RAG' });
+      expect(post).toHaveBeenCalledWith(
+        expect.stringContaining('/api/generate'),
+        expect.objectContaining({
+          model: 'qwen3:8b', think: false,
+          options: expect.objectContaining({ num_gpu: 0 }),
+        }),
+        { timeout: 8000 },
+      );
+    } finally {
+      post.mockRestore();
+      process.env = env;
+    }
+  });
+});

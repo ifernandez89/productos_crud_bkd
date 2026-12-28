@@ -756,7 +756,11 @@ Categoría:`;
           model: this.CLASSIFIER_MODEL,
           prompt,
           stream: false,
-          options: { temperature: 0, num_predict: 150 }, // thinking models necesitan tokens para cerrar </think>
+          options: {
+            temperature: 0,
+            num_predict: 150,
+            ...(process.env.JARBEES_INTENT_CPU === 'true' ? { num_gpu: 0 } : {}),
+          },
           think: false, // desactiva chain-of-thought en phi4-mini-reasoning y qwen3
         },
         { timeout: 8_000 },
@@ -881,6 +885,12 @@ Categoría:`;
       pagina12: 'pagina12.com.ar',
       'pagina 12': 'pagina12.com.ar',
     };
+
+    // Preserve dots in known hosts before the general punctuation cleanup.
+    const directed = /^(?:busca|buscar)\s+(.+?)\s+en\s+(?:www\.)?([a-z0-9.-]+?)\s*[?!.]*$/i.exec(n.trim());
+    if (directed && Object.values(siteAliasMap).includes(directed[2])) {
+      return { site: directed[2], query: directed[1].trim() };
+    }
 
     // ── Patrón 0: "revisa X", "abrí X", "chequeá X" — detección directa del sitio ──
     // "revisa el once digital y dame 6 noticias"

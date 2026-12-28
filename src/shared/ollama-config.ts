@@ -80,10 +80,10 @@ export function resolveOllamaModelName(defaultModel = 'qwen3:8b'): string {
 /**
  * Modelo de clasificación / razonamiento rápido — OLLAMA_MODEL_TEST2_NAME
  * Caso de uso: IntentRouterService
- * ⚠️ Usar un modelo de instrucción sin thinking mode (ej: llama3.2:3b, phi4-mini).
+ * Qwen3 se usa con think=false en la ruta de respaldo.
  *    phi4-mini-reasoning NO es apto — siempre emite <think> y no puede dar 1 sola palabra.
  */
-export function resolveIntentModel(defaultModel = 'llama3.2:3b'): string {
+export function resolveIntentModel(defaultModel = 'qwen3:8b'): string {
   const configured = process.env.OLLAMA_MODEL_TEST2_NAME?.trim();
   // Si el modelo configurado es un "reasoning" model, ignorarlo para intent classification
   if (configured && !configured.includes('reasoning')) return configured;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-27 · JCAE-019
+
+- [Comparativa de modelos livianos](docs/JCAE-019.md), corrección de búsquedas en dominios conocidos y opción de CPU para clasificación de respaldo. Se retiró llama3.2:3b de Ollama tras verificar el archivo en K:. Qwen3 CPU pasó 21/21 casos de respaldo antes y después del retiro, con 0 bytes de VRAM. Se recuperaron 2,02 GB en C:.
+
+## 2026-12-27 · JMR-001
+
+- [Radar incremental](docs/JMR-001.md) para NVIDIA, PrismML y Qwen con prioridades JCAE, resumen matutino y consulta autenticada. Sin descarga automática de pesos. Dory pendiente de soporte en el motor local.
+
 ## 2026-12-27 · JCAE-018 Fase 3
 
 - [Resultados, configuración y reproducción](docs/JCAE-018-FASE3.md). BGE-M3 en CPU por defecto, identidad y copia de identificadores, reintento limitado para Bonsai y detección de truncamiento SSE.

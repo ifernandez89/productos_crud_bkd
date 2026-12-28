@@ -90,3 +90,6 @@ docs/personal/
 
 # GGUF, CUDA, runtime y resultados privados de JarBees
 /storage/loyal/
+
+# JMR-001 local cache
+/storage/radar/

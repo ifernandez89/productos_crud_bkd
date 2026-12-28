@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ModelRadarService } from '../jarvis/radar/model-radar.service';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { JarvisService } from '../jarvis/jarvis.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -13,6 +14,7 @@ export class DailyJobsService {
     private readonly jarvisService: JarvisService,
     private readonly prisma: PrismaService,
     private readonly rssIngest: RssIngestService,
+    @Optional() private readonly radar?: ModelRadarService,
   ) {}
 
   /**
@@ -37,6 +39,20 @@ export class DailyJobsService {
         useMemory: true, // Queremos que use las preferencias del usuario
       });
 
+      if (this.radar) {
+        try {
+          const content = await this.radar.briefing();
+          if (content && !(await this.prisma.conversationMessage.findFirst({
+            where: { sessionId, role: 'assistant', content }, select: { id: true },
+          }))) {
+            await this.prisma.conversationMessage.create({
+              data: { sessionId, role: 'assistant', content },
+            });
+          }
+        } catch {
+          this.logger.warn('Radar no disponible para el briefing');
+        }
+      }
       this.logger.log('✅ Morning Briefing generado exitosamente.');
 
       // En el futuro, esto podría enviarse por Telegram o Email.

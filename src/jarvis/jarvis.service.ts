@@ -1,3 +1,4 @@
+import { ModelRadarService } from './radar/model-radar.service';
 import { reasonLocally, wantsLoyal } from './llm/loyal-reasoning';
 import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
 import { MemoryRepository } from './repositories/memory.repository';
@@ -190,6 +191,7 @@ export class JarvisService {
     private readonly devOrchestrator?: DevelopmentOrchestratorService,
     @Optional()
     private readonly nemotronRerank?: NemotronRerankService,
+    @Optional() private readonly modelRadar?: ModelRadarService,
   ) {
     this.providers = new Map([
       ['gateway', this.inferenceGateway],
@@ -297,6 +299,9 @@ export class JarvisService {
         sessionId,
         options.authenticatedUser,
       );
+    }
+    if (this.modelRadar && /^(?:mostrame (?:el )?)?radar de modelos[.?]?$/i.test(userMessage.trim())) {
+      return (await this.modelRadar.briefing()) || 'Sin novedades recientes en el radar de modelos.';
     }
     const taskSessionId = options.sessionId;
     const useMemory = options.useMemory !== false;
