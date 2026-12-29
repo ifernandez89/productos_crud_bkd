@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · Matriz Tesla (USPTO ID 86) ↔ Moto G22
+
+- Documentado el cruce técnico entre patentes mecánicas/magnéticas de Nikola Tesla (USPTO ID 86, en contraste epistémico con ID 84 Cap. 7) y los límites instrumentales verificados del Moto G22 (UNCALI_ACC 400 Hz / Nyquist 200 Hz, magnetómetro 50 Hz con *aliasing* en 50 Hz de red, exclusión estricta de RF/alta tensión y protocolo de contraste RAG) en [docs/TESLA_PATENTS_MOTO_G22_MATRIX.md](docs/TESLA_PATENTS_MOTO_G22_MATRIX.md).
+
 ## 2026-12-27 · JCAE-019
 
 - [Comparativa de modelos livianos](docs/JCAE-019.md), corrección de búsquedas en dominios conocidos y opción de CPU para clasificación de respaldo. Se retiró llama3.2:3b de Ollama tras verificar el archivo en K:. Qwen3 CPU pasó 21/21 casos de respaldo antes y después del retiro, con 0 bytes de VRAM. Se recuperaron 2,02 GB en C:.
